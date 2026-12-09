@@ -6,6 +6,8 @@ Maths and ICT games for class and home.
 - `games/showdown.html`: Times Tables Showdown (class, two teams)
 - `games/sprint.html`: Times Tables Sprint (solo, 60 seconds)
 - `games/mental.html`: Mental Maths Mix (sums, fractions, percentages)
+- `games/division.html`: Division Dash (4 levels)
+- `games/olympiad.html`: STEM Olympiad (generated problems, Years 5 to 9)
 - `games/binary.html`: Binary Blaster (ICT)
 - `games/computer-parts.html`: Computer Parts Sort (ICT)
 - `games/shortcuts.html`: Shortcut Sprint (ICT)

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STEM Olympiad</title>
+<meta name="claude:search" content="An olympiad-style STEM challenge with freshly generated multiple-choice problems in logic, numbers and patterns, geometry and science, for Years 5 to 6 and Years 7 to 9. Ten problems per round with five answer options and a worked explanation after each. Neon cyberspace style, like a maths competition practice app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+h1.t{font:800 clamp(26px,4vw,40px)/1.1 Orbitron,sans-serif;margin:0 0 6px}
+.sub{color:var(--soft);margin:0 0 18px}
+.lab{font:600 17px Fredoka,sans-serif;margin:18px 0 8px;display:block}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--bg2);border-radius:16px;padding:14px 16px;min-height:44px}
+.opt b{display:block;font:700 20px Fredoka,sans-serif}
+.opt span{color:var(--soft);font-size:15px}
+.opt[aria-pressed=true]{border-color:var(--cyan);box-shadow:0 0 18px rgba(62,230,255,.35);background:#16236a}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:24px}
+.best{font:600 18px Fredoka,sans-serif;color:var(--gold)}
+</style>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="../"><span class="dot"></span>Maths with Ms. Milica</a><a class="back" href="../">← All games</a></nav>
+<main class="wrap">
+
+<section class="panel" id="setup">
+  <h1 class="t">STEM Olympiad</h1>
+  <p class="sub">Competition-style problems that are different every time you play. Read carefully, think, then choose from five answers. You will see how to solve each one.</p>
+  <span class="lab">Age group</span>
+  <div class="opts" id="levels"></div>
+  <span class="lab">Topic</span>
+  <div class="opts" id="cats"></div>
+  <div class="row"><button class="btn" id="go">Start round</button><span class="best" id="bestTxt"></span></div>
+</section>
+
+<style>
+.play{display:grid;gap:16px}
+.hud{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:600 19px Fredoka,sans-serif;color:var(--soft)}
+.hud b{color:var(--lime)}
+.dots{display:flex;gap:8px;justify-content:center}
+.dots i{width:16px;height:16px;border-radius:50%;background:var(--bg2);border:2px solid var(--line)}
+.dots i.ok{background:var(--ok);border-color:var(--ok)}.dots i.no{background:var(--bad);border-color:var(--bad)}.dots i.cur{border-color:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.cat{justify-self:start;font:600 14px Fredoka,sans-serif;border-radius:999px;padding:4px 12px;background:var(--c);color:#10162f}
+.qt{font:600 clamp(20px,2.6vw,26px)/1.45 Nunito,sans-serif;margin:0;max-width:52em}
+.qt b{font-family:Fredoka,sans-serif;color:var(--cyan)}
+.ch{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.c{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 6px;border-radius:16px;border:3px solid var(--line);background:#0d1240;font:700 clamp(20px,2.8vw,28px) Fredoka,sans-serif}
+.c small{font:600 14px Fredoka,sans-serif;color:var(--soft)}
+.c:hover:not(:disabled){border-color:var(--cyan);transform:translateY(-2px)}
+.c:disabled{cursor:default}
+.c.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,#0d1240)}
+.c.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,#0d1240)}
+.exp{border-left:4px solid var(--c,var(--cyan));padding:10px 14px;background:rgba(255,255,255,.04);border-radius:0 12px 12px 0;font-size:17px}
+.exp b{font-family:Fredoka,sans-serif}
+.center{justify-self:center}
+@media(max-width:640px){.ch{grid-template-columns:1fr 1fr}.c{flex-direction:row;justify-content:center;gap:10px}}
+</style>
+<section class="panel play hide" id="play">
+  <div class="hud"><span id="prog"></span><span>Score <b id="sc">0</b> / 10</span></div>
+  <div class="dots" id="dots"></div>
+  <span class="cat" id="cat"></span>
+  <p class="qt" id="qt"></p>
+  <div class="ch" id="ch"></div>
+  <div class="exp hide" id="exp"></div>
+  <button class="btn center hide" id="next">Next problem</button>
+</section>
+
+<style>
+.end{text-align:center}
+.end h2{font:800 clamp(30px,5vw,50px)/1.1 Orbitron,sans-serif;margin:0 0 6px;color:var(--lime)}
+.big{font:700 clamp(80px,15vw,150px)/1 Fredoka,sans-serif}
+.big small{font-size:.4em;color:var(--soft)}
+.bycat{display:flex;justify-content:center;gap:clamp(12px,3vw,36px);flex-wrap:wrap;font:600 17px Fredoka,sans-serif;margin:12px 0}
+.bycat b{display:block;font-size:28px}
+.end .row{justify-content:center}
+</style>
+<section class="panel end hide" id="end">
+  <h2 id="eh"></h2>
+  <div class="big" id="es"></div>
+  <div class="bycat" id="bycat"></div>
+  <p class="best" id="eb"></p>
+  <div class="row"><button class="btn" id="again">New round</button><button class="ghost" id="change">Change topic</button></div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[rnd(0,a.length-1)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>b?gcd(b,a%b):a,lcm=(a,b)=>a*b/gcd(a,b);
+let ac=null;
+function tone(f,d,when=0,type='triangle',vol=.15){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+
+/* five options: the answer plus plausible wrong ones */
+function nums(ans,cands,neg=false){
+  const s=new Set([ans]);
+  for(const c of shuffle(cands.slice()))if(s.size<5&&Number.isInteger(c)&&(neg||c>=0)&&!s.has(c))s.add(c);
+  for(let k=1;s.size<5;k++)for(const c of [ans+k,ans-k])if(s.size<5&&(neg||c>=0)&&!s.has(c))s.add(c);
+  return shuffle([...s]);
+}
+const words=(ans,pool)=>shuffle([ans,...shuffle([...new Set(pool)].filter(x=>x!==ans&&(typeof x!=='number'||x>0))).slice(0,4)]);
+const NAMES=['Ana','Ben','Chen','Dara','Eli','Fatima','Goran','Hana','Ivan','Jade','Kai','Lea','Marko','Nora','Omar','Petra'];
+const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+
+/* generators: L = 0 for Years 5 to 6, 1 for Years 7 to 9. Each returns {q,ans,opts,exp,u} */
+const GEN={
+numbers:[
+ L=>{const a=rnd(2,20),d=rnd(3,9),t=[0,1,2,3].map(i=>a+i*d);
+   if(!L){const ans=a+4*d;return{q:`What is the next number in this sequence? <b>${t.join(', ')}, …</b>`,ans,opts:nums(ans,[ans+d,ans-d,a+5*d,ans+1,ans*2]),exp:`The numbers go up by ${d} each time, so the next one is ${t[3]} + ${d} = ${ans}.`}}
+   const ans=a+19*d;return{q:`The sequence <b>${t.join(', ')}, …</b> keeps going in the same way. What is the 20th number?`,ans,opts:nums(ans,[a+20*d,a+18*d,20*d,a*20,ans+1]),exp:`It goes up by ${d} each step. To reach the 20th number you add ${d} nineteen times: ${a} + 19 × ${d} = ${ans}.`}},
+ L=>{const N=L?rnd(1000,9999):rnd(50,200),m=L?pick([7,11,12,13]):rnd(3,9),ans=N%m,q=Math.floor(N/m);
+   return{q:`What is the remainder when <b>${N}</b> is divided by <b>${m}</b>?`,ans,opts:nums(ans,[...Array(m).keys()]),exp:`${m} × ${q} = ${m*q}, and ${N} − ${m*q} = ${ans}. So the remainder is ${ans}.`}},
+ L=>{if(!L){let a=rnd(2,12),b;do{b=rnd(2,12)}while(b===a);const ans=lcm(a,b);return{q:`What is the smallest number (bigger than 0) that can be divided exactly by both <b>${a}</b> and <b>${b}</b>?`,ans,opts:nums(ans,[a*b,ans*2,Math.max(a,b),ans/2,a+b]),exp:`List the multiples of ${Math.max(a,b)} until one is also a multiple of ${Math.min(a,b)}: the first is ${ans}. This is the lowest common multiple.`}}
+   const s=new Set();while(s.size<3)s.add(rnd(2,15));const [a,b,c]=[...s],ans=lcm(lcm(a,b),c);return{q:`What is the smallest positive number that is a multiple of <b>${a}</b>, <b>${b}</b> and <b>${c}</b>?`,ans,opts:nums(ans,[a*b*c,ans*2,lcm(a,b),lcm(b,c),ans/2]),exp:`LCM(${a}, ${b}) = ${lcm(a,b)}, then LCM(${lcm(a,b)}, ${c}) = ${ans}.`}},
+ L=>{const N=rnd(L?100:40,L?300:100);
+   if(!L){const k=rnd(3,9),ans=Math.floor(N/k);return{q:`How many whole numbers from 1 to <b>${N}</b> are multiples of <b>${k}</b>?`,ans,opts:nums(ans,[ans+1,ans-1,Math.ceil(N/k)+1,N-ans]),exp:`${N} ÷ ${k} = ${ans} remainder ${N%k}, so the multiples are ${k}, ${2*k}, … up to ${k*ans}: that is ${ans} numbers.`}}
+   let a=rnd(3,8),b;do{b=rnd(3,9)}while(b===a||b%a===0||a%b===0);const l=lcm(a,b),A=Math.floor(N/a),B=Math.floor(N/b),C=Math.floor(N/l),ans=A+B-C;
+   return{q:`How many whole numbers from 1 to <b>${N}</b> are multiples of <b>${a}</b> or <b>${b}</b> (or both)?`,ans,opts:nums(ans,[A+B,A+B+C,ans-1,ans+1,A*B%100]),exp:`Multiples of ${a}: ${A}. Multiples of ${b}: ${B}. Numbers counted twice (multiples of ${l}): ${C}. So ${A} + ${B} − ${C} = ${ans}.`}},
+ L=>{const s=rnd(L?5:3,L?15:10);let ans=0;for(let n=10;n<100;n++)if(Math.floor(n/10)+n%10===s)ans++;
+   const lo=Math.max(1,s-9),hi=Math.min(9,s);
+   return{q:`How many two-digit numbers have digits that add up to <b>${s}</b>?`,ans,opts:nums(ans,[ans+1,ans-1,s,s+1,ans+2]),exp:`The tens digit can be anything from ${lo} to ${hi} (then the ones digit is ${s} minus it). That gives ${ans} numbers, from ${lo}${s-lo} to ${hi}${s-hi}.`}},
+ L=>{const a=rnd(1,5),k=L?pick([2,3]):2,n=L?6:5,t=Array.from({length:n-1},(_,i)=>a*k**i),ans=a*k**(n-1);
+   return{q:`What comes next? <b>${t.join(', ')}, …</b>`,ans,opts:nums(ans,[t[n-2]+(t[n-2]-t[n-3]),ans+k,ans*k,ans/k*(k+1)]),exp:`Each number is ${k===2?'double':'three times'} the one before: ${t[n-2]} × ${k} = ${ans}.`}}
+],
+logic:[
+ L=>{const n=L?rnd(10,25):rnd(5,12),ans=n*(n-1)/2;return{q:`At a party, each of the <b>${n}</b> guests shakes hands exactly once with every other guest. How many handshakes are there?`,ans,opts:nums(ans,[n*(n-1),n*n,n*(n+1)/2,ans-n]),exp:`Each person shakes ${n-1} hands, which gives ${n} × ${n-1} = ${n*(n-1)}. But every handshake is counted twice (once for each person), so ${n*(n-1)} ÷ 2 = ${ans}.`}},
+ L=>{const H=L?rnd(20,45):rnd(10,25),r=rnd(3,H-3),legs=2*(H-r)+4*r;return{q:`A farm has chickens and rabbits. Altogether there are <b>${H}</b> heads and <b>${legs}</b> legs. How many rabbits are there?`,ans:r,opts:nums(r,[H-r,r+1,r-1,Math.round(legs/4),legs-2*H]),exp:`If all ${H} animals were chickens there would be ${2*H} legs. There are ${legs-2*H} extra legs, and each rabbit adds 2 extra, so ${legs-2*H} ÷ 2 = ${r} rabbits.`}},
+ L=>{const d=rnd(0,6),N=L?rnd(100,1000):rnd(20,100),ans=DAYS[(d+N)%7];return{q:`Today is <b>${DAYS[d]}</b>. What day of the week will it be in <b>${N}</b> days?`,ans,opts:words(ans,DAYS),exp:`A week has 7 days, so only the remainder matters: ${N} ÷ 7 = ${Math.floor(N/7)} remainder ${N%7}. ${N%7?`Count ${N%7} day${N%7===1?'':'s'} on from ${DAYS[d]}: ${ans}.`:`A whole number of weeks brings you back to ${ans}.`}`}},
+ L=>{if(!L){const a=rnd(6,12),b=rnd(2,a-1),x=rnd(2,10),S=a+b+2*x;return{q:`Lea is <b>${a}</b> years old and her brother is <b>${b}</b>. In how many years will their ages add up to <b>${S}</b>?`,ans:x,opts:nums(x,[S-a-b,2*x,x+1,x-1]),exp:`Now their ages add up to ${a+b}. Every year the total grows by 2 (one year each). They need ${S-a-b} more, so ${S-a-b} ÷ 2 = ${x} years.`}}
+   const k=rnd(3,5),s=rnd(4,12),y=s*(k-2),F=k*s;return{q:`A dad is <b>${k}</b> times as old as his son. In <b>${y}</b> years, the dad will be exactly twice as old as his son. How old is the son now?`,ans:s,opts:nums(s,[y,F,s+2,s-2,2*s]),exp:`Let the son be s, so the dad is ${k}s. In ${y} years: ${k}s + ${y} = 2(s + ${y}), so ${k-2}s = ${y} and s = ${s}. Check: ${F} + ${y} = ${F+y} and 2 × ${s+y} = ${2*(s+y)}.`}},
+ L=>{const p=shuffle(NAMES.slice()).slice(0,5);/* p[0] tallest ... p[4] shortest */
+   const facts=shuffle([0,1,2,3].map(i=>Math.random()<.5?`${p[i]} is taller than ${p[i+1]}.`:`${p[i+1]} is shorter than ${p[i]}.`));
+   const ans=L?p[2]:p[4];return{q:`${facts.join(' ')} <b>${L?'Who is in the middle, the 3rd tallest':'Who is the shortest'}?</b>`,ans,opts:shuffle(p.slice()),exp:`Put them in order from tallest to shortest: ${p.join(', ')}. ${L?`The middle one is ${ans}.`:`The shortest is ${ans}.`}`}},
+ L=>{if(!L){const N=rnd(20,99),ans=9+2*(N-9);return{q:`A book has pages numbered from 1 to <b>${N}</b>. How many digits are printed in total?`,ans,opts:nums(ans,[2*N,N+9,ans-9,ans+2]),exp:`Pages 1 to 9 use 9 digits. Pages 10 to ${N} are ${N-9} pages with 2 digits each: ${2*(N-9)} digits. Total: 9 + ${2*(N-9)} = ${ans}.`}}
+   const N=rnd(100,400),ans=9+180+3*(N-99);return{q:`A book has pages numbered from 1 to <b>${N}</b>. How many digits are printed in total?`,ans,opts:nums(ans,[3*N,ans-9,2*N+9,ans+3]),exp:`1 to 9: 9 digits. 10 to 99: 90 pages × 2 = 180 digits. 100 to ${N}: ${N-99} pages × 3 = ${3*(N-99)} digits. Total: 9 + 180 + ${3*(N-99)} = ${ans}.`}}
+],
+geometry:[
+ L=>{if(!L){const A=rnd(30,80),B=rnd(30,150-A),ans=180-A-B;return{q:`Two angles of a triangle are <b>${A}°</b> and <b>${B}°</b>. What is the third angle?`,ans,opts:nums(ans,[360-A-B,A+B,90-ans>0?ans+10:ans-10,180-A]),exp:`The angles in a triangle add up to 180°: 180 − ${A} − ${B} = ${ans}°.`,u:'°'}}
+   const x=2*rnd(10,70),ans=(180-x)/2;return{q:`In an isosceles triangle, the angle between the two equal sides is <b>${x}°</b>. What size is each of the other two angles?`,ans,opts:nums(ans,[180-x,x,ans+10,ans-10,(360-x)/2]),exp:`The other two angles are equal and share 180 − ${x} = ${180-x}°, so each is ${180-x} ÷ 2 = ${ans}°.`,u:'°'}},
+ L=>{const w=rnd(3,12),l=rnd(w+1,L?25:15),ans=2*(w+l);return{q:`A rectangle has an area of <b>${w*l} cm²</b>. One of its sides is <b>${l} cm</b> long. What is its perimeter?`,ans,opts:nums(ans,[w*l,w+l,2*w+l,4*l,ans+2]),exp:`The other side is ${w*l} ÷ ${l} = ${w} cm. Perimeter = 2 × (${w} + ${l}) = ${ans} cm.`,u:' cm'}},
+ L=>{const s=rnd(3,L?20:12),P=4*s,ans=s*s;return{q:`A square has a perimeter of <b>${P} cm</b>. What is its area?`,ans,opts:nums(ans,[P,P*s,(P/2)**2,2*s*s,s*4+4]),exp:`Each side is ${P} ÷ 4 = ${s} cm, so the area is ${s} × ${s} = ${ans} cm².`,u:' cm²'}},
+ L=>{if(!L){const n=pick([4,5,6]),nm={4:'quadrilateral',5:'pentagon',6:'hexagon'}[n],ans=(n-2)*180;return{q:`What do the inside angles of any <b>${nm}</b> (${n} sides) add up to?`,ans,opts:nums(ans,[n*180,360,(n-1)*180,n*90,ans+90]),exp:`Split the shape into triangles from one corner: you get ${n-2} triangles. ${n-2} × 180° = ${ans}°.`,u:'°'}}
+   const n=pick([5,6,8,9,10,12,15,18,20]),ans=180*(n-2)/n;return{q:`What is the size of each inside angle of a <b>regular polygon with ${n} sides</b>?`,ans,opts:nums(ans,[360/n,180*(n-2),ans+10,ans-10,180-ans/2|0]),exp:`The inside angles add up to (${n} − 2) × 180 = ${180*(n-2)}°. Shared equally: ${180*(n-2)} ÷ ${n} = ${ans}°. (Or: each outside angle is 360 ÷ ${n} = ${360/n}°, and 180 − ${360/n} = ${ans}°.)`,u:'°'}},
+ L=>{const n=rnd(3,L?7:5);
+   if(!L){const kind=pick(['total','corner']);if(kind==='total'){const ans=n**3;return{q:`A big cube is built from small cubes, <b>${n}</b> along each edge. How many small cubes are used?`,ans,opts:nums(ans,[n*n,6*n*n,3*n,ans-n]),exp:`${n} × ${n} × ${n} = ${ans} small cubes.`}}
+     return{q:`A big cube made of ${n} × ${n} × ${n} small cubes is painted red on the outside. How many small cubes have <b>exactly 3</b> red faces?`,ans:8,opts:nums(8,[6,12,4,n*n,24]),exp:`Only the corner cubes have 3 painted faces, and every cube has 8 corners, whatever its size.`}}
+   const kind=pick([2,1,0]),ans=kind===2?12*(n-2):kind===1?6*(n-2)**2:(n-2)**3;
+   const why=kind===2?`They sit along the 12 edges, not at the corners: ${n-2} on each edge, so 12 × ${n-2} = ${ans}.`:kind===1?`They are in the middle of each of the 6 faces: ${n-2} × ${n-2} on each, so 6 × ${(n-2)**2} = ${ans}.`:`They are hidden inside, a cube of ${n-2} × ${n-2} × ${n-2} = ${ans}.`;
+   return{q:`A big cube made of ${n} × ${n} × ${n} small cubes is painted on the outside. How many small cubes have <b>${kind===0?'no':'exactly '+kind}</b> painted face${kind===1?'':'s'}?`,ans,opts:nums(ans,[12*(n-2),6*(n-2)**2,(n-2)**3,8,6*n*n].filter(v=>v!==ans)),exp:why}},
+ L=>{if(!L){let a=rnd(3,14),b=rnd(3,14);if(a*b%2)b++;const ans=a*b/2;return{q:`A right-angled triangle has its two shorter sides (the ones that make the right angle) <b>${a} cm</b> and <b>${b} cm</b>. What is its area?`,ans,opts:nums(ans,[a*b,a+b,2*(a+b),ans+a]),exp:`A right-angled triangle is half of a ${a} × ${b} rectangle: ${a} × ${b} ÷ 2 = ${ans} cm².`,u:' cm²'}}
+   const [p,q,r]=pick([[3,4,5],[5,12,13],[8,15,17],[7,24,25]]),k=rnd(1,p===3?6:2),A=p*k,B=q*k,ans=r*k;return{q:`A right-angled triangle has shorter sides <b>${A} cm</b> and <b>${B} cm</b>. How long is the longest side (the hypotenuse)?`,ans,opts:nums(ans,[A+B,B+1,ans+1,ans-1,Math.round((A+B)/2)]),exp:`Pythagoras: ${A}² + ${B}² = ${A*A} + ${B*B} = ${ans*ans}, and √${ans*ans} = ${ans} cm.`,u:' cm'}}
+],
+science:[
+ L=>{if(!L){const s=rnd(3,12)*10,t=rnd(2,5),d=s*t;return{q:`A train travels <b>${d} km</b> in <b>${t} hours</b> at a steady speed. What is its speed?`,ans:s,opts:nums(s,[d*t,d+t,s*2,s/2,s+10]),exp:`Speed = distance ÷ time = ${d} ÷ ${t} = ${s} km/h.`,u:' km/h'}}
+   const v=pick([4,5,6,8,10]),t=pick([10,12,15,20,25]),d=v*t;return{q:`A cyclist covers <b>${d} m</b> in <b>${t} seconds</b> at a steady speed. What is the speed in metres per second?`,ans:v,opts:nums(v,[d-t,v*2,t,v+1,Math.round(d/60)]),exp:`Speed = distance ÷ time = ${d} ÷ ${t} = ${v} m/s.`,u:' m/s'}},
+ L=>{const c=pick([['kg','g',1000,'There are 1000 g in 1 kg.'],['L','mL',1000,'There are 1000 mL in 1 L.'],['m','cm',100,'There are 100 cm in 1 m.'],['km','m',1000,'There are 1000 m in 1 km.'],['cm','mm',10,'There are 10 mm in 1 cm.']]);
+   const x=L?rnd(11,99)/10:rnd(2,15),ans=Math.round(x*c[2]);return{q:`How many <b>${c[1]}</b> are there in <b>${x} ${c[0]}</b>?`,ans,opts:nums(ans,[ans*10,ans/10,x*100,x*10,ans+c[2]]),exp:`${c[3]} So ${x} × ${c[2]} = ${ans} ${c[1]}.`,u:' '+c[1]}},
+ L=>{if(!L){const s=rnd(-8,3),r=rnd(5,14),ans=s+r;return{q:`In the morning the temperature was <b>${s}°C</b>. By lunchtime it had risen by <b>${r}°C</b>. What was the temperature at lunchtime?`,ans,opts:nums(ans,[r-s,s-r,ans+2,ans-2,-ans],true),exp:`Start at ${s} on the number line and move ${r} up: ${s} + ${r} = ${ans}°C.`,u:'°C'}}
+   const s=rnd(2,12),d=rnd(13,26),ans=s-d;return{q:`At sunset it was <b>${s}°C</b>. During the night the temperature fell by <b>${d}°C</b>. What was the temperature at night?`,ans,opts:nums(ans,[d-s,s+d,ans+2,ans-2,-s],true),exp:`${s} − ${d} = ${ans}°C. It went ${s} degrees down to 0, then ${d-s} more below zero.`,u:'°C'}},
+ L=>{if(!L){const t=rnd(2,6),ans=340*t;return{q:`Sound travels about <b>340 metres every second</b> in air. You hear thunder <b>${t} seconds</b> after you see the lightning. About how far away is the storm?`,ans,opts:nums(ans,[340+t,340*(t+1),ans/10,ans*10,340*(t-1)]),exp:`Light reaches you almost instantly, but sound takes ${t} seconds: 340 × ${t} = ${ans} m.`,u:' m'}}
+   const d=pick([0.5,1,2,2.5,4,8]),v=rnd(4,25),m=d*v;return Number.isInteger(m)?{q:`A block has a mass of <b>${m} g</b> and a volume of <b>${v} cm³</b>. What is its density in g/cm³?`,ans:d,opts:words(d,[d*2,d/2,m*v,d+1,d+0.5,v/m*10].map(x=>+x.toFixed(1))),exp:`Density = mass ÷ volume = ${m} ÷ ${v} = ${d} g/cm³.${d<1?' It is less dense than water (1 g/cm³), so it would float.':d>1?' It is denser than water (1 g/cm³), so it would sink.':''}`,u:' g/cm³'}:GEN.science[3](L)},
+ L=>{if(!L){const m=rnd(2,40),ans=m*10;return{q:`On Earth, gravity pulls with about <b>10 N for every kilogram</b>. What is the weight of a <b>${m} kg</b> bag?`,ans,opts:nums(ans,[m,m+10,m*100,ans/2]),exp:`Weight = mass × 10 N/kg = ${m} × 10 = ${ans} N (newtons).`,u:' N'}}
+   const I=rnd(2,6),R=rnd(2,12),V=I*R,ask=pick(['V','I']);return ask==='V'?{q:`A current of <b>${I} A</b> flows through a resistor of <b>${R} Ω</b>. What is the voltage across it?`,ans:V,opts:nums(V,[I+R,R/I|0,V*2,V+I]),exp:`Ohm’s law: V = I × R = ${I} × ${R} = ${V} V.`,u:' V'}:{q:`A <b>${V} V</b> battery is connected to a <b>${R} Ω</b> resistor. What current flows?`,ans:I,opts:nums(I,[V*R,V-R>0?V-R:I+3,R,I+1]),exp:`Ohm’s law: I = V ÷ R = ${V} ÷ ${R} = ${I} A.`,u:' A'}},
+ L=>{const f=pick(L?[[2,'Each bacterium splits into 2 every 20 minutes',20,'minutes'],[2,'A pond plant doubles its area every day',1,'days']]:[[2,'A bacterium splits into 2 every 20 minutes',20,'minutes']]);
+   const steps=L?rnd(4,8):rnd(3,5),start=L?rnd(1,5):1,ans=start*2**steps,time=steps*f[2];
+   return{q:`${f[1]}. If you start with <b>${start}</b>, how many will there be after <b>${time} ${f[3]}</b>?`,ans,opts:nums(ans,[start*2*steps,ans/2,ans*2,start+2*steps,start*steps*steps]),exp:`${time} ${f[3]} is ${steps} doublings: ${start} × 2${'<sup>'+steps+'</sup>'} = ${ans}.`}}
+]};
+const CATS=[{k:'mix',t:'Mixed',d:'All four topics',c:'var(--gold)'},{k:'logic',t:'Logic and puzzles',d:'Think it through',c:'var(--pink)'},{k:'numbers',t:'Numbers and patterns',d:'Sequences, remainders, multiples',c:'var(--lime)'},{k:'geometry',t:'Geometry',d:'Angles, area, cubes',c:'var(--cyan)'},{k:'science',t:'Science',d:'Speed, units, forces',c:'#ffb35c'}];
+const LEVELS=[{t:'Years 5 to 6',d:'Junior olympiad'},{t:'Years 7 to 9',d:'Senior olympiad'}];
+let lv=0,cat='mix',G={};
+const key=()=>`mm-olympiad-${cat}-${lv}`;
+const getBest=()=>{try{return localStorage.getItem(key())}catch(e){return null}};
+function drawSetup(){
+  $('levels').innerHTML=LEVELS.map((o,i)=>`<button class="opt" data-l="${i}" aria-pressed="${i===lv}"><b>${o.t}</b><span>${o.d}</span></button>`).join('');
+  $('cats').innerHTML=CATS.map(o=>`<button class="opt" data-c="${o.k}" aria-pressed="${o.k===cat}"><b style="color:${o.c}">${o.t}</b><span>${o.d}</span></button>`).join('');
+  const b=getBest();$('bestTxt').textContent=b!==null?`Your best here: ${b} / 10`:'';
+}
+$('levels').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){lv=+b.dataset.l;drawSetup()}});
+$('cats').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){cat=b.dataset.c;drawSetup()}});
+const show=id=>['setup','play','end'].forEach(s=>$(s).classList.toggle('hide',s!==id));
+function start(){
+  const keys=cat==='mix'?['logic','numbers','geometry','science']:[cat];
+  const pool=keys.flatMap(k=>GEN[k].map((g,i)=>({k,i,g})));
+  G={i:0,score:0,res:[],qs:[],by:{}};let last='';
+  const order=shuffle(pool.slice());let n=0;
+  while(G.qs.length<10){const p=order[n%order.length];n++;if(n%order.length===0)shuffle(order);const id=p.k+p.i;if(id===last&&pool.length>1)continue;
+    const q=p.g(lv);if(G.qs.some(x=>x.q===q.q))continue;q.k=p.k;G.qs.push(q);last=id}
+  if(cat==='mix')shuffle(G.qs);
+  show('play');ask();
+}
+const fmt=(v,u='')=>`${String(v).replace('-','−')}${u}`;
+function ask(){
+  G.q=G.qs[G.i];G.done=false;const c=CATS.find(x=>x.k===G.q.k);
+  $('prog').textContent=`Problem ${G.i+1} of 10, ${LEVELS[lv].t}`;$('sc').textContent=G.score;
+  $('dots').innerHTML=Array.from({length:10},(_,i)=>`<i class="${G.res[i]===true?'ok':G.res[i]===false?'no':i===G.i?'cur':''}"></i>`).join('');
+  $('cat').textContent=c.t;$('cat').style.setProperty('--c',c.c);$('exp').style.setProperty('--c',c.c);
+  $('qt').innerHTML=G.q.q;
+  $('ch').innerHTML=G.q.opts.map((o,i)=>`<button class="c" data-i="${i}"><small>${'ABCDE'[i]}</small>${fmt(o,G.q.u)}</button>`).join('');
+  $('exp').classList.add('hide');$('next').classList.add('hide');
+}
+function answer(i){
+  if(G.done)return;G.done=true;const v=G.q.opts[i],right=v===G.q.ans;
+  G.res[G.i]=right;if(right)G.score++;const by=G.by[G.q.k]=G.by[G.q.k]||[0,0];by[1]++;if(right)by[0]++;
+  [...$('ch').children].forEach((b,j)=>{b.disabled=true;if(G.q.opts[j]===G.q.ans)b.classList.add('ok');else if(j===i)b.classList.add('no')});
+  $('sc').textContent=G.score;$('dots').children[G.i].className=right?'ok':'no';
+  $('exp').innerHTML=`<b>${right?'Correct!':'The answer is '+fmt(G.q.ans,G.q.u)+'.'}</b> ${G.q.exp.replace(/(^|[\s(=])-(\d)/g,'$1−$2')}`;$('exp').classList.remove('hide');
+  right?(tone(880,.1),tone(1175,.12,.06)):tone(180,.25,0,'sawtooth',.1);
+  $('next').textContent=G.i+1>=10?'See my score':'Next problem';$('next').classList.remove('hide');$('next').focus();
+}
+function next(){G.i++;G.i>=10?finish():ask()}
+function finish(){
+  show('end');const prev=getBest();
+  try{if(prev===null||G.score>+prev)localStorage.setItem(key(),G.score);const a=+(localStorage.getItem('mm-olympiad-top')??-1);if(G.score>a){localStorage.setItem('mm-olympiad-top',G.score);localStorage.setItem('mm-olympiad-best',`${G.score}/10`)}}catch(e){}
+  $('eh').textContent=G.score===10?'Gold medal!':G.score>=8?'Silver medal!':G.score>=6?'Bronze medal!':'Keep training!';
+  $('es').innerHTML=`${G.score}<small> / 10</small>`;
+  $('bycat').innerHTML=Object.entries(G.by).map(([k,[r,t]])=>{const c=CATS.find(x=>x.k===k);return `<span><b style="color:${c.c}">${r}/${t}</b>${c.t}</span>`}).join('');
+  $('eb').textContent=prev===null||G.score>+prev?'New best score for this topic!':`Your best here: ${prev} / 10`;
+  tone(523,.2);tone(659,.2,.12);tone(784,.3,.24);
+}
+$('ch').addEventListener('click',e=>{const b=e.target.closest('.c');if(b&&!b.disabled)answer(+b.dataset.i)});
+$('next').onclick=next;$('go').onclick=start;$('again').onclick=start;$('change').onclick=()=>{drawSetup();show('setup')};
+addEventListener('keydown',e=>{
+  if($('play').classList.contains('hide'))return;
+  const k=e.key.toLowerCase(),m={a:0,b:1,c:2,d:3,e:4,'1':0,'2':1,'3':2,'4':3,'5':4};
+  if(!G.done&&k in m){e.preventDefault();answer(m[k])}
+  else if(G.done&&e.key==='Enter'&&document.activeElement!==$('next')){e.preventDefault();next()}
+});
+drawSetup();
+}
+</script>
+</body>
+</html>
