@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maths with Ms. Milica</title>
+<meta name="claude:search" content="A collection of maths games for primary and lower secondary pupils, with a neon cyberspace look. Pupils pick a game card to play times tables duels in class or practise times tables, mental maths, fractions and percentages at home. Like an educational games portal for a classroom.">
+<meta name="description" content="Maths games for class and home: times tables, mental maths, fractions and percentages.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<nav class="nav"><a class="brand" href="./"><span class="dot"></span>Maths with Ms. Milica</a></nav>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;padding-top:clamp(24px,5vw,64px)}
+.hero h1{font:800 clamp(34px,5.4vw,60px)/1.05 Orbitron,sans-serif;margin:0 0 14px;text-wrap:balance}
+.hero h1 b{color:var(--lime);text-shadow:0 0 24px rgba(198,255,61,.45)}
+.hero p{font-size:19px;color:var(--soft);margin:0 0 22px;max-width:34em}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero .cta a{text-decoration:none}
+.portal{position:relative;aspect-ratio:1;max-width:460px;width:100%;justify-self:center}
+.portal svg{width:100%;height:100%;overflow:visible}
+.spin{transform-origin:200px 200px;animation:spin 40s linear infinite}
+.spin2{transform-origin:200px 200px;animation:spin 26s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.portal{max-width:320px;order:-1}}
+</style>
+<header class="wrap hero">
+  <div>
+    <h1>Maths missions for <b>super brains</b></h1>
+    <p>Games to play together in class and to practise at home. Pick a mission, beat your best score and become a number hero.</p>
+    <div class="cta"><a class="btn" href="#games">Choose a game</a><a class="ghost" href="games/sprint.html" style="display:inline-flex;align-items:center;padding:10px 18px">Quick practice</a></div>
+  </div>
+  <div class="portal" aria-hidden="true">
+    <svg viewBox="0 0 400 400">
+      <defs>
+        <radialGradient id="core" cx="50%" cy="45%"><stop offset="0" stop-color="#3ee6ff"/><stop offset=".55" stop-color="#2b46c9"/><stop offset="1" stop-color="#151c52"/></radialGradient>
+        <filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <circle cx="200" cy="200" r="190" fill="none" stroke="#2c3a94" stroke-width="2" stroke-dasharray="4 10"/>
+      <g class="spin" filter="url(#glow)">
+        <ellipse cx="200" cy="200" rx="178" ry="70" fill="none" stroke="#ff5fc8" stroke-width="3" transform="rotate(-25 200 200)"/>
+        <circle cx="45" cy="268" r="9" fill="#ff5fc8"/>
+      </g>
+      <g class="spin2" filter="url(#glow)">
+        <ellipse cx="200" cy="200" rx="160" ry="62" fill="none" stroke="#c6ff3d" stroke-width="3" transform="rotate(35 200 200)"/>
+        <circle cx="331" cy="292" r="8" fill="#c6ff3d"/>
+      </g>
+      <circle cx="200" cy="200" r="104" fill="url(#core)" filter="url(#glow)"/>
+      <circle cx="200" cy="200" r="104" fill="none" stroke="#3ee6ff" stroke-width="3"/>
+      <ellipse cx="172" cy="160" rx="38" ry="20" fill="#fff" opacity=".18"/>
+      <text x="200" y="222" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="64" fill="#eef2ff">7×8</text>
+      <g font-family="Fredoka,sans-serif" font-weight="700" fill="#a9b3e6">
+        <text x="48" y="92" font-size="30">+</text><text x="330" y="80" font-size="34" fill="#c6ff3d">÷</text>
+        <text x="352" y="210" font-size="26">%</text><text x="28" y="196" font-size="28" fill="#3ee6ff">½</text>
+        <text x="268" y="370" font-size="28" fill="#ff5fc8">=</text><text x="96" y="356" font-size="26">−</text>
+      </g>
+    </svg>
+  </div>
+</header>
+
+<style>
+.games h2{font:800 clamp(24px,3vw,32px)/1.1 Orbitron,sans-serif;margin:0 0 6px}
+.games .lead{color:var(--soft);margin:0 0 18px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.filters button{font:600 17px Fredoka,sans-serif;border:2px solid var(--line);background:var(--bg2);border-radius:999px;padding:8px 18px;min-height:44px}
+.filters button[aria-pressed=true]{background:var(--cyan);color:#0a0e2c;border-color:var(--cyan)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px}
+.card{position:relative;display:flex;flex-direction:column;border-radius:22px;border:2px solid var(--line);background:var(--panel);overflow:hidden;text-decoration:none;color:inherit;transition:transform .2s,border-color .2s,box-shadow .2s}
+a.card:hover{transform:translateY(-4px);border-color:var(--c);box-shadow:0 0 30px color-mix(in srgb,var(--c) 40%,transparent)}
+.card .art{height:150px;display:grid;place-items:center;background:radial-gradient(circle at 50% 120%,color-mix(in srgb,var(--c) 45%,transparent),transparent 70%),#10164a;border-bottom:2px solid var(--line)}
+.card .art svg{width:118px;height:118px}
+.card .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h3{font:700 21px/1.15 Fredoka,sans-serif;margin:0}
+.card p{margin:0;color:var(--soft);font-size:16px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.tag{font:600 13px Fredoka,sans-serif;border-radius:999px;padding:3px 10px;background:rgba(255,255,255,.08);color:var(--ink)}
+.play{font:700 16px Fredoka,sans-serif;color:var(--c)}
+.card.soon{opacity:.6;border-style:dashed}
+.card.soon .art{filter:grayscale(.6)}
+.best{font:600 14px Fredoka,sans-serif;color:var(--gold)}
+</style>
+<main class="wrap games" id="games">
+  <h2>Choose your mission</h2>
+  <p class="lead">Class games are made for the projector. Home games remember your best score on this device.</p>
+  <div class="filters" id="filters">
+    <button aria-pressed="true" data-f="all">All games</button>
+    <button aria-pressed="false" data-f="class">In class</button>
+    <button aria-pressed="false" data-f="home">At home</button>
+  </div>
+  <div class="cards" id="cards"></div>
+</main>
+<footer class="foot">Maths with Ms. Milica · made for curious minds</footer>
+
+<script>
+{
+const G=[
+ {t:'Times Tables Showdown',d:'Two teams, one question, who is fastest? A 1v1 duel game for the whole class.',href:'games/showdown.html',c:'#ff5fc8',f:['class'],tags:['In class','Teams','Up to 12 × 12'],
+  art:'<svg viewBox="0 0 100 100"><path d="M30 20l14 14-26 26-6-6z" fill="#ff5fc8"/><path d="M70 20L56 34l26 26 6-6z" fill="#3ee6ff"/><circle cx="50" cy="64" r="18" fill="#10164a" stroke="#c6ff3d" stroke-width="4"/><text x="50" y="71" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="20" fill="#eef2ff">VS</text></svg>'},
+ {t:'Times Tables Sprint',d:'How many can you answer in 60 seconds? Beat your best score and grow your streak.',href:'games/sprint.html',c:'#c6ff3d',f:['home','class'],key:'mm-sprint-best',tags:['At home','Solo','60 seconds'],
+  art:'<svg viewBox="0 0 100 100"><circle cx="50" cy="54" r="32" fill="#10164a" stroke="#c6ff3d" stroke-width="5"/><rect x="44" y="12" width="12" height="9" rx="2" fill="#c6ff3d"/><path d="M50 54V32" stroke="#eef2ff" stroke-width="5" stroke-linecap="round"/><path d="M50 54l14 8" stroke="#3ee6ff" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="54" r="4" fill="#eef2ff"/></svg>'},
+ {t:'Mental Maths Mix',d:'Quick sums, fractions of amounts and percentages. Choose your topic and level.',href:'games/mental.html',c:'#3ee6ff',f:['home','class'],key:'mm-mental-best',tags:['At home','Fractions','Percentages'],
+  art:'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="#10164a" stroke="#3ee6ff" stroke-width="5"/><path d="M50 50V16A34 34 0 0 1 84 50z" fill="#3ee6ff"/><path d="M50 50h34A34 34 0 0 1 50 84z" fill="#ff5fc8" opacity=".85"/><text x="34" y="58" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="20" fill="#c6ff3d">%</text></svg>'},
+ {t:'Shape Explorer',d:'Angles, area and perimeter missions.',soon:1,c:'#ffd447',f:['home','class'],tags:['Coming soon'],
+  art:'<svg viewBox="0 0 100 100"><path d="M50 16l30 52H20z" fill="none" stroke="#ffd447" stroke-width="5" stroke-linejoin="round"/><rect x="38" y="52" width="40" height="30" fill="none" stroke="#3ee6ff" stroke-width="5"/></svg>'},
+ {t:'Number Line Ninja',d:'Place decimals and negative numbers on the line.',soon:1,c:'#ff5fc8',f:['home'],tags:['Coming soon'],
+  art:'<svg viewBox="0 0 100 100"><path d="M12 60h76" stroke="#eef2ff" stroke-width="5" stroke-linecap="round"/><g stroke="#a9b3e6" stroke-width="4"><path d="M22 52v16M41 52v16M60 52v16M79 52v16"/></g><circle cx="52" cy="40" r="9" fill="#ff5fc8"/><path d="M52 49v8" stroke="#ff5fc8" stroke-width="4"/></svg>'}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const best=k=>{try{return k?localStorage.getItem(k):null}catch(e){return null}};
+let filter='all';
+function draw(){
+  document.getElementById('cards').innerHTML=G.filter(g=>filter==='all'||g.f.includes(filter)).map(g=>{
+    const b=best(g.key);
+    const inner=`<div class="art">${g.art}</div><div class="body"><h3>${esc(g.t)}</h3><p>${esc(g.d)}</p>${b?`<span class="best">Your best: ${esc(b)}</span>`:''}<div class="tags">${g.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>${g.soon?'':'<span class="play">Play ›</span>'}</div>`;
+    return g.soon?`<div class="card soon" style="--c:${g.c}">${inner}</div>`:`<a class="card" style="--c:${g.c}" href="${g.href}">${inner}</a>`;
+  }).join('');
+}
+document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;for(const x of document.querySelectorAll('#filters button'))x.setAttribute('aria-pressed',x===b);draw()});
+draw();
+}
+</script>
+</body>
+</html>

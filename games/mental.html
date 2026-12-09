@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mental Maths Mix</title>
+<meta name="claude:search" content="A mental maths practice game with ten-question missions on quick sums, fractions of amounts and percentages, at three levels. Pupils type answers on a keypad, get instant feedback and see their score and best score. Neon cyberspace style, like a maths quiz app for school children.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+h1.t{font:800 clamp(26px,4vw,40px)/1.1 Orbitron,sans-serif;margin:0 0 6px}
+.sub{color:var(--soft);margin:0 0 18px}
+.lab{font:600 17px Fredoka,sans-serif;margin:18px 0 8px;display:block}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--bg2);border-radius:16px;padding:14px 16px;min-height:44px}
+.opt b{display:block;font:700 20px Fredoka,sans-serif}
+.opt span{color:var(--soft);font-size:15px}
+.opt[aria-pressed=true]{border-color:var(--cyan);box-shadow:0 0 18px rgba(62,230,255,.35);background:#16236a}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:24px}
+.best{font:600 18px Fredoka,sans-serif;color:var(--gold)}
+</style>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="../"><span class="dot"></span>Maths with Ms. Milica</a><a class="back" href="../">← All games</a></nav>
+<main class="wrap">
+
+<section class="panel" id="setup">
+  <h1 class="t">Mental Maths Mix</h1>
+  <p class="sub">Ten questions per mission. Work it out in your head, then type the answer.</p>
+  <span class="lab">Topic</span>
+  <div class="opts" id="topics"></div>
+  <span class="lab">Level</span>
+  <div class="opts" id="levels"></div>
+  <div class="row"><button class="btn" id="go">Start mission</button><span class="best" id="bestTxt"></span></div>
+</section>
+
+<style>
+.play{display:grid;gap:16px;text-align:center}
+.hud{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:600 19px Fredoka,sans-serif;color:var(--soft)}
+.hud b{color:var(--lime)}
+.dots{display:flex;gap:8px;justify-content:center}
+.dots i{width:16px;height:16px;border-radius:50%;background:var(--bg2);border:2px solid var(--line)}
+.dots i.ok{background:var(--ok);border-color:var(--ok)}.dots i.no{background:var(--bad);border-color:var(--bad)}.dots i.cur{border-color:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.q{font:700 clamp(48px,9vw,96px)/1.15 Fredoka,sans-serif;min-height:1.3em;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.25em}
+.q .gap{color:var(--cyan)}
+.ans{font:700 clamp(44px,8vw,76px)/1 Fredoka,sans-serif;min-height:1.3em;border-bottom:4px solid var(--cyan);width:min(320px,80%);margin:0 auto;padding-bottom:6px}
+.ans.ok{color:var(--ok);border-color:var(--ok)}
+.ans.no{color:var(--bad);border-color:var(--bad);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.fb{min-height:60px;font:600 21px Fredoka,sans-serif;display:grid;place-items:center}
+.fb small{display:block;font:16px Nunito,sans-serif;color:var(--soft)}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(360px,100%);margin:0 auto}
+.pad button{font:700 28px Fredoka,sans-serif;height:58px;border-radius:14px;border:2px solid var(--line);background:var(--bg2)}
+.pad button:active{background:var(--line)}
+.pad .go{background:var(--lime);color:#10162f;border-color:var(--lime)}
+.nextb{justify-self:center}
+</style>
+<section class="panel play hide" id="play">
+  <div class="hud"><span id="topicTxt"></span><span>Score <b id="sc">0</b> / 10</span></div>
+  <div class="dots" id="dots"></div>
+  <div class="q" id="q"></div>
+  <div class="ans" id="ans" aria-live="polite"></div>
+  <div class="fb" id="fb"></div>
+  <button class="btn nextb hide" id="next">Next question</button>
+  <div class="pad" id="pad"></div>
+</section>
+
+<style>
+.end{text-align:center}
+.end h2{font:800 clamp(30px,5vw,50px)/1.1 Orbitron,sans-serif;margin:0 0 6px;color:var(--lime)}
+.big{font:700 clamp(80px,15vw,150px)/1 Fredoka,sans-serif}
+.big small{font-size:.4em;color:var(--soft)}
+.review{list-style:none;padding:0;margin:16px auto 0;max-width:520px;text-align:left}
+.review li{display:flex;justify-content:space-between;gap:12px;padding:8px 4px;border-bottom:1px dashed var(--line);font:500 19px Fredoka,sans-serif}
+.review .ok{color:var(--ok)}.review .no{color:var(--bad)}
+.end .row{justify-content:center}
+</style>
+<section class="panel end hide" id="end">
+  <h2 id="eh"></h2>
+  <div class="big" id="es"></div>
+  <p class="best" id="eb"></p>
+  <ul class="review" id="rev"></ul>
+  <div class="row"><button class="btn" id="again">New mission</button><button class="ghost" id="change">Change topic</button></div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[rnd(0,a.length-1)];
+const fr=(n,d)=>`<span class="frac"><span>${n}</span><span>${d}</span></span>`;
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+let ac=null;
+function tone(f,d,when=0,type='triangle',vol=.15){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+
+/* question makers: each returns {html, text, ans, tip} */
+const MAKE={
+  sums(l){
+    const k=rnd(0,3);
+    if(l===0){
+      if(k<2){const a=rnd(11,59),b=rnd(5,39);return{html:`${a} + ${b}`,text:`${a} + ${b}`,ans:a+b,tip:'Add the tens, then the ones.'}}
+      const a=rnd(30,99),b=rnd(5,a-5);return{html:`${a} − ${b}`,text:`${a} − ${b}`,ans:a-b,tip:'Count on from the smaller number.'};
+    }
+    if(l===1){
+      if(k===0){const a=rnd(120,480),b=rnd(30,250);return{html:`${a} + ${b}`,text:`${a} + ${b}`,ans:a+b,tip:'Add hundreds, tens, then ones.'}}
+      if(k===1){const a=rnd(200,900),b=rnd(40,a-50);return{html:`${a} − ${b}`,text:`${a} − ${b}`,ans:a-b,tip:'Try rounding then adjusting.'}}
+      if(k===2){const a=rnd(3,12),b=rnd(3,12);return{html:`${a} × ${b}`,text:`${a} × ${b}`,ans:a*b,tip:'Use your times tables.'}}
+      const a=rnd(3,12),b=rnd(3,12);return{html:`${a*b} ÷ ${a}`,text:`${a*b} ÷ ${a}`,ans:b,tip:`Think: ${a} × ? = ${a*b}`};
+    }
+    if(k===0){const a=rnd(13,49),b=rnd(3,9);return{html:`${a} × ${b}`,text:`${a} × ${b}`,ans:a*b,tip:`Split it: ${Math.floor(a/10)*10} × ${b} + ${a%10} × ${b}`}}
+    if(k===1){const b=rnd(3,9),q=rnd(12,60);return{html:`${b*q} ÷ ${b}`,text:`${b*q} ÷ ${b}`,ans:q,tip:'Split the number into parts you can divide.'}}
+    if(k===2){const a=rnd(1200,6800),b=rnd(300,2900);return{html:`${a} + ${b}`,text:`${a} + ${b}`,ans:a+b,tip:'Add thousands, hundreds, tens, ones.'}}
+    const a=rnd(2,9)*100+rnd(1,9)*10,b=rnd(101,a-50);return{html:`${a} − ${b}`,text:`${a} − ${b}`,ans:a-b,tip:'Subtract a round number, then adjust.'};
+  },
+  fractions(l){
+    const ds=l===0?[2,3,4,5,10]:l===1?[2,3,4,5,6,8,10]:[3,4,5,6,7,8,9,10,12];
+    const d=pick(ds);let n=l===0?1:rnd(1,d-1);if(l===1&&Math.random()<.4)n=1;
+    const g=gcd(n,d);n/=g;const dd=d/g;
+    const amt=dd*rnd(l===0?2:3,l===2?12:10);
+    const ans=amt/dd*n;
+    return{html:`${fr(n,dd)} of ${amt}`,text:`${n}/${dd} of ${amt}`,ans,tip:n===1?`Divide ${amt} by ${dd}.`:`${amt} ÷ ${dd} = ${amt/dd}, then × ${n}.`};
+  },
+  percent(l){
+    const P=l===0?[[50,2],[10,10]]:l===1?[[50,2],[10,10],[25,4],[20,5],[5,20],[75,4]]:[[15,20],[35,20],[30,10],[60,5],[12.5,8],[40,5],[75,4],[45,20]];
+    const [p,step]=pick(P);
+    const base=l===0?rnd(2,20)*10:l===1?step*rnd(2,25):step*rnd(2,30);
+    const ans=base*p/100;
+    const tip=p===50?'Half it.':p===10?'Divide by 10.':p===25?'Half, then half again.':p===5?'Find 10%, then half it.':p===20?'Find 10%, then double it.':p===75?'Find 25%, then times 3.':`Find 10% and 5% (or 1%) and combine.`;
+    return{html:`${p}% of ${base}`,text:`${p}% of ${base}`,ans,tip};
+  }
+};
+const TOPICS=[{k:'sums',t:'Quick sums',d:'Add, subtract, multiply, divide'},{k:'fractions',t:'Fractions',d:'Fractions of amounts'},{k:'percent',t:'Percentages',d:'Percent of a number'},{k:'mix',t:'Mixed mission',d:'A bit of everything'}];
+const LEVELS=[{t:'Level 1',d:'Years 3 to 4'},{t:'Level 2',d:'Years 5 to 6'},{t:'Level 3',d:'Years 7 to 9'}];
+let topic='mix',level=1,G={};
+const bestKey=()=>`mm-mental-${topic}-${level}`;
+const getBest=()=>{try{return localStorage.getItem(bestKey())}catch(e){return null}};
+function setBest(v){try{const b=+(getBest()||'-1');if(v>b){localStorage.setItem(bestKey(),v);localStorage.setItem('mm-mental-best',`${v}/10`)}}catch(e){}}
+
+function drawSetup(){
+  $('topics').innerHTML=TOPICS.map(o=>`<button class="opt" data-t="${o.k}" aria-pressed="${o.k===topic}"><b>${o.t}</b><span>${o.d}</span></button>`).join('');
+  $('levels').innerHTML=LEVELS.map((o,i)=>`<button class="opt" data-l="${i}" aria-pressed="${i===level}"><b>${o.t}</b><span>${o.d}</span></button>`).join('');
+  const b=getBest();$('bestTxt').textContent=b!==null?`Your best here: ${b} / 10`:'';
+}
+$('topics').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){topic=b.dataset.t;drawSetup()}});
+$('levels').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){level=+b.dataset.l;drawSetup()}});
+$('pad').innerHTML=['1','2','3','4','5','6','7','8','9','.','0','⌫'].map(k=>`<button data-k="${k}" aria-label="${k==='⌫'?'Delete':k==='.'?'Decimal point':k}">${k}</button>`).join('')+'<button data-k="✓" class="go" style="grid-column:1/-1" aria-label="Check">Check ✓</button>';
+
+const show=id=>['setup','play','end'].forEach(s=>$(s).classList.toggle('hide',s!==id));
+function start(){
+  const seen=new Set();G={i:0,score:0,res:[],qs:[]};
+  while(G.qs.length<10){const k=topic==='mix'?pick(['sums','fractions','percent']):topic;const q=MAKE[k](level);if(seen.has(q.text))continue;seen.add(q.text);G.qs.push(q)}
+  $('topicTxt').textContent=`${TOPICS.find(t=>t.k===topic).t}, ${LEVELS[level].t}`;
+  show('play');ask();
+}
+function ask(){
+  G.q=G.qs[G.i];G.typed='';G.done=false;
+  $('q').innerHTML=`<span>${G.q.html}</span><span>=</span><span class="gap">?</span>`;
+  $('ans').className='ans';$('ans').textContent='';$('fb').innerHTML='';$('next').classList.add('hide');$('pad').classList.remove('hide');
+  $('sc').textContent=G.score;
+  $('dots').innerHTML=Array.from({length:10},(_,i)=>`<i class="${G.res[i]===true?'ok':G.res[i]===false?'no':i===G.i?'cur':''}"></i>`).join('');
+}
+function type(k){
+  if(G.done||$('play').classList.contains('hide'))return;
+  if(k==='✓')return check();
+  if(k==='⌫')G.typed=G.typed.slice(0,-1);
+  else if(k==='.'){if(!G.typed.includes('.')&&G.typed.length<6)G.typed+=G.typed?'.':'0.'}
+  else if(G.typed.length<6)G.typed+=k;
+  $('ans').textContent=G.typed;
+}
+function check(){
+  if(!G.typed||G.done)return;G.done=true;
+  const right=Math.abs(parseFloat(G.typed)-G.q.ans)<1e-9;
+  G.res[G.i]=right;if(right)G.score++;
+  G.qs[G.i].given=G.typed;
+  $('ans').className='ans '+(right?'ok':'no');$('sc').textContent=G.score;
+  $('dots').children[G.i].className=right?'ok':'no';
+  if(right){$('fb').innerHTML=pick(['Brilliant!','Spot on!','Super brain!','Correct!']);tone(880,.1);tone(1175,.12,.06);setTimeout(advance,700)}
+  else{$('fb').innerHTML=`The answer is ${G.q.ans}.<small>Tip: ${G.q.tip}</small>`;tone(180,.25,0,'sawtooth',.1);$('pad').classList.add('hide');$('next').classList.remove('hide');$('next').focus()}
+}
+function advance(){G.i++;G.i>=10?finish():ask()}
+function finish(){
+  show('end');const prev=getBest();setBest(G.score);
+  $('eh').textContent=G.score===10?'Perfect mission!':G.score>=8?'Excellent work!':G.score>=5?'Good effort!':'Keep practising!';
+  $('es').innerHTML=`${G.score}<small> / 10</small>`;
+  $('eb').textContent=prev===null||G.score>+prev?'New best score for this topic and level!':`Your best here: ${prev} / 10`;
+  $('rev').innerHTML=G.qs.map((q,i)=>`<li><span>${q.html} = ${q.ans}</span><span class="${G.res[i]?'ok':'no'}">${G.res[i]?'✓':'✗ you wrote '+q.given}</span></li>`).join('');
+  tone(523,.2);tone(659,.2,.12);tone(784,.3,.24);
+}
+$('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b)type(b.dataset.k)});
+$('next').onclick=advance;
+addEventListener('keydown',e=>{
+  if($('play').classList.contains('hide'))return;
+  if(G.done){if(e.key==='Enter'&&!$('next').classList.contains('hide')&&document.activeElement!==$('next')){e.preventDefault();advance()}return}
+  if(/^[0-9]$/.test(e.key))type(e.key);else if(e.key==='.'||e.key===',')type('.');else if(e.key==='Backspace'){e.preventDefault();type('⌫')}else if(e.key==='Enter'){e.preventDefault();type('✓')}
+});
+$('go').onclick=start;$('again').onclick=start;$('change').onclick=()=>{drawSetup();show('setup')};
+drawSetup();
+}
+</script>
+</body>
+</html>

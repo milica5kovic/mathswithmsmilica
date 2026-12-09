@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Times Tables Sprint</title>
+<meta name="claude:search" content="A solo times tables practice game: answer as many multiplication questions as possible before the timer runs out, using the keyboard or an on-screen keypad. Tracks score, streak and best score, then lists the facts to practise. Neon cyberspace style, like a maths speed challenge.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+h1.t{font:800 clamp(26px,4vw,40px)/1.1 Orbitron,sans-serif;margin:0 0 6px}
+.sub{color:var(--soft);margin:0 0 18px}
+.lab{font:600 17px Fredoka,sans-serif;margin:18px 0 8px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-width:52px;height:48px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg2);font:600 20px Fredoka,sans-serif}
+.chip[aria-pressed=true]{background:var(--lime);color:#10162f;border-color:var(--lime)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:22px}
+.best{font:600 18px Fredoka,sans-serif;color:var(--gold)}
+</style>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="../"><span class="dot"></span>Maths with Ms. Milica</a><a class="back" href="../">← All games</a></nav>
+<main class="wrap">
+
+<section class="panel" id="setup">
+  <h1 class="t">Times Tables Sprint</h1>
+  <p class="sub">Answer as many as you can before time runs out. Type the answer and press Enter.</p>
+  <span class="lab">Which tables?</span>
+  <div class="chips" id="tables"></div>
+  <div class="row" style="margin-top:10px"><button class="ghost" data-set="all">All</button><button class="ghost" data-set="easy">Easy (2, 5, 10)</button><button class="ghost" data-set="tricky">Tricky (6, 7, 8, 9, 12)</button></div>
+  <span class="lab">How long?</span>
+  <div class="chips" id="time"></div>
+  <div class="row"><button class="btn" id="go">Start sprint</button><span class="best" id="bestTxt"></span></div>
+</section>
+
+<style>
+.play{display:grid;gap:18px;text-align:center}
+.hud{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:600 20px Fredoka,sans-serif}
+.hud b{font-size:30px;color:var(--lime)}
+.bar{height:14px;border-radius:99px;background:var(--bg2);border:2px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--lime));transition:width .1s linear}
+.bar.low i{background:var(--bad)}
+.q{font:700 clamp(64px,12vw,130px)/1 Fredoka,sans-serif;white-space:nowrap}
+.q .gap{color:var(--cyan)}
+.ans{font:700 clamp(44px,8vw,80px)/1 Fredoka,sans-serif;min-height:1.3em;border-bottom:4px solid var(--cyan);width:min(320px,80%);margin:0 auto;padding-bottom:6px}
+.ans.ok{color:var(--ok);border-color:var(--ok)}
+.ans.no{color:var(--bad);border-color:var(--bad);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.fb{min-height:30px;font:600 22px Fredoka,sans-serif}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(360px,100%);margin:0 auto}
+.pad button{font:700 28px Fredoka,sans-serif;height:60px;border-radius:14px;border:2px solid var(--line);background:var(--bg2)}
+.pad button:active{background:var(--line)}
+.pad .go{background:var(--lime);color:#10162f;border-color:var(--lime)}
+.streak{font:600 18px Fredoka,sans-serif;color:var(--gold)}
+</style>
+<section class="panel play hide" id="play">
+  <div class="hud"><span>Score <b id="sc">0</b></span><span class="streak" id="st"></span><span>Time <b id="tm">60</b></span></div>
+  <div class="bar" id="bar"><i id="bi" style="width:100%"></i></div>
+  <div class="q" id="q"></div>
+  <div class="ans" id="ans" aria-live="polite"></div>
+  <div class="fb" id="fb"></div>
+  <div class="pad" id="pad"></div>
+</section>
+
+<style>
+.end{text-align:center}
+.end h2{font:800 clamp(30px,5vw,50px)/1.1 Orbitron,sans-serif;margin:0 0 6px;color:var(--lime)}
+.big{font:700 clamp(80px,15vw,150px)/1 Fredoka,sans-serif}
+.stats{display:flex;justify-content:center;gap:clamp(16px,4vw,48px);flex-wrap:wrap;font:600 20px Fredoka,sans-serif;margin:12px 0}
+.stats b{display:block;font-size:32px;color:var(--cyan)}
+.miss{color:var(--soft);max-width:40em;margin:12px auto 0}
+.end .row{justify-content:center}
+</style>
+<section class="panel end hide" id="end">
+  <h2 id="eh"></h2>
+  <div class="big" id="es"></div>
+  <div class="stats" id="estats"></div>
+  <p class="miss" id="em"></p>
+  <div class="row"><button class="btn" id="again">Play again</button><button class="ghost" id="change">Change tables</button></div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEY='mm-sprint-best';
+let picked=new Set([2,3,4,5,6,7,8,9,10,11,12]),dur=60;
+let G={},timer=null,ac=null;
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const getBest=()=>{try{return +localStorage.getItem(KEY)||0}catch(e){return 0}};
+const setBest=v=>{try{localStorage.setItem(KEY,v)}catch(e){}};
+function tone(f,d,when=0,type='triangle',vol=.15){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+
+function drawSetup(){
+  $('tables').innerHTML=Array.from({length:12},(_,i)=>i+1).map(n=>`<button class="chip" data-n="${n}" aria-pressed="${picked.has(n)}">${n}</button>`).join('');
+  $('time').innerHTML=[30,60,90].map(s=>`<button class="chip" data-s="${s}" aria-pressed="${s===dur}">${s} s</button>`).join('');
+  const b=getBest();$('bestTxt').textContent=b?`Your best: ${b}`:'';
+}
+$('tables').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const n=+b.dataset.n;picked.has(n)?picked.delete(n):picked.add(n);if(!picked.size)picked.add(n);drawSetup()});
+$('time').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){dur=+b.dataset.s;drawSetup()}});
+document.querySelector('#setup').addEventListener('click',e=>{const s=e.target.dataset.set;if(!s)return;picked=new Set(s==='all'?[1,2,3,4,5,6,7,8,9,10,11,12]:s==='easy'?[2,5,10]:[6,7,8,9,12]);drawSetup()});
+$('pad').innerHTML=['1','2','3','4','5','6','7','8','9','⌫','0','✓'].map(k=>`<button data-k="${k}" class="${k==='✓'?'go':''}" aria-label="${k==='⌫'?'Delete':k==='✓'?'Check':k}">${k}</button>`).join('');
+
+const show=id=>['setup','play','end'].forEach(s=>$(s).classList.toggle('hide',s!==id));
+function start(){
+  G={score:0,streak:0,top:0,tries:0,left:dur*10,typed:'',missed:[],lock:false};
+  show('play');next();clearInterval(timer);
+  timer=setInterval(()=>{G.left--;hud();if(G.left<=0)finish()},100);hud();tone(660,.15);
+}
+function next(){
+  const t=[...picked],a=t[rnd(0,t.length-1)],b=rnd(2,12);
+  const [x,y]=Math.random()<.5?[a,b]:[b,a];
+  G.q={x,y,ans:x*y};G.typed='';G.lock=false;
+  $('q').innerHTML=`${x} × ${y}`;$('ans').className='ans';$('ans').textContent='';$('fb').textContent='';
+}
+function hud(){
+  $('sc').textContent=G.score;$('tm').textContent=Math.ceil(G.left/10);
+  $('bi').style.width=(G.left/(dur*10)*100)+'%';$('bar').classList.toggle('low',G.left<=50);
+  $('st').textContent=G.streak>=3?`Streak ${G.streak}!`:'';
+}
+function type(k){
+  if(G.lock||$('play').classList.contains('hide'))return;
+  if(k==='⌫')G.typed=G.typed.slice(0,-1);
+  else if(k==='✓')return check();
+  else if(G.typed.length<3)G.typed+=k;
+  $('ans').textContent=G.typed;
+}
+function check(){
+  if(!G.typed||G.lock)return;G.tries++;
+  const right=+G.typed===G.q.ans;
+  if(right){G.score++;G.streak++;G.top=Math.max(G.top,G.streak);$('ans').className='ans ok';tone(880,.1);tone(1175,.12,.06);hud();G.lock=true;setTimeout(next,250)}
+  else{G.streak=0;G.missed.push(`${G.q.x} × ${G.q.y} = ${G.q.ans}`);$('ans').className='ans no';$('fb').textContent=`${G.q.x} × ${G.q.y} = ${G.q.ans}`;tone(180,.25,0,'sawtooth',.1);hud();G.lock=true;setTimeout(next,1100)}
+}
+function finish(){
+  clearInterval(timer);show('end');
+  const best=getBest(),nb=G.score>best;if(nb)setBest(G.score);
+  $('eh').textContent=nb&&G.score>0?'New best score!':G.score>=best*.8&&G.score>0?'Great sprint!':'Sprint complete!';
+  $('es').textContent=G.score;
+  const acc=G.tries?Math.round(G.score/G.tries*100):0;
+  $('estats').innerHTML=`<span><b>${acc}%</b>accuracy</span><span><b>${G.top}</b>best streak</span><span><b>${Math.max(best,G.score)}</b>best score</span>`;
+  const m=[...new Set(G.missed)];
+  $('em').textContent=m.length?'Practise these: '+m.join(',  '):'No mistakes, amazing!';
+  tone(523,.2);tone(659,.2,.12);tone(784,.3,.24);
+}
+$('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b)type(b.dataset.k)});
+addEventListener('keydown',e=>{
+  if($('play').classList.contains('hide')){if(e.key==='Enter'&&!$('end').classList.contains('hide')&&document.activeElement.tagName!=='BUTTON')start();return}
+  if(/^[0-9]$/.test(e.key))type(e.key);else if(e.key==='Backspace'){e.preventDefault();type('⌫')}else if(e.key==='Enter'){e.preventDefault();type('✓')}
+});
+$('go').onclick=start;$('again').onclick=start;$('change').onclick=()=>{drawSetup();show('setup')};
+drawSetup();
+}
+</script>
+</body>
+</html>

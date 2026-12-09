@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Times Tables Showdown</title>
+<meta name="claude:search" content="A classroom times tables duel game for the projector: rounds of 1v1 duels between two teams on multiplication up to 12 by 12, judged by the teacher, with undo, manual point changes, a ready check before each duel, a countdown timer and a scoreboard with points per round and a duel history. Chalkboard look, like a quiz show buzzer round.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="../assets/site.css">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, friendly classroom quiz show, readable from the back row
+   IDEA: a chalkboard scoreboard for a 1v1 buzzer duel, the teacher is the judge
+   PICTURE: the giant sum and its ticking chalk ring; the full-screen score between rounds
+   COLOUR and TYPE: slate green board, chalk white, yellow chalk accent, pink and blue team chalk; Fredoka numbers, Patrick Hand labels
+   LAYOUT: score strip with teacher controls on top, question centre, judge buttons below */
+:root{color-scheme:dark;--bg:#0a0e2c;--board:#151c52;--line:#2c3a94;--ink:#eef2ff;--soft:#a9b3e6;--yel:#c6ff3d;--a:#ff5fc8;--b:#3ee6ff;--ok:#5dff9a;--bad:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+body{font-size:18px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+.hide{display:none!important}
+.ca{color:var(--a)}.cb{color:var(--b)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:rgba(10,14,44,.7);display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px max(4vw,16px);border-bottom:3px dashed var(--line)}
+.top h1{font:800 clamp(20px,2.4vw,28px)/1.1 Orbitron,sans-serif;margin:0;flex:1 1 200px}
+.top h1 span{color:var(--yel)}
+.score{display:flex;gap:10px;flex-wrap:wrap}
+.team{display:flex;align-items:center;gap:6px;border:3px solid currentColor;border-radius:14px;padding:4px 6px}
+.team .v{text-align:center;min-width:84px}
+.team b{display:block;font:700 32px/1 Fredoka,sans-serif}
+.team small{font-size:16px}
+.team.bump .v{animation:pop .5s}
+.pm{width:38px;height:38px;border-radius:10px;border:2px solid currentColor;background:none;font:700 22px/1 Fredoka,sans-serif;color:inherit;opacity:.75}
+.pm:hover{opacity:1}
+@keyframes pop{50%{transform:scale(1.18)}}
+.tools{display:flex;gap:8px}
+.ghost{background:none;border:2px solid var(--line);border-radius:12px;padding:8px 16px;min-height:44px}
+.ghost:hover{border-color:var(--yel)}
+</style>
+<nav class="nav"><a class="brand" href="../"><span class="dot"></span>Maths with Ms. Milica</a><a class="back" href="../">← All games</a></nav>
+<header class="top">
+  <h1>Times Tables <span>Showdown</span></h1>
+  <div class="score" id="score"></div>
+  <div class="tools"><button class="ghost hide" id="undo" title="Undo last action (key Z)">↶ Undo</button><button class="ghost" id="sbBtn">Scoreboard</button></div>
+</header>
+
+<style>
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,16px)}
+.card{background:linear-gradient(180deg,rgba(28,38,104,.9),rgba(18,24,72,.92));border:3px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,32px);box-shadow:inset 0 0 60px rgba(0,0,0,.25)}
+.setup h2{font:600 28px/1.1 Fredoka,sans-serif;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px}
+label.f{display:block;color:var(--soft);margin:12px 0 6px}
+label.f:first-child{margin-top:0}
+input[type=text],input[type=number]{width:100%;font:500 20px/1 Fredoka,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:#10164a;color:var(--ink)}
+.tables{display:flex;flex-wrap:wrap;gap:8px}
+.chip{width:52px;height:48px;border-radius:12px;border:2px solid var(--line);background:#10164a;font:600 20px Fredoka,sans-serif}
+.chip[aria-pressed=true]{background:var(--yel);color:#10162f;border-color:var(--yel)}
+.tog{display:flex;align-items:center;gap:10px;min-height:44px}
+.tog input{width:24px;height:24px;accent-color:var(--yel)}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px;align-items:center}
+.big{font:700 24px Fredoka,sans-serif;padding:14px 34px;border-radius:16px;border:0;background:var(--yel);color:#10162f;box-shadow:0 5px 0 #6f9a12}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #6f9a12}
+.note{color:var(--soft);font-size:16px}
+.cont{margin-top:22px;border-top:2px dashed var(--line);padding-top:14px}
+.cont summary{cursor:pointer;font:600 20px Fredoka,sans-serif;min-height:44px;display:flex;align-items:center}
+</style>
+<main class="wrap">
+<section class="card setup" id="setup">
+  <h2>Set up the duels</h2>
+  <div class="grid">
+    <div>
+      <label class="f" for="nA">Team 1 name</label>
+      <input type="text" id="nA" value="Lions" maxlength="14">
+      <label class="f" for="nB">Team 2 name</label>
+      <input type="text" id="nB" value="Eagles" maxlength="14">
+    </div>
+    <div>
+      <label class="f" for="rn">Rounds</label>
+      <input type="number" id="rn" value="10" min="1" max="20">
+      <label class="f" for="qn">Duels per round</label>
+      <input type="number" id="qn" value="6" min="1" max="20">
+      <label class="f" for="sec">Seconds per duel</label>
+      <input type="number" id="sec" value="15" min="5" max="60">
+    </div>
+    <div>
+      <label class="f">Tables to practise</label>
+      <div class="tables" id="tables"></div>
+      <div class="row" style="margin-top:10px"><button class="ghost" id="allT">All</button><button class="ghost" id="hardT">Tricky (6, 7, 8, 9, 12)</button></div>
+      <div class="tog"><input type="checkbox" id="miss" checked><label for="miss">Missing-number questions (6 × ? = 42)</label></div>
+      <div class="tog"><input type="checkbox" id="snd" checked><label for="snd">Sounds</label></div>
+    </div>
+  </div>
+  <details class="cont" id="cont"><summary>Continue an earlier game</summary>
+    <div class="grid" style="margin-top:12px">
+      <div><label class="f" for="sr">Start at round</label><input type="number" id="sr" value="1" min="1" max="20"></div>
+      <div><label class="f" for="sA">Team 1 points so far</label><input type="number" id="sA" value="0" min="0"></div>
+      <div><label class="f" for="sB">Team 2 points so far</label><input type="number" id="sB" value="0" min="0"></div>
+    </div></details>
+  <div class="row"><button class="big" id="go">Start the game</button><button class="ghost hide" id="resume">Resume saved game</button><span class="note">Keys: Enter = OK / next, 1 or 2 = team that answered first, T = tie, C = correct, W = wrong, Z = undo, S = scoreboard.</span></div>
+</section>
+
+<style>
+.ready{text-align:center;padding-block:clamp(30px,6vw,70px)}
+.ready .dn{color:var(--soft);font-size:26px}
+.ready h2{font:700 clamp(40px,7vw,84px)/1.05 Fredoka,sans-serif;margin:10px 0 6px;text-wrap:balance}
+.ready h2 .v{color:var(--yel);font-size:.6em;vertical-align:middle;margin:0 .3em}
+.ready p{font:600 clamp(26px,4vw,40px) Fredoka,sans-serif;margin:0 0 24px}
+</style>
+<section class="card ready hide" id="ready">
+  <div class="dn" id="rdn"></div>
+  <h2 id="rvs"></h2>
+  <p>Teams, are you ready?</p>
+  <button class="big" id="ok">OK, go!</button>
+</section>
+
+<style>
+.game{display:grid;gap:22px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center}
+.q{font:700 clamp(64px,11vw,140px)/1 Fredoka,sans-serif;text-align:center;white-space:nowrap}
+.q .gap{color:var(--yel)}
+.prog{color:var(--soft);text-align:center;margin-top:8px}
+.ring{width:clamp(110px,14vw,160px);aspect-ratio:1;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 clamp(36px,5vw,52px) Fredoka,sans-serif}
+.ring.low b{color:var(--bad);animation:pulse .5s infinite alternate}
+.ring.paused{opacity:.45}
+@keyframes pulse{to{transform:scale(1.15)}}
+.msg{text-align:center;min-height:44px;font:600 clamp(24px,3.4vw,36px) Fredoka,sans-serif}
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.tb{font:700 clamp(26px,4vw,40px)/1.1 Fredoka,sans-serif;padding:24px 10px;border-radius:20px;border:4px solid currentColor;background:#10164a;transition:transform .15s}
+.tb:hover:not(:disabled){transform:translateY(-3px)}
+.tb small{display:block;font:18px Nunito,sans-serif;color:var(--soft)}
+.tb:disabled{opacity:.3;cursor:default}
+.tb.ok{background:var(--ok);color:#0b2a17;border-color:var(--ok)}
+.tb.no{background:var(--bad);color:#3a0a0a;border-color:var(--bad)}
+.tb.ok small,.tb.no small{color:inherit;opacity:.7}
+.tb.tie{grid-column:1/-1;color:var(--yel);font-size:clamp(22px,3vw,30px);padding:14px 10px}
+@media(max-width:600px){.stage{grid-template-columns:1fr;justify-items:center}.ctl{gap:10px}}
+</style>
+<section class="card game hide" id="game">
+  <div class="stage">
+    <div><div class="q" id="q"></div><div class="prog" id="prog"></div></div>
+    <div class="ring" id="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#2c3a94" stroke-width="9"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="#c6ff3d" stroke-width="9" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><b id="t"></b></div>
+  </div>
+  <div class="msg" id="msg"></div>
+  <div class="ctl" id="ctl"></div>
+  <div class="row" style="justify-content:center;margin-top:0"><button class="big hide" id="next"></button><button class="ghost" id="quit">End game</button></div>
+</section>
+
+<style>
+.bigscore{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;text-align:center;gap:10px;margin:10px 0 24px}
+.bigscore .n{font:700 clamp(80px,16vw,200px)/1 Fredoka,sans-serif}
+.bigscore .nm{font:600 clamp(24px,3.5vw,40px)/1.1 Fredoka,sans-serif}
+.bigscore .c{font:700 clamp(50px,8vw,110px) Fredoka,sans-serif;color:var(--soft)}
+.ttl{font:700 clamp(34px,5.5vw,64px)/1.05 Fredoka,sans-serif;margin:0;text-align:center;color:var(--yel);text-wrap:balance}
+.sub{text-align:center;font-size:24px;margin:6px 0 0}
+table{width:100%;border-collapse:collapse;font:500 20px Fredoka,sans-serif}
+th,td{padding:8px 10px;border-bottom:2px dashed var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font:18px Nunito,sans-serif;color:var(--soft)}
+tr.tot td{font-weight:700;border-bottom:0;font-size:24px}
+tr.cur td{background:rgba(198,255,61,.08)}
+td.w{white-space:nowrap}
+.hist{list-style:none;margin:0;padding:0;max-height:340px;overflow:auto;font-size:19px}
+.hist li{display:flex;gap:12px;padding:6px 2px;border-bottom:1px dashed var(--line)}
+.hist .tag{color:var(--soft);flex:none;width:5.5em}
+.hist .r{margin-left:auto;flex:none}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:28px;margin-top:20px}
+.two h3{font:600 22px Fredoka,sans-serif;margin:0 0 8px}
+.center{justify-content:center}
+</style>
+<section class="card hide" id="round">
+  <h2 class="ttl" id="rTitle"></h2>
+  <p class="sub" id="rSub"></p>
+  <div class="bigscore" id="rBig"></div>
+  <div id="rTable"></div>
+  <div class="row center"><button class="big" id="rNext">Next round</button></div>
+</section>
+
+<section class="card hide" id="end">
+  <h2 class="ttl" id="win"></h2>
+  <div class="bigscore" id="eBig"></div>
+  <div class="two"><div><h3>Points per round</h3><div id="eTable"></div></div><div><h3>Worth practising again</h3><p class="note" id="rev"></p></div></div>
+  <div class="row center"><button class="big" id="again">Play again</button><button class="ghost" id="back">Change settings</button></div>
+</section>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;z-index:8;background:rgba(6,8,30,.85);display:grid;place-items:center;padding:16px;overflow:auto}
+.ov .card{width:min(1100px,100%);max-height:calc(100vh - 32px);overflow:auto}
+.ov .x{float:right}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+</style>
+<div class="ov hide" id="ov">
+  <div class="card">
+    <button class="ghost x" id="ovX">Close (Esc)</button>
+    <h2 class="ttl">Scoreboard</h2>
+    <p class="sub" id="ovSub"></p>
+    <div class="bigscore" id="ovBig"></div>
+    <div class="two"><div><h3>Points per round</h3><div id="ovTable"></div></div><div><h3>Duel history (newest first)</h3><ul class="hist" id="ovHist"></ul></div></div>
+  </div>
+</div>
+<canvas id="fx"></canvas>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let picked=new Set([2,3,4,5,6,7,8,9,10,11,12]);
+let S={view:'setup',pts:[0,0],names:['Lions','Eagles'],rp:[],hist:[],n:0,r:0,R:10,per:6};
+let undoStack=[],timer=null,ac=null,overlay=false,lastBump=null;
+
+function drawTables(){
+  $('tables').innerHTML=Array.from({length:12},(_,i)=>i+1).map(n=>`<button class="chip" data-n="${n}" aria-pressed="${picked.has(n)}">${n}</button>`).join('');
+}
+$('tables').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const n=+b.dataset.n;picked.has(n)?picked.delete(n):picked.add(n);if(!picked.size)picked.add(n);drawTables()});
+$('allT').onclick=()=>{picked=new Set([1,2,3,4,5,6,7,8,9,10,11,12]);drawTables()};
+$('hardT').onclick=()=>{picked=new Set([6,7,8,9,12]);drawTables()};
+drawTables();
+
+/* sound */
+function tone(f,d,type='sine',when=0,vol=.18){
+  if(!S.snd)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;
+  o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}
+}
+const sfx={
+  go:()=>[392,392,784].forEach((f,i)=>tone(f,.2,'square',i*.25,.1)),
+  buzz:()=>tone(660,.15,'square',0,.12),
+  ok:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,'triangle',i*.08)),
+  no:()=>{tone(180,.35,'sawtooth',0,.12);tone(140,.4,'sawtooth',.15,.12)},
+  tick:()=>tone(880,.06,'square',0,.06),
+  undo:()=>tone(440,.12,'sine',0,.12),
+  win:()=>[523,659,784,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',i*.13))
+};
+
+/* confetti */
+const cv=$('fx'),cx=cv.getContext('2d');let parts=[],raf=0;
+function confetti(n){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  cv.width=innerWidth;cv.height=innerHeight;
+  const cols=['#c6ff3d','#ff8fb1','#7cc8ff','#8be28b','#f4f1e6'];
+  for(let i=0;i<n;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*innerWidth*.6,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*6+4,c:cols[i%5],a:Math.random()*6,life:120});
+  if(!raf)loop();
+}
+function loop(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  parts=parts.filter(p=>p.life-->0&&p.y<cv.height+20);
+  for(const p of parts){p.vy+=.4;p.x+=p.vx;p.y+=p.vy;p.a+=.2;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore()}
+  raf=parts.length?requestAnimationFrame(loop):0;
+}
+
+/* questions */
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function makeQ(){
+  const t=[...picked],a=t[rnd(0,t.length-1)],b=rnd(2,12),p=a*b;
+  const [x,y]=Math.random()<.5?[a,b]:[b,a];
+  if(S.miss&&Math.random()<.35)return{html:`${x} × <span class="gap">?</span> = ${p}`,full:`${x} × ${y} = ${p}`};
+  return{html:`${x} × ${y} = <span class="gap">?</span>`,full:`${x} × ${y} = ${p}`};
+}
+
+/* undo: every action saves a copy of the game state first */
+const snap=()=>{undoStack.push(JSON.stringify(S));if(undoStack.length>300)undoStack.shift()};
+function undo(){if(!undoStack.length)return;S=JSON.parse(undoStack.pop());if(S.phase==="wait"&&S.left<=0)S.left=50;sfx.undo();lastBump=null;paint()}
+
+/* drawing helpers */
+const tn=i=>`<span class="${i?'cb':'ca'}">${esc(S.names[i])}</span>`;
+function bigScore(){
+  return `<div><div class="n ca">${S.pts[0]}</div><div class="nm ca">${esc(S.names[0])}</div></div><div class="c">:</div><div><div class="n cb">${S.pts[1]}</div><div class="nm cb">${esc(S.names[1])}</div></div>`;
+}
+function roundTable(cur){
+  const r0=S.r0||0,c=S.carry||[0,0];
+  const rows=(r0?`<tr><td>Rounds 1 to ${r0}</td><td class="ca">${c[0]}</td><td class="cb">${c[1]}</td><td class="w">${c[0]>c[1]?tn(0):c[1]>c[0]?tn(1):'Draw'}</td></tr>`:'')+S.rp.map((p,i)=>{
+    if(i<r0)return '';
+    const played=S.hist.some(h=>h.r===i);
+    const w=!played?'':p[0]>p[1]?tn(0):p[1]>p[0]?tn(1):'Draw';
+    return `<tr class="${i===cur?'cur':''}"><td>Round ${i+1}</td><td class="ca">${played?p[0]:'-'}</td><td class="cb">${played?p[1]:'-'}</td><td class="w">${w}</td></tr>`;
+  }).join('');
+  return `<table><thead><tr><th>Round</th><th>${esc(S.names[0])}</th><th>${esc(S.names[1])}</th><th>Round winner</th></tr></thead><tbody>${rows}<tr class="tot"><td>Total</td><td class="ca">${S.pts[0]}</td><td class="cb">${S.pts[1]}</td><td></td></tr></tbody></table>`;
+}
+function histList(){
+  if(!S.hist.length)return '<li class="note">No duels yet.</li>';
+  return S.hist.slice().reverse().map(h=>h.m
+    ?`<li><span class="tag">R${h.r+1}</span><span>Teacher changed points</span><span class="r">${tn(h.t)} ${h.d>0?'+':'−'}1</span></li>`
+    :`<li><span class="tag">R${h.r+1} D${h.d}</span><span>${h.q}</span><span class="r">${h.w===null?'<span class="note">no point</span>':h.w==='tie'?'Tie, both +1':tn(h.w)+' +1'}</span></li>`).join('');
+}
+
+/* render everything from the state */
+const show=id=>['setup','ready','game','round','end'].forEach(s=>$(s).classList.toggle('hide',s!==id));
+const KEY='mm-showdown-save';
+function save(){try{if(S.view==='setup')return;localStorage.setItem(KEY,JSON.stringify({S,picked:[...picked]}))}catch(e){}}
+function loadSaved(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}
+function paint(){
+  show(S.view);save();
+  const playing=S.view!=='setup';
+  $('score').innerHTML=[0,1].map(i=>`<div class="team ${i?'cb':'ca'} ${lastBump===i||lastBump==='both'?'bump':''}">${playing?`<button class="pm" data-t="${i}" data-d="-1" aria-label="Take a point from ${esc(S.names[i])}">−</button>`:''}<div class="v"><small>${esc(S.names[i])}</small><b>${S.pts[i]}</b></div>${playing?`<button class="pm" data-t="${i}" data-d="1" aria-label="Give a point to ${esc(S.names[i])}">+</button>`:''}</div>`).join('');
+  lastBump=null;
+  $('undo').classList.toggle('hide',!playing||!undoStack.length);
+  if(S.view==='ready'){
+    $('rdn').textContent=`Round ${S.r+1} of ${S.R}, duel ${S.n%S.per+1} of ${S.per}`;
+    $('rvs').innerHTML=`${tn(0)}<span class="v">vs</span>${tn(1)}`;
+    $('ok').focus();
+  }
+  if(S.view==='game'){
+    $('q').innerHTML=S.phase==='done'?S.q.full:S.q.html;
+    $('prog').textContent=`Round ${S.r+1} of ${S.R}, duel ${S.d} of ${S.per}`;
+    $('msg').innerHTML=S.msg;
+    const ctl=$('ctl');
+    if(S.phase==='wait')ctl.innerHTML=[0,1].map(i=>`<button class="tb ${i?'cb':'ca'}" data-act="buzz" data-i="${i}" ${S.tried.includes(i)?'disabled':''}>${esc(S.names[i])}<small>answered first (key ${i+1})</small></button>`).join('')+(S.tried.length?'':`<button class="tb tie" data-act="tie">Tie, both right!<small>both get a point (key T)</small></button>`);
+    else if(S.phase==='judge')ctl.innerHTML=`<button class="tb ok" data-act="ok">Correct<small>key C</small></button><button class="tb no" data-act="no">Wrong<small>key W</small></button>`;
+    else ctl.innerHTML='';
+    const last=S.n>=S.R*S.per,roundEnd=S.n%S.per===0;
+    $('next').textContent=last?'See the winner':roundEnd?'See round results':'Next duel';
+    $('next').classList.toggle('hide',S.phase!=='done');
+    if(S.phase==='done')$('next').focus();
+  }
+  if(S.view==='round'){
+    const ri=S.r,p=S.rp[ri];
+    $('rTitle').textContent=`End of round ${ri+1}`;
+    $('rSub').innerHTML=`This round: ${tn(0)} ${p[0]}, ${tn(1)} ${p[1]}. Total score:`;
+    $('rBig').innerHTML=bigScore();
+    $('rTable').innerHTML=roundTable(ri);
+    $('rNext').focus();
+  }
+  if(S.view==='end'){
+    const [a,b]=S.pts;
+    $('win').textContent=a===b?"It's a draw!":`${a>b?S.names[0]:S.names[1]} win the showdown!`;
+    $('eBig').innerHTML=bigScore();
+    $('eTable').innerHTML=roundTable(-1);
+    const m=[...new Set(S.hist.filter(h=>!h.m&&h.w===null).map(h=>h.q))];
+    $('rev').textContent=m.length?m.join(',  '):'Every duel was won!';
+  }
+  if(overlay)paintOverlay();
+  drawRing();ensureTimer();
+}
+function paintOverlay(){
+  $('ovSub').textContent=S.view==='setup'?'The game has not started yet.':`Round ${Math.min(S.r+1,S.R)} of ${S.R}`;
+  $('ovBig').innerHTML=bigScore();
+  $('ovTable').innerHTML=roundTable(S.r);
+  $('ovHist').innerHTML=histList();
+}
+function drawRing(){
+  if(S.view!=='game')return;
+  $('t').textContent=Math.ceil(S.left/10);
+  $('arc').style.strokeDashoffset=276.5*(1-S.left/(S.sec*10));
+  $('ring').classList.toggle('low',S.left<=30&&S.phase==='wait');
+  $('ring').classList.toggle('paused',S.phase!=='wait'||overlay);
+}
+function ensureTimer(){
+  clearInterval(timer);
+  if(S.view!=='game'||S.phase!=='wait')return;
+  timer=setInterval(()=>{
+    if(overlay)return;
+    S.left--;if(S.left%10===0&&S.left<=30&&S.left>0)sfx.tick();
+    drawRing();
+    if(S.left<=0){clearInterval(timer);snap();S.left=0;sfx.no();endDuel(null,"Time's up!")}
+  },100);
+}
+
+/* actions */
+function start(){
+  const R=Math.max(1,Math.min(20,+$('rn').value||10)),per=Math.max(1,Math.min(20,+$('qn').value||6));
+  const r0=Math.max(0,Math.min(R-1,(+$('sr').value||1)-1)),carry=[Math.max(0,+$('sA').value||0),Math.max(0,+$('sB').value||0)];
+  S={view:'ready',names:[$('nA').value.trim()||'Team 1',$('nB').value.trim()||'Team 2'],R,per,
+     sec:Math.max(5,Math.min(60,+$('sec').value||15)),miss:$('miss').checked,snd:$('snd').checked,
+     pts:carry.slice(),carry,r0,rp:Array.from({length:R},()=>[0,0]),hist:[],n:r0*per,r:r0};
+  undoStack=[];tone(1,.01);paint();
+}
+function go(){
+  if(S.view!=='ready')return;snap();
+  Object.assign(S,{view:'game',q:makeQ(),phase:'wait',tried:[],who:null,left:S.sec*10,r:Math.floor(S.n/S.per),d:S.n%S.per+1,msg:'Who answered first?'});
+  sfx.go();paint();
+}
+function buzz(i){
+  if(S.view!=='game'||S.phase!=='wait'||S.tried.includes(i))return;snap();
+  Object.assign(S,{who:i,phase:'judge',msg:`${tn(i)} answered. Is it right?`});
+  sfx.buzz();paint();
+}
+function judge(right){
+  if(S.view!=='game'||S.phase!=='judge')return;snap();
+  if(right){S.pts[S.who]++;S.rp[S.r][S.who]++;lastBump=S.who;sfx.ok();confetti(80);return endDuel(S.who,`Point to ${tn(S.who)}!`)}
+  sfx.no();S.tried.push(S.who);
+  if(S.tried.length===2)return endDuel(null,'Both wrong!');
+  const other=1-S.who;
+  S.left=Math.max(S.left,50);S.phase='wait';S.msg=`Wrong! ${tn(other)}, your chance!`;paint();
+}
+function tie(){
+  if(S.view!=='game'||S.phase!=='wait'||S.tried.length)return;snap();
+  S.pts[0]++;S.pts[1]++;S.rp[S.r][0]++;S.rp[S.r][1]++;lastBump='both';sfx.ok();confetti(120);
+  endDuel('tie',`Tie! ${tn(0)} and ${tn(1)} both get a point!`);
+}
+function endDuel(w,text){
+  S.phase='done';S.hist.push({r:S.r,d:S.d,q:S.q.full,w});
+  S.msg=text+(w===null?' No point this time.':'');S.n++;paint();
+}
+function next(){
+  if(S.view!=='game'||S.phase!=='done')return;snap();
+  if(S.n>=S.R*S.per){S.view='end';sfx.win();confetti(240)}
+  else if(S.n%S.per===0){S.view='round';sfx.win();confetti(120)}
+  else S.view='ready';
+  paint();
+}
+function nextRound(){if(S.view!=='round')return;snap();S.r++;S.view='ready';paint()}
+function adjust(t,d){
+  if(S.view==='setup')return;snap();
+  const r=Math.min(S.r,S.R-1);
+  S.pts[t]+=d;S.rp[r][t]+=d;S.hist.push({m:1,r,t,d});lastBump=t;
+  d>0?sfx.ok():sfx.undo();paint();
+}
+function toggleOverlay(on){overlay=on;$('ov').classList.toggle('hide',!on);if(on)paintOverlay();drawRing()}
+
+/* wiring */
+$('ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.act;a==='buzz'?buzz(+b.dataset.i):a==='tie'?tie():judge(a==='ok')});
+$('score').addEventListener('click',e=>{const b=e.target.closest('.pm');if(b)adjust(+b.dataset.t,+b.dataset.d)});
+$('go').onclick=start;$('ok').onclick=go;$('next').onclick=next;$('rNext').onclick=nextRound;$('again').onclick=start;
+$('undo').onclick=undo;$('sbBtn').onclick=()=>toggleOverlay(true);$('ovX').onclick=()=>toggleOverlay(false);
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov')toggleOverlay(false)});
+$('quit').onclick=()=>{snap();S.view='end';paint()};
+$('back').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}S={view:'setup',pts:[0,0],names:S.names,rp:[],hist:[],n:0,r:0,R:10,per:6};undoStack=[];paint()};
+$('resume').onclick=()=>{const sv=loadSaved();if(!sv)return;S=sv.S;picked=new Set(sv.picked);undoStack=[];
+  if(S.view==='game'&&S.phase!=='done'){S.view='ready'}/* replay an unfinished duel from the ready check */
+  paint()};
+{const sv=loadSaved();if(sv&&sv.S&&sv.S.view!=='end'){const p=sv.S.pts;$('resume').textContent=`Resume saved game (${sv.S.names[0]} ${p[0]} : ${p[1]} ${sv.S.names[1]}, round ${Math.min(sv.S.r+1,sv.S.R)})`;$('resume').classList.remove('hide')}}
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key.toLowerCase();
+  if(k==='escape'&&overlay)return toggleOverlay(false);
+  if(k==='s'&&S.view!=='setup')return toggleOverlay(!overlay);
+  if(overlay)return;
+  if(k==='z'){e.preventDefault();return undo()}
+  const onBtn=document.activeElement&&document.activeElement.tagName==='BUTTON';
+  if(k==='enter'&&!onBtn){if(S.view==='ready')go();else if(S.view==='round')nextRound();else if(S.view==='game')next();return}
+  if(S.view!=='game')return;
+  if(k==='1'||k==='2')buzz(+k-1);
+  else if(k==='t')tie();
+  else if(k==='c')judge(true);
+  else if(k==='w')judge(false);
+});
+addEventListener('resize',()=>{cv.width=innerWidth;cv.height=innerHeight});
+paint();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+/* Maths with Ms. Milica: shared cyber theme
+   VOICE: playful mission control for young mathematicians
+   IDEA: a neon cyberspace map where each game is a portal
+   COLOUR: deep space navy, neon lime action, cyan and magenta glow
+   TYPE: Orbitron for titles, Fredoka for numbers and buttons, Nunito for reading */
+:root{color-scheme:dark;--bg:#0a0e2c;--bg2:#121848;--panel:#151c52;--line:#2c3a94;--ink:#eef2ff;--soft:#a9b3e6;
+--lime:#c6ff3d;--cyan:#3ee6ff;--pink:#ff5fc8;--gold:#ffd447;--ok:#5dff9a;--bad:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+background:radial-gradient(1200px 600px at 80% -10%,#2a1a6e 0,transparent 60%),radial-gradient(900px 500px at -10% 110%,#0d4d6e 0,transparent 60%),var(--bg)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.35;
+background-image:linear-gradient(rgba(62,230,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(62,230,255,.12) 1px,transparent 1px);background-size:44px 44px;
+mask-image:linear-gradient(to bottom,transparent,#000 30%,#000 70%,transparent)}
+a{color:var(--cyan)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+.hide{display:none!important}
+.nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px max(4vw,16px);border-bottom:1px solid var(--line);background:rgba(10,14,44,.7);backdrop-filter:blur(6px)}
+.brand{font:800 18px/1 Orbitron,sans-serif;color:var(--ink);text-decoration:none;letter-spacing:.02em;display:flex;align-items:center;gap:10px}
+.brand .dot{width:26px;height:26px;border-radius:8px;background:conic-gradient(from 45deg,var(--lime),var(--cyan),var(--pink),var(--lime));box-shadow:0 0 16px rgba(62,230,255,.6)}
+.nav .back{margin-left:auto;font:600 16px Fredoka,sans-serif;text-decoration:none;border:2px solid var(--line);border-radius:12px;padding:8px 14px;min-height:44px;display:inline-flex;align-items:center}
+.nav .back:hover{border-color:var(--cyan)}
+.btn{font:700 22px Fredoka,sans-serif;padding:13px 30px;border-radius:16px;border:0;background:var(--lime);color:#10162f;box-shadow:0 5px 0 #6f9a12,0 0 24px rgba(198,255,61,.35)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #6f9a12}
+.ghost{background:none;border:2px solid var(--line);border-radius:12px;padding:8px 16px;min-height:44px;font-family:Fredoka,sans-serif}
+.ghost:hover{border-color:var(--cyan)}
+.panel{background:linear-gradient(180deg,rgba(28,38,104,.9),rgba(18,24,72,.92));border:2px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,32px);box-shadow:0 0 0 1px rgba(62,230,255,.08),0 20px 50px rgba(0,0,0,.35)}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,16px)}
+.foot{text-align:center;color:var(--soft);font-size:14px;padding:28px 16px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 .12em;font-size:.72em}
+.frac span:first-child{border-bottom:.08em solid currentColor;padding:0 .12em .06em}
+.frac span:last-child{padding-top:.06em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
