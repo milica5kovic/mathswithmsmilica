@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Typing Trainer: keyboard skills for Years 1 to 3</title>
+<meta name="claude:search" content="A touch typing trainer for young children: type home row letters, top row letters, simple words and short sentences while an on-screen keyboard shows which key and finger to use. Shows speed in words per minute and accuracy. Neon cyberspace style, like a beginner typing tutor.">
+<meta name="description" content="Learn to type with the right fingers: home row, top row, simple words and sentences, with an on-screen keyboard guide. A free typing game for Years 1 to 3.">
+<link rel="canonical" href="https://mathswithmsmilica.com/games/typing.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Maths with Ms. Milica">
+<meta property="og:title" content="Typing Trainer: keyboard skills for Years 1 to 3">
+<meta property="og:description" content="Learn to type with the right fingers, with an on-screen keyboard guide. A free typing game.">
+<meta name="theme-color" content="#0a0e2c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%230a0e2c%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22700%22 fill=%22%23c6ff3d%22%3E%C3%97%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+h1.t{font:800 clamp(26px,4vw,40px)/1.1 Orbitron,sans-serif;margin:0 0 6px}
+.sub{color:var(--soft);margin:0 0 18px}
+.lab{font:600 17px Fredoka,sans-serif;margin:18px 0 8px;display:block}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--bg2);border-radius:16px;padding:14px 16px;min-height:44px}
+.opt b{display:block;font:700 20px Fredoka,sans-serif}
+.opt span{color:var(--soft);font-size:15px}
+.opt[aria-pressed=true]{border-color:var(--cyan);box-shadow:0 0 18px rgba(62,230,255,.35);background:#16236a}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:22px}
+.best{font:600 18px Fredoka,sans-serif;color:var(--gold)}
+.note{color:var(--soft);font-size:15px;margin:14px 0 0}
+</style>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="../"><span class="dot"></span>Maths with Ms. Milica</a><a class="back" href="../">← All games</a></nav>
+<main class="wrap">
+
+<section class="panel" id="setup">
+  <h1 class="t">Typing Trainer</h1>
+  <p class="sub">Put your fingers on the home row: left hand on <b>A S D F</b>, right hand on <b>J K L ;</b>. Feel the little bumps on F and J! The coloured keys show which finger to use.</p>
+  <span class="lab">Lesson</span>
+  <div class="opts" id="levels"></div>
+  <div class="row"><button class="btn" id="go">Start typing</button><span class="best" id="bestTxt"></span></div>
+  <p class="note">You need a real keyboard for this game.</p>
+</section>
+
+<style>
+.play{display:grid;gap:18px}
+.hud{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:600 19px Fredoka,sans-serif;color:var(--soft)}
+.hud b{color:var(--lime)}
+.bar{height:12px;border-radius:99px;background:var(--bg2);border:2px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--lime));transition:width .2s}
+.text{font:600 clamp(30px,5.5vw,56px)/1.4 Fredoka,sans-serif;text-align:center;letter-spacing:.06em;min-height:1.5em;word-break:break-word}
+.text span{border-radius:6px;padding:0 .04em}
+.text .ok{color:var(--ok)}
+.text .cur{background:var(--cyan);color:#10162f;animation:blink 1s infinite}
+.text .wrong{background:var(--bad);color:#10162f}
+.text .todo{color:var(--soft)}
+@keyframes blink{50%{opacity:.6}}
+.finger{text-align:center;font:600 19px Fredoka,sans-serif;min-height:26px}
+.kb{display:grid;gap:6px;justify-content:center;user-select:none}
+.kr{display:flex;gap:6px;justify-content:center}
+.key{width:clamp(28px,6vw,52px);height:clamp(34px,6.5vw,52px);border-radius:10px;display:grid;place-items:center;font:600 clamp(14px,2vw,20px) Fredoka,sans-serif;background:color-mix(in srgb,var(--f) 22%,#10164a);border:2px solid color-mix(in srgb,var(--f) 55%,transparent);color:var(--ink)}
+.key.home{box-shadow:inset 0 -4px 0 color-mix(in srgb,var(--f) 70%,transparent)}
+.key.next{background:var(--f);color:#10162f;transform:translateY(-3px);box-shadow:0 0 18px var(--f)}
+.key.space{width:clamp(180px,40vw,330px)}
+.key.press{transform:translateY(2px);filter:brightness(1.4)}
+</style>
+<section class="panel play hide" id="play">
+  <div class="hud"><span id="lvTxt"></span><span>Speed <b id="wpm">0</b> wpm</span><span>Accuracy <b id="acc">100</b>%</span></div>
+  <div class="bar"><i id="bi"></i></div>
+  <div class="text" id="text" aria-live="polite"></div>
+  <div class="finger" id="finger"></div>
+  <div class="kb" id="kb"></div>
+</section>
+
+<style>
+.end{text-align:center}
+.end h2{font:800 clamp(30px,5vw,50px)/1.1 Orbitron,sans-serif;margin:0 0 6px;color:var(--lime)}
+.stats{display:flex;justify-content:center;gap:clamp(16px,4vw,48px);flex-wrap:wrap;font:600 19px Fredoka,sans-serif;margin:16px 0}
+.stats b{display:block;font-size:clamp(40px,7vw,64px);color:var(--cyan)}
+.miss{color:var(--soft)}
+.end .row{justify-content:center}
+</style>
+<section class="panel end hide" id="end">
+  <h2 id="eh"></h2>
+  <div class="stats" id="stats"></div>
+  <p class="miss" id="miss"></p>
+  <p class="best" id="eb"></p>
+  <div class="row"><button class="btn" id="again">Again</button><button class="ghost" id="change">Change lesson</button></div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let ac=null;
+function tone(f,d,when=0,type='triangle',vol=.12){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+/* which finger presses each key */
+const F={lp:['left little finger','#ff5fc8'],lr:['left ring finger','#ffb35c'],lm:['left middle finger','#ffd447'],li:['left pointer finger','#c6ff3d'],ri:['right pointer finger','#3ee6ff'],rm:['right middle finger','#7c9bff'],rr:['right ring finger','#a47bff'],rp:['right little finger','#ff5fc8'],th:['thumb','#a9b3e6']};
+const MAP={q:'lp',a:'lp',z:'lp',w:'lr',s:'lr',x:'lr',e:'lm',d:'lm',c:'lm',r:'li',f:'li',v:'li',t:'li',g:'li',b:'li',y:'ri',h:'ri',n:'ri',u:'ri',j:'ri',m:'ri',i:'rm',k:'rm',',':'rm',o:'rr',l:'rr','.':'rr',p:'rp',';':'rp',' ':'th'};
+const ROWS=['qwertyuiop','asdfghjkl;','zxcvbnm,.'];
+const WORDS=['cat','dog','sun','hat','red','big','run','fish','frog','jump','tree','book','milk','star','cake','duck','ball','blue','home','play','rain','moon','bird','lake','sock','girl','boy','bus','cup','egg'];
+const SENT=['the cat sat on a mat','i can see a red bus','a big dog can run','we like to play ball','the sun is hot today','my fish is gold','look at the blue sky','i have a pet frog','birds sing in the tree','we read a good book'];
+const LEVELS=[
+ {t:'Home row',d:'a s d f j k l ;',make:()=>Array.from({length:6},()=>Array.from({length:3},()=>pick('asdfjkl;'.split(''))).join('')).join(' ')},
+ {t:'Home and top row',d:'Adds q w e r t y u i o p',make:()=>Array.from({length:6},()=>Array.from({length:3},()=>pick('asdfjklqwertyuiop'.split(''))).join('')).join(' ')},
+ {t:'Simple words',d:'cat, dog, jump, tree…',make:()=>{const w=[];while(w.length<8){const x=pick(WORDS);if(!w.includes(x))w.push(x)}return w.join(' ')}},
+ {t:'Short sentences',d:'the cat sat on a mat',make:()=>{const a=pick(SENT);let b;do{b=pick(SENT)}while(b===a);return a+' '+b}}
+];
+let lv=0,G={};
+const key=()=>`mm-typing-${lv}`;
+const getBest=()=>{try{return localStorage.getItem(key())}catch(e){return null}};
+function drawSetup(){
+  $('levels').innerHTML=LEVELS.map((o,i)=>`<button class="opt" data-l="${i}" aria-pressed="${i===lv}"><b>${o.t}</b><span>${o.d}</span></button>`).join('');
+  const b=getBest();$('bestTxt').textContent=b!==null?`Your best: ${b} wpm`:'';
+}
+$('levels').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){lv=+b.dataset.l;drawSetup()}});
+const show=id=>['setup','play','end'].forEach(s=>$(s).classList.toggle('hide',s!==id));
+$('kb').innerHTML=ROWS.map((r,ri)=>`<div class="kr" style="padding-left:${ri*18}px">${r.split('').map(k=>`<span class="key ${ri===1&&k!=='g'&&k!=='h'?'home':''}" data-k="${k}" style="--f:${F[MAP[k]][1]}">${k.toUpperCase()}</span>`).join('')}</div>`).join('')+`<div class="kr"><span class="key space" data-k=" " style="--f:${F.th[1]}">space</span></div>`;
+function start(){G={text:LEVELS[lv].make(),i:0,errs:0,typed:0,t0:0,wrongKeys:{},wrongNow:false};show('play');$('lvTxt').textContent=LEVELS[lv].t;draw()}
+function draw(){
+  const t=G.text;
+  $('text').innerHTML=t.split('').map((c,i)=>`<span class="${i<G.i?'ok':i===G.i?(G.wrongNow?'wrong':'cur'):'todo'}">${c===' '?'&nbsp;':c}</span>`).join('');
+  const nk=t[G.i];document.querySelectorAll('.key').forEach(k=>k.classList.toggle('next',k.dataset.k===nk));
+  $('finger').innerHTML=nk!==undefined?`Use your <span style="color:${F[MAP[nk]][1]}">${F[MAP[nk]][0]}</span>${nk===' '?' for the space bar':''}`:'';
+  $('bi').style.width=(G.i/t.length*100)+'%';
+  const mins=G.t0?(performance.now()-G.t0)/60000:0;$('wpm').textContent=mins>0.05?Math.round(G.i/5/mins):0;
+  $('acc').textContent=G.typed?Math.round((G.typed-G.errs)/G.typed*100):100;
+}
+addEventListener('keydown',e=>{
+  if($('play').classList.contains('hide'))return;
+  if(e.ctrlKey||e.metaKey||e.altKey||e.key.length!==1)return;
+  e.preventDefault();
+  const k=e.key.toLowerCase(),want=G.text[G.i];
+  const el=document.querySelector(`.key[data-k="${CSS.escape(k)}"]`);if(el){el.classList.add('press');setTimeout(()=>el.classList.remove('press'),120)}
+  if(!G.t0)G.t0=performance.now();
+  G.typed++;
+  if(k===want){G.i++;G.wrongNow=false;tone(900,.03,0,'sine',.05);if(G.i>=G.text.length)return finish()}
+  else{G.errs++;G.wrongNow=true;G.wrongKeys[want]=(G.wrongKeys[want]||0)+1;tone(180,.12,0,'sawtooth',.06)}
+  draw();
+});
+function finish(){
+  const mins=(performance.now()-G.t0)/60000,wpm=Math.round(G.text.length/5/mins),acc=Math.round((G.typed-G.errs)/G.typed*100);
+  show('end');
+  $('eh').textContent=acc>=95?'Super typist!':acc>=85?'Great typing!':'Well done, keep practising!';
+  $('stats').innerHTML=`<span><b>${wpm}</b>words per minute</span><span><b>${acc}%</b>accuracy</span>`;
+  const w=Object.entries(G.wrongKeys).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k])=>k===' '?'space':k.toUpperCase());
+  $('miss').textContent=w.length?`Practise these keys: ${w.join(', ')}`:'No mistakes at all. Brilliant!';
+  const prev=getBest();try{if(acc>=80&&(prev===null||wpm>+prev)){localStorage.setItem(key(),wpm);const a=+(localStorage.getItem('mm-typing-top')??-1);if(wpm>a){localStorage.setItem('mm-typing-top',wpm);localStorage.setItem('mm-typing-best',`${wpm} wpm`)}}}catch(e){}
+  $('eb').textContent=acc<80?'Try to be more careful: your best only counts with 80% accuracy or more.':prev===null||wpm>+prev?'New best speed!':`Your best: ${prev} wpm`;
+  tone(523,.2);tone(659,.2,.12);tone(784,.3,.24);
+}
+$('go').onclick=start;$('again').onclick=start;$('change').onclick=()=>{drawSetup();show('setup')};
+drawSetup();
+}
+</script>
+</body>
+</html>

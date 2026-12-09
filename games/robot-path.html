@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Robot Path: algorithm game for Years 1 to 3</title>
+<meta name="claude:search" content="A beginner algorithm game: children plan a sequence of arrow commands to move a robot around rocks to a star on a grid, then press Go to run it. Random levels, stars for the shortest program, hints and three difficulty levels. Neon cyberspace style, like a Bee-Bot floor robot activity.">
+<meta name="description" content="Plan a sequence of arrows to move the robot to the star. A free beginner algorithms and sequencing game for Years 1 to 3, with new levels every time.">
+<link rel="canonical" href="https://mathswithmsmilica.com/games/robot-path.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Maths with Ms. Milica">
+<meta property="og:title" content="Robot Path: algorithm game for Years 1 to 3">
+<meta property="og:description" content="Plan a sequence of arrows to move the robot to the star. A free beginner algorithms game.">
+<meta name="theme-color" content="#0a0e2c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%230a0e2c%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22700%22 fill=%22%23c6ff3d%22%3E%C3%97%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+h1.t{font:800 clamp(26px,4vw,40px)/1.1 Orbitron,sans-serif;margin:0 0 6px}
+.sub{color:var(--soft);margin:0 0 18px}
+.lab{font:600 17px Fredoka,sans-serif;margin:18px 0 8px;display:block}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--bg2);border-radius:16px;padding:14px 16px;min-height:44px}
+.opt b{display:block;font:700 20px Fredoka,sans-serif}
+.opt span{color:var(--soft);font-size:15px}
+.opt[aria-pressed=true]{border-color:var(--cyan);box-shadow:0 0 18px rgba(62,230,255,.35);background:#16236a}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:22px}
+.best{font:600 18px Fredoka,sans-serif;color:var(--gold)}
+</style>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="../"><span class="dot"></span>Maths with Ms. Milica</a><a class="back" href="../">← All games</a></nav>
+<main class="wrap">
+
+<section class="panel" id="setup">
+  <h1 class="t">Robot Path</h1>
+  <p class="sub">Help the robot reach the star! Plan all the moves first, then press Go and watch. Watch out for rocks and the edges.</p>
+  <span class="lab">Level</span>
+  <div class="opts" id="levels"></div>
+  <div class="row"><button class="btn" id="go">Start</button><span class="best" id="bestTxt"></span></div>
+</section>
+
+<style>
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:start}
+.hud{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:600 19px Fredoka,sans-serif;color:var(--soft)}
+.hud b{color:var(--gold)}
+.board{position:relative;aspect-ratio:1;width:100%;max-width:460px;justify-self:center;display:grid;grid-template-columns:repeat(var(--n),1fr);grid-template-rows:repeat(var(--n),1fr);gap:4px;padding:6px;border-radius:18px;background:#0b1040;border:2px solid var(--line)}
+.cell{border-radius:10px;background:#141b55;display:grid;place-items:center}
+.cell svg{width:78%;height:78%}
+.bot{position:absolute;left:6px;top:6px;width:calc((100% - 12px - (var(--n) - 1) * 4px) / var(--n));aspect-ratio:1;transition:transform .35s ease;display:grid;place-items:center;z-index:2}
+.bot svg{width:86%;height:86%;filter:drop-shadow(0 0 8px rgba(62,230,255,.6))}
+.bot.bump{animation:bump .4s}
+@keyframes bump{30%{filter:brightness(2)}60%{rotate:-8deg}}
+.side{display:grid;gap:14px}
+.task{font:600 20px Fredoka,sans-serif;margin:0}
+.task small{display:block;font:16px Nunito,sans-serif;color:var(--soft)}
+.prog{min-height:76px;display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-radius:16px;border:2px dashed var(--line);background:rgba(255,255,255,.03);align-content:flex-start}
+.prog .empty{color:var(--soft);font-size:16px;align-self:center}
+.step{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--cyan);color:#10162f}
+.step svg{width:26px;height:26px}
+.step.on{outline:4px solid var(--lime);outline-offset:2px}
+.step.badstep{background:var(--bad)}
+.arrows{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,64px);gap:8px;justify-content:center}
+.arrows button{border-radius:16px;border:3px solid var(--cyan);background:#10164a;color:var(--cyan);display:grid;place-items:center}
+.arrows button svg{width:30px;height:30px}
+.arrows button:hover{background:#16236a}
+.arrows .u{grid-column:2;grid-row:1}.arrows .l{grid-column:1;grid-row:2}.arrows .d{grid-column:2;grid-row:2}.arrows .r{grid-column:3;grid-row:2}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.fb{min-height:52px;font:600 21px Fredoka,sans-serif;text-align:center}
+.fb small{display:block;font:16px Nunito,sans-serif;color:var(--soft)}
+.stars{color:var(--gold);letter-spacing:4px}
+@media(max-width:760px){.play{grid-template-columns:1fr}}
+</style>
+<section class="panel play hide" id="play">
+  <div class="hud"><span id="lvTxt"></span><span>Stars <b id="st">0</b></span></div>
+  <div class="board" id="board"></div>
+  <div class="side">
+    <p class="task" id="task"></p>
+    <div class="prog" id="prog" aria-label="Your program"></div>
+    <div class="arrows" id="arrows"></div>
+    <div class="ctrl"><button class="btn" id="run">Go!</button><button class="ghost" id="undo">Remove last</button><button class="ghost" id="clear">Clear</button><button class="ghost" id="hint">Hint</button></div>
+    <div class="fb" id="fb" aria-live="polite"></div>
+    <div class="ctrl"><button class="btn hide" id="next">Next level</button><button class="ghost hide" id="retry">Try again</button></div>
+  </div>
+</section>
+
+<style>
+.end{text-align:center}
+.end h2{font:800 clamp(30px,5vw,50px)/1.1 Orbitron,sans-serif;margin:0 0 6px;color:var(--lime)}
+.big{font:700 clamp(70px,13vw,130px)/1 Fredoka,sans-serif;color:var(--gold)}
+.big small{font-size:.35em;color:var(--soft)}
+.end .row{justify-content:center}
+</style>
+<section class="panel end hide" id="end">
+  <h2 id="eh"></h2>
+  <div class="big" id="es"></div>
+  <p class="best" id="eb"></p>
+  <div class="row"><button class="btn" id="again">Play again</button><button class="ghost" id="change">Change level</button></div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+let ac=null;
+function tone(f,d,when=0,type='triangle',vol=.15){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const DIR={U:[-1,0],D:[1,0],L:[0,-1],R:[0,1]};
+const ROT={U:0,R:90,D:180,L:270};
+const arrow=d=>`<svg viewBox="0 0 24 24" style="transform:rotate(${ROT[d]}deg)"><path d="M12 3l7 8h-4.5v10h-5V11H5z" fill="currentColor"/></svg>`;
+const ROCK='<svg viewBox="0 0 40 40"><path d="M6 30l5-14 9-6 10 5 4 15z" fill="#5b6aa8"/><path d="M11 16l9-6 10 5-8 3z" fill="#8a97d6"/></svg>';
+const STAR='<svg viewBox="0 0 40 40"><path d="M20 3l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffd447" stroke="#fff3b0" stroke-width="1.5"/></svg>';
+const BOT='<svg viewBox="0 0 40 40"><rect x="8" y="12" width="24" height="20" rx="6" fill="#3ee6ff"/><rect x="12" y="17" width="16" height="8" rx="3" fill="#10164a"/><circle cx="16" cy="21" r="2" fill="#c6ff3d"/><circle cx="24" cy="21" r="2" fill="#c6ff3d"/><path d="M20 12V6" stroke="#3ee6ff" stroke-width="3"/><circle cx="20" cy="5" r="3" fill="#ff5fc8"/><rect x="11" y="32" width="6" height="4" rx="2" fill="#a9b3e6"/><rect x="23" y="32" width="6" height="4" rx="2" fill="#a9b3e6"/></svg>';
+const LEVELS=[
+ {t:'Level 1',d:'Small grid, few rocks',n:5,rocks:[2,3],min:3,max:5},
+ {t:'Level 2',d:'More rocks, longer paths',n:6,rocks:[5,7],min:5,max:8},
+ {t:'Level 3',d:'Big grid, tricky paths',n:7,rocks:[9,12],min:8,max:12}
+];
+const ROUNDS=6,MAXLEN=16;
+let lv=0,G={},running=false;
+const key=()=>`mm-robot-${lv}`;
+const getBest=()=>{try{return localStorage.getItem(key())}catch(e){return null}};
+function drawSetup(){
+  $('levels').innerHTML=LEVELS.map((o,i)=>`<button class="opt" data-l="${i}" aria-pressed="${i===lv}"><b>${o.t}</b><span>${o.d}</span></button>`).join('');
+  const b=getBest();$('bestTxt').textContent=b!==null?`Your best: ${b} of ${ROUNDS*3} stars`:'';
+}
+$('levels').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){lv=+b.dataset.l;drawSetup()}});
+const show=id=>['setup','play','end'].forEach(s=>$(s).classList.toggle('hide',s!==id));
+
+/* shortest path with breadth-first search */
+function bfs(n,rocks,s,g){
+  const k=(r,c)=>r*n+c,prev=new Map([[k(...s),null]]),q=[s];
+  while(q.length){const [r,c]=q.shift();if(r===g[0]&&c===g[1]){const path=[];let cur=k(r,c);while(prev.get(cur)){const [p,d]=prev.get(cur);path.unshift(d);cur=p}return path}
+    for(const d in DIR){const nr=r+DIR[d][0],nc=c+DIR[d][1];if(nr<0||nc<0||nr>=n||nc>=n||rocks.has(k(nr,nc))||prev.has(k(nr,nc)))continue;prev.set(k(nr,nc),[k(r,c),d]);q.push([nr,nc])}}
+  return null;
+}
+function makeLevel(){
+  const L=LEVELS[lv],n=L.n;
+  for(;;){
+    const rocks=new Set(),cnt=rnd(...L.rocks);
+    const s=[rnd(0,n-1),rnd(0,n-1)];let g;do{g=[rnd(0,n-1),rnd(0,n-1)]}while(g[0]===s[0]&&g[1]===s[1]);
+    while(rocks.size<cnt){const r=rnd(0,n-1),c=rnd(0,n-1);if((r===s[0]&&c===s[1])||(r===g[0]&&c===g[1]))continue;rocks.add(r*n+c)}
+    const p=bfs(n,rocks,s,g);
+    if(p&&p.length>=L.min&&p.length<=L.max){
+      /* rocks must matter on bigger levels: the plain distance is shorter than the real path */
+      if(lv>0&&p.length===Math.abs(s[0]-g[0])+Math.abs(s[1]-g[1])&&Math.random()<.7)continue;
+      return{n,rocks,s,g,best:p};
+    }
+  }
+}
+function start(){G={i:0,stars:0};show('play');newLevel()}
+function newLevel(){
+  G.lvl=makeLevel();G.prog=[];G.pos=[...G.lvl.s];G.done=false;G.hinted=0;
+  $('lvTxt').textContent=`${LEVELS[lv].t}, puzzle ${G.i+1} of ${ROUNDS}`;$('st').textContent=G.stars;
+  $('task').innerHTML=`Get the robot to the star.<small>The shortest way uses ${G.lvl.best.length} moves. Can you find it?</small>`;
+  drawBoard();drawProg();$('fb').innerHTML='';$('next').classList.add('hide');$('retry').classList.add('hide');setButtons(true);
+}
+function drawBoard(){
+  const {n,rocks,g}=G.lvl;$('board').style.setProperty('--n',n);
+  let h='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)h+=`<div class="cell">${rocks.has(r*n+c)?ROCK:r===g[0]&&c===g[1]?STAR:''}</div>`;
+  $('board').innerHTML=h+`<div class="bot" id="bot">${BOT}</div>`;placeBot(true);
+}
+function placeBot(instant){
+  const b=$('bot');if(!b)return;if(instant)b.style.transition='none';
+  b.style.transform=`translate(calc(${G.pos[1]} * (100% + 4px)),calc(${G.pos[0]} * (100% + 4px)))`;
+  if(instant){b.offsetHeight;b.style.transition=''}
+}
+function drawProg(active=-1,bad=-1){
+  $('prog').innerHTML=G.prog.length?G.prog.map((d,i)=>`<span class="step ${i===active?'on':''} ${i===bad?'badstep':''}" aria-label="${{U:'up',D:'down',L:'left',R:'right'}[d]}">${arrow(d)}</span>`).join(''):'<span class="empty">Tap the arrows to add moves…</span>';
+}
+$('arrows').innerHTML=['U','L','D','R'].map(d=>`<button class="${d.toLowerCase()}" data-d="${d}" aria-label="Add ${{U:'up',D:'down',L:'left',R:'right'}[d]}">${arrow(d)}</button>`).join('');
+function add(d){if(running||G.done||G.prog.length>=MAXLEN)return;G.prog.push(d);tone(520+60*'ULDR'.indexOf(d),.07,0,'square',.05);drawProg()}
+$('arrows').addEventListener('click',e=>{const b=e.target.closest('button');if(b)add(b.dataset.d)});
+$('undo').onclick=()=>{if(running||G.done)return;G.prog.pop();drawProg()};
+$('clear').onclick=()=>{if(running||G.done)return;G.prog=[];drawProg()};
+$('hint').onclick=()=>{if(running||G.done)return;G.hinted++;const k=Math.min(G.hinted,G.lvl.best.length);G.prog=G.lvl.best.slice(0,k);drawProg();$('fb').innerHTML=`<small>Hint: the first ${k} move${k>1?'s are':' is'} added for you. Hints cost one star.</small>`};
+function setButtons(on){for(const id of ['run','undo','clear','hint'])$(id).disabled=!on;for(const b of $('arrows').children)b.disabled=!on}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function run(){
+  if(running||G.done||!G.prog.length)return;running=true;setButtons(false);$('fb').innerHTML='';
+  G.pos=[...G.lvl.s];placeBot(true);await wait(250);
+  const {n,rocks,g}=G.lvl;
+  for(let i=0;i<G.prog.length;i++){
+    drawProg(i);const [dr,dc]=DIR[G.prog[i]],nr=G.pos[0]+dr,nc=G.pos[1]+dc;
+    if(nr<0||nc<0||nr>=n||nc>=n||rocks.has(nr*n+nc)){
+      $('bot').classList.add('bump');tone(160,.3,0,'sawtooth',.1);drawProg(-1,i);
+      $('fb').innerHTML=`Bump! ${nr<0||nc<0||nr>=n||nc>=n?'The robot hit the edge':'The robot hit a rock'}.<small>Move ${i+1} is the problem. Fix your program and try again.</small>`;
+      await wait(450);$('bot').classList.remove('bump');return fail();
+    }
+    G.pos=[nr,nc];placeBot();tone(440+40*i%400,.06,0,'triangle',.06);await wait(400);
+  }
+  drawProg();
+  if(G.pos[0]===g[0]&&G.pos[1]===g[1])return win();
+  tone(220,.3,0,'sawtooth',.08);
+  $('fb').innerHTML=`Not there yet!<small>The robot stopped before the star. Add or change some moves.</small>`;fail();
+}
+function fail(){running=false;G.pos=[...G.lvl.s];setTimeout(()=>{placeBot(true);setButtons(true)},700)}
+function win(){
+  running=false;G.done=true;const len=G.prog.length,best=G.lvl.best.length;
+  let s=len===best?3:len<=best+2?2:1;s=Math.max(1,s-G.hinted);G.last=s;G.stars+=s;$('st').textContent=G.stars;
+  tone(660,.12);tone(880,.12,.1);tone(1175,.2,.2);
+  $('fb').innerHTML=`<span class="stars">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span><br>You did it in ${len} moves!${len>best?`<small>The shortest way is ${best} moves.</small>`:'<small>That is the shortest way. Amazing!</small>'}`;
+  $('next').textContent=G.i+1>=ROUNDS?'See my stars':'Next puzzle';$('next').classList.remove('hide');$('retry').classList.toggle('hide',len===best);$('next').focus();
+}
+$('run').onclick=run;
+$('retry').onclick=()=>{G.stars-=G.last||0;$('st').textContent=G.stars;G.done=false;G.prog=[];G.hinted=0;G.pos=[...G.lvl.s];placeBot(true);drawProg();$('fb').innerHTML='<small>Try to find a shorter way. Your new stars for this puzzle will replace the old ones.</small>';$('next').classList.add('hide');$('retry').classList.add('hide');setButtons(true);G.retry=true};
+$('next').onclick=()=>{G.i++;G.retry=false;G.i>=ROUNDS?finish():newLevel()};
+function finish(){
+  show('end');const prev=getBest();
+  try{if(prev===null||G.stars>+prev)localStorage.setItem(key(),G.stars);const a=+(localStorage.getItem('mm-robot-top')??-1);if(G.stars>a){localStorage.setItem('mm-robot-top',G.stars);localStorage.setItem('mm-robot-best',`${G.stars} stars`)}}catch(e){}
+  const max=ROUNDS*3;$('eh').textContent=G.stars>=max-1?'Super programmer!':G.stars>=max*.6?'Great coding!':'Good job, keep practising!';
+  $('es').innerHTML=`${G.stars}<small> / ${max} ★</small>`;
+  $('eb').textContent=prev===null||G.stars>+prev?'New best!':`Your best: ${prev} stars`;
+  tone(523,.2);tone(659,.2,.12);tone(784,.3,.24);
+}
+addEventListener('keydown',e=>{
+  if($('play').classList.contains('hide'))return;
+  const m={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'};
+  if(m[e.key]){e.preventDefault();add(m[e.key])}
+  else if(e.key==='Backspace'){e.preventDefault();$('undo').click()}
+  else if(e.key==='Enter'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();G.done?$('next').click():run()}
+});
+$('go').onclick=start;$('again').onclick=start;$('change').onclick=()=>{drawSetup();show('setup')};
+drawSetup();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mouse Master: mouse skills game for Years 1 to 3</title>
+<meta name="claude:search" content="A mouse skills game for young children with three stages: click to pop bubbles, double-click to open presents, and drag fruit into a basket. Timed, with stars and two target sizes. Neon cyberspace style, like a computer skills warm-up for infants.">
+<meta name="description" content="Practise clicking, double-clicking and drag and drop by popping bubbles, opening presents and filling a basket. A free mouse skills game for Years 1 to 3.">
+<link rel="canonical" href="https://mathswithmsmilica.com/games/mouse-master.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Maths with Ms. Milica">
+<meta property="og:title" content="Mouse Master: mouse skills game for Years 1 to 3">
+<meta property="og:description" content="Practise clicking, double-clicking and drag and drop. A free mouse skills game.">
+<meta name="theme-color" content="#0a0e2c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%230a0e2c%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22700%22 fill=%22%23c6ff3d%22%3E%C3%97%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+h1.t{font:800 clamp(26px,4vw,40px)/1.1 Orbitron,sans-serif;margin:0 0 6px}
+.sub{color:var(--soft);margin:0 0 18px}
+.lab{font:600 17px Fredoka,sans-serif;margin:18px 0 8px;display:block}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--bg2);border-radius:16px;padding:14px 16px;min-height:44px}
+.opt b{display:block;font:700 20px Fredoka,sans-serif}
+.opt span{color:var(--soft);font-size:15px}
+.opt[aria-pressed=true]{border-color:var(--cyan);box-shadow:0 0 18px rgba(62,230,255,.35);background:#16236a}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:22px}
+.best{font:600 18px Fredoka,sans-serif;color:var(--gold)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-top:6px}
+.steps div{border:2px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--bg2)}
+.steps b{font:700 18px Fredoka,sans-serif;display:block}
+.steps span{color:var(--soft);font-size:15px}
+</style>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="../"><span class="dot"></span>Maths with Ms. Milica</a><a class="back" href="../">← All games</a></nav>
+<main class="wrap">
+
+<section class="panel" id="setup">
+  <h1 class="t">Mouse Master</h1>
+  <p class="sub">Three quick missions to become a mouse master. Be quick and careful!</p>
+  <div class="steps">
+    <div><b style="color:var(--cyan)">1. Click</b><span>Pop the bubbles with one click</span></div>
+    <div><b style="color:var(--pink)">2. Double-click</b><span>Click twice fast to open the presents</span></div>
+    <div><b style="color:var(--lime)">3. Drag and drop</b><span>Hold the button down, move the fruit into the basket, let go</span></div>
+  </div>
+  <span class="lab">Target size</span>
+  <div class="opts" id="levels"></div>
+  <div class="row"><button class="btn" id="go">Start</button><span class="best" id="bestTxt"></span></div>
+</section>
+
+<style>
+.play{display:grid;gap:14px}
+.hud{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:600 19px Fredoka,sans-serif;color:var(--soft)}
+.hud b{color:var(--lime)}
+.stage{font:700 clamp(22px,3vw,30px) Fredoka,sans-serif;text-align:center;margin:0}
+.stage small{display:block;font:16px Nunito,sans-serif;color:var(--soft)}
+.arena{position:relative;height:clamp(320px,52vh,460px);border-radius:20px;border:2px solid var(--line);background:radial-gradient(circle at 50% 120%,rgba(62,230,255,.15),transparent 70%),#0b1040;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.tgt{position:absolute;display:grid;place-items:center;border:0;padding:0;background:none;cursor:pointer;animation:popin .25s ease-out}
+.tgt svg{width:100%;height:100%;pointer-events:none}
+@keyframes popin{from{transform:scale(.2);opacity:0}}
+.tgt.boom{animation:boom .3s forwards;pointer-events:none}
+@keyframes boom{to{transform:scale(1.6);opacity:0}}
+.tgt.half svg{transform:rotate(-8deg) scale(1.05)}
+.basket{position:absolute;right:4%;bottom:4%;width:clamp(120px,22%,180px);aspect-ratio:1.3;pointer-events:none}
+.basket.hot svg{filter:drop-shadow(0 0 14px var(--lime))}
+.drag{cursor:grab;touch-action:none}
+.drag.held{cursor:grabbing;z-index:5;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+.count{position:absolute;left:12px;top:10px;font:700 18px Fredoka,sans-serif;color:var(--soft)}
+.fb{min-height:28px;text-align:center;font:600 18px Fredoka,sans-serif;color:var(--soft)}
+</style>
+<section class="panel play hide" id="play">
+  <div class="hud"><span id="stTxt"></span><span>Time <b id="tm">0.0</b> s</span></div>
+  <p class="stage" id="stage"></p>
+  <div class="arena" id="arena"></div>
+  <div class="fb" id="fb"></div>
+</section>
+
+<style>
+.end{text-align:center}
+.end h2{font:800 clamp(30px,5vw,50px)/1.1 Orbitron,sans-serif;margin:0 0 6px;color:var(--lime)}
+.stars{font-size:clamp(50px,9vw,80px);color:var(--gold);letter-spacing:6px}
+.times{display:flex;justify-content:center;gap:clamp(16px,4vw,48px);flex-wrap:wrap;font:600 18px Fredoka,sans-serif;margin:12px 0}
+.times b{display:block;font-size:28px;color:var(--cyan)}
+.end .row{justify-content:center}
+</style>
+<section class="panel end hide" id="end">
+  <h2 id="eh"></h2>
+  <div class="stars" id="es"></div>
+  <div class="times" id="times"></div>
+  <p class="best" id="eb"></p>
+  <div class="row"><button class="btn" id="again">Play again</button><button class="ghost" id="change">Change size</button></div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+let ac=null;
+function tone(f,d,when=0,type='triangle',vol=.15){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const COLS=['#3ee6ff','#ff5fc8','#c6ff3d','#ffd447','#ffb35c'];
+const BUBBLE=c=>`<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="${c}" opacity=".35" stroke="${c}" stroke-width="3"/><ellipse cx="22" cy="20" rx="7" ry="4" fill="#fff" opacity=".7" transform="rotate(-30 22 20)"/></svg>`;
+const GIFT=c=>`<svg viewBox="0 0 60 60"><rect x="8" y="24" width="44" height="30" rx="4" fill="${c}"/><rect x="5" y="16" width="50" height="11" rx="3" fill="${c}" stroke="#10162f" stroke-opacity=".25"/><rect x="27" y="16" width="6" height="38" fill="#fff" opacity=".85"/><path d="M30 16c-6-10-16-8-12-2 3 3 12 2 12 2zm0 0c6-10 16-8 12-2-3 3-12 2-12 2z" fill="#fff" opacity=".9"/></svg>`;
+const FRUIT=[
+ '<svg viewBox="0 0 60 60"><circle cx="30" cy="34" r="20" fill="#ff5f5f"/><path d="M30 14c0-5 3-8 7-9" stroke="#7a4b2a" stroke-width="3" fill="none"/><ellipse cx="38" cy="11" rx="6" ry="3" fill="#5dff9a" transform="rotate(-20 38 11)"/></svg>',
+ '<svg viewBox="0 0 60 60"><path d="M14 20c4 22 22 32 34 22 4-4 2-8-2-8-8 2-20-4-26-16-2-4-7-3-6 2z" fill="#ffd447"/></svg>',
+ '<svg viewBox="0 0 60 60"><circle cx="30" cy="32" r="20" fill="#ffb35c"/><circle cx="24" cy="26" r="2" fill="#e08a2a"/><circle cx="34" cy="36" r="2" fill="#e08a2a"/><path d="M30 12v-4" stroke="#5dff9a" stroke-width="4"/></svg>',
+ '<svg viewBox="0 0 60 60"><g fill="#a47bff"><circle cx="24" cy="24" r="7"/><circle cx="36" cy="24" r="7"/><circle cx="30" cy="34" r="7"/><circle cx="20" cy="36" r="7"/><circle cx="40" cy="36" r="7"/><circle cx="30" cy="46" r="7"/></g><path d="M30 17v-8" stroke="#5dff9a" stroke-width="3"/></svg>'
+];
+const BASKET='<svg viewBox="0 0 130 100"><path d="M10 40h110l-12 52H22z" fill="#c58a4a"/><path d="M10 40h110" stroke="#e8b27a" stroke-width="8" stroke-linecap="round"/><path d="M30 46l6 40M50 46l3 40M80 46l-3 40M100 46l-6 40" stroke="#8a5a2a" stroke-width="4"/><path d="M28 40c0-34 74-34 74 0" stroke="#e8b27a" stroke-width="6" fill="none"/></svg>';
+const LEVELS=[{t:'Big targets',d:'Best for Years 1 and 2',s:96},{t:'Small targets',d:'A challenge for Year 3',s:62}];
+const STAGES=[{k:'click',t:'Pop the bubbles!',h:'Click each bubble once.',n:10},{k:'dbl',t:'Open the presents!',h:'Double-click: click twice, fast.',n:8},{k:'drag',t:'Fill the basket!',h:'Hold the mouse button down on a fruit, move it into the basket, then let go.',n:6}];
+let lv=0,G={},timer=null;
+const key=()=>`mm-mouse-${lv}`;
+const getBest=()=>{try{return localStorage.getItem(key())}catch(e){return null}};
+function drawSetup(){
+  $('levels').innerHTML=LEVELS.map((o,i)=>`<button class="opt" data-l="${i}" aria-pressed="${i===lv}"><b>${o.t}</b><span>${o.d}</span></button>`).join('');
+  const b=getBest();$('bestTxt').textContent=b!==null?`Your best time: ${(+b).toFixed(1)} s`:'';
+}
+$('levels').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){lv=+b.dataset.l;drawSetup()}});
+const show=id=>['setup','play','end'].forEach(s=>$(s).classList.toggle('hide',s!==id));
+function start(){
+  G={si:0,times:[],t0:0};show('play');
+  clearInterval(timer);timer=setInterval(()=>{if(G.t0)$('tm').textContent=((performance.now()-G.t0)/1000).toFixed(1)},100);
+  stage();
+}
+function stage(){
+  const S=STAGES[G.si];G.left=S.n;G.t0=performance.now();
+  $('stTxt').textContent=`Mission ${G.si+1} of 3`;$('stage').innerHTML=`${S.t}<small>${S.h}</small>`;$('fb').textContent='';
+  const A=$('arena');A.innerHTML=`<span class="count" id="cnt">${S.n} left</span>`;
+  if(S.k==='drag'){A.insertAdjacentHTML('beforeend',`<div class="basket" id="basket">${BASKET}</div>`);for(let i=0;i<S.n;i++)spawnFruit(i)}
+  else spawn();
+}
+function pos(size){const A=$('arena'),W=A.clientWidth,H=A.clientHeight;return[rnd(8,W-size-8),rnd(36,H-size-8)]}
+function spawn(){
+  const S=STAGES[G.si],size=LEVELS[lv].s,[x,y]=pos(size),c=COLS[Math.floor(Math.random()*COLS.length)];
+  const b=document.createElement('button');b.className='tgt';b.style.cssText=`left:${x}px;top:${y}px;width:${size}px;height:${size}px`;
+  b.innerHTML=S.k==='click'?BUBBLE(c):GIFT(c);b.setAttribute('aria-label',S.k==='click'?'Bubble':'Present');
+  if(S.k==='click'){b.addEventListener('click',()=>hit(b))}
+  else{
+    /* double-click, also works with two quick taps on a touch screen */
+    let last=0;
+    b.addEventListener('pointerdown',e=>{const now=performance.now();if(now-last<450){hit(b);last=0}else{last=now;b.classList.add('half');tone(500,.05,0,'square',.04);setTimeout(()=>b.classList.remove('half'),450)}});
+  }
+  $('arena').appendChild(b);
+}
+function hit(b){
+  if(b.classList.contains('boom'))return;b.classList.add('boom');tone(700+Math.random()*300,.1);
+  setTimeout(()=>b.remove(),300);done1();
+  if(G.left>0)setTimeout(spawn,150);
+}
+function spawnFruit(i){
+  const size=LEVELS[lv].s,A=$('arena'),W=A.clientWidth,H=A.clientHeight;
+  const cols=3,rows=2,cw=(W*0.62)/cols,ch=(H-40)/rows,cx=i%cols,cy=Math.floor(i/cols)%rows;
+  const x=8+cx*cw+rnd(0,Math.max(0,cw-size-8)),y=36+cy*ch+rnd(0,Math.max(0,ch-size-8));
+  const d=document.createElement('div');d.className='tgt drag';d.style.cssText=`left:${x}px;top:${y}px;width:${size}px;height:${size}px`;d.innerHTML=FRUIT[i%FRUIT.length];
+  d.setAttribute('aria-label','Fruit');
+  let ox=0,oy=0,held=false;
+  d.addEventListener('pointerdown',e=>{held=true;d.setPointerCapture(e.pointerId);d.classList.add('held');const r=d.getBoundingClientRect();ox=e.clientX-r.left;oy=e.clientY-r.top;tone(420,.05,0,'square',.04)});
+  d.addEventListener('pointermove',e=>{if(!held)return;const ar=A.getBoundingClientRect();d.style.left=(e.clientX-ar.left-ox)+'px';d.style.top=(e.clientY-ar.top-oy)+'px';$('basket').classList.toggle('hot',over(d))});
+  const drop=()=>{if(!held)return;held=false;d.classList.remove('held');$('basket').classList.remove('hot');
+    if(over(d)){d.classList.add('boom');tone(880,.1);tone(1175,.1,.06);setTimeout(()=>d.remove(),300);done1()}
+    else{$('fb').textContent='Keep holding the button until the fruit is over the basket.'}};
+  d.addEventListener('pointerup',drop);d.addEventListener('pointercancel',drop);
+  A.appendChild(d);
+}
+function over(d){const a=d.getBoundingClientRect(),b=$('basket').getBoundingClientRect(),cx=a.left+a.width/2,cy=a.top+a.height/2;return cx>b.left&&cx<b.right&&cy>b.top&&cy<b.bottom}
+function done1(){
+  G.left--;const c=$('cnt');if(c)c.textContent=`${G.left} left`;
+  if(G.left===0){G.times.push((performance.now()-G.t0)/1000);G.t0=0;tone(660,.12);tone(880,.12,.1);tone(1175,.2,.2);
+    G.si++;$('fb').textContent='Mission complete!';setTimeout(()=>G.si>=3?finish():stage(),900)}
+}
+function finish(){
+  clearInterval(timer);show('end');
+  const total=G.times.reduce((a,b)=>a+b,0),par=lv?42:36;
+  const stars=total<=par?3:total<=par*1.6?2:1;
+  $('eh').textContent=stars===3?'Mouse Master!':stars===2?'Great mousing!':'Well done!';
+  $('es').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);
+  $('times').innerHTML=G.times.map((t,i)=>`<span><b>${t.toFixed(1)} s</b>${['Click','Double-click','Drag'][i]}</span>`).join('')+`<span><b style="color:var(--lime)">${total.toFixed(1)} s</b>Total</span>`;
+  const prev=getBest();try{if(prev===null||total<+prev)localStorage.setItem(key(),total.toFixed(1));const a=+(localStorage.getItem('mm-mouse-top')??9999);if(total<a){localStorage.setItem('mm-mouse-top',total.toFixed(1));localStorage.setItem('mm-mouse-best',`${total.toFixed(1)} s`)}}catch(e){}
+  $('eb').textContent=prev===null||total<+prev?'New best time!':`Your best time: ${(+prev).toFixed(1)} s`;
+}
+$('go').onclick=start;$('again').onclick=start;$('change').onclick=()=>{clearInterval(timer);drawSetup();show('setup')};
+drawSetup();
+}
+</script>
+</body>
+</html>
