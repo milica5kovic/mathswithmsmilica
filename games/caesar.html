@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caesar Cipher: secret codes game for Years 7 to 9</title>
+<meta name="claude:search" content="A Caesar cipher game: decode secret messages with a known shift, encode your own, or crack the code by trying every shift on a cipher wheel, as an introduction to encryption and brute-force attacks. Neon cyberspace style, like a spy codebreaking challenge.">
+<meta name="description" content="Decode, encode and crack Caesar cipher messages with a cipher wheel. An introduction to encryption. A free computer science game for Years 7 to 9.">
+<link rel="canonical" href="https://mathswithmsmilica.com/games/caesar.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Maths with Ms. Milica">
+<meta property="og:title" content="Caesar Cipher: secret codes game for Years 7 to 9">
+<meta property="og:description" content="Decode, encode and crack Caesar cipher messages with a cipher wheel. An introduction to encryption. A free computer science game for Years 7 to 9.">
+<meta name="theme-color" content="#0a0e2c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%230a0e2c%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22700%22 fill=%22%23c6ff3d%22%3E%C3%97%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/game.js"></script>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="../"><span class="dot"></span>Maths with Ms. Milica</a><a class="back" href="../">← All games</a></nav>
+<main class="wrap">
+<section class="panel" id="setup">
+  <h1 class="t">Caesar Cipher</h1>
+  <p class="sub">Over 2,000 years ago, Julius Caesar sent secret messages by shifting every letter along the alphabet. With a shift of 3, A becomes D, B becomes E… Can you crack the code?</p>
+  <span class="lab">Mission</span><div class="opts" id="modes"></div>
+  <div class="row"><button class="btn" id="go">Start</button><span class="best" id="bestTxt"></span></div>
+</section>
+
+<style>
+.play{display:grid;gap:16px}
+.task{text-align:center;font:700 clamp(20px,2.8vw,26px) Fredoka,sans-serif;margin:0}
+.task small{display:block;font:16px Nunito,sans-serif;color:var(--soft)}
+.secret{text-align:center;font:700 clamp(28px,5vw,46px) "Courier New",monospace;letter-spacing:.12em;color:var(--gold);word-break:break-word}
+.wheel{display:grid;gap:4px;justify-content:center;overflow-x:auto;padding-bottom:4px}
+.wrow{display:grid;grid-template-columns:70px repeat(26,minmax(22px,30px));gap:2px;align-items:center}
+.wrow span{text-align:center;font:700 clamp(13px,1.6vw,17px) "Courier New",monospace;border-radius:5px;padding:4px 0}
+.wrow .h{font:600 13px Fredoka,sans-serif;color:var(--soft);text-align:right;padding-right:6px}
+.wrow.top span:not(.h){background:#1c2670}
+.wrow.bot span:not(.h){background:#2b1f5e;color:var(--cyan)}
+.shift{display:flex;gap:12px;justify-content:center;align-items:center;font:700 22px Fredoka,sans-serif}
+.shift button{width:48px;height:48px;border-radius:12px;border:2px solid var(--cyan);background:#10164a;color:var(--cyan);font:700 24px Fredoka,sans-serif}
+.ansrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.ansrow input{font:700 24px "Courier New",monospace;letter-spacing:.08em;text-transform:uppercase;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:#0d1240;color:var(--ink);width:min(460px,90vw)}
+.fb{text-align:center}
+</style>
+<section class="panel play hide" id="play">
+  <div class="hud"><span id="prog"></span><span>Score <b id="sc">0</b> / 6</span></div>
+  <div class="dots" id="dots"></div>
+  <p class="task" id="task"></p>
+  <div class="secret" id="secret"></div>
+  <div class="shift" id="shiftBox"><button id="sm" aria-label="Shift down">−</button><span>Shift: <b id="sv">0</b></span><button id="sp" aria-label="Shift up">+</button></div>
+  <div class="wheel" id="wheel"></div>
+  <div class="ansrow"><input id="ans" autocomplete="off" spellcheck="false" aria-label="Your answer"><button class="btn" id="chk">Check</button></div>
+  <div class="fb" id="fb" aria-live="polite"></div>
+  <button class="btn center hide" id="next">Next message</button>
+</section>
+
+<section class="panel endp hide" id="end">
+  <h2 id="eh"></h2><div class="big" id="es"></div><p class="best" id="eb"></p>
+  <div class="row"><button class="btn" id="again">Play again</button><button class="ghost" id="change">Change mission</button></div>
+</section>
+
+<script>
+{
+const {$,rnd,pick,shuffle,sfx,saveBest,show,dots,store}=GM;
+const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const MSG=['MEET AT THE LIBRARY','THE PASSWORD IS PIZZA','CODING IS FUN','LOOK UNDER THE DESK','THE TREASURE IS IN THE GARDEN','ROBOTS LOVE MATHS','LUNCH IS AT NOON','SEND MORE COOKIES','THE CAKE IS IN THE KITCHEN','SPACE IS AMAZING','BINARY RULES','HIDE THE GOLD','THE OWL FLIES AT NIGHT','KEEP THIS SECRET','ALGORITHMS ARE RECIPES','NEVER SHARE PASSWORDS'];
+const enc=(s,k)=>s.replace(/[A-Z]/g,c=>A[(A.indexOf(c)+k+26)%26]);
+const MODES=[{t:'Decode',d:'You know the shift. Turn the secret back into words'},{t:'Encode',d:'Turn a message into secret code'},{t:'Crack it!',d:'The shift is unknown. Use the wheel to find it'}];
+let mode=0,G={};
+const key=()=>`mm-caesar-${mode}`;
+function drawSetup(){$('modes').innerHTML=MODES.map((o,i)=>`<button class="opt" data-i="${i}" aria-pressed="${i===mode}"><b>${o.t}</b><span>${o.d}</span></button>`).join('');const b=store.get(key());$('bestTxt').textContent=b!==null?`Your best: ${b} / 6`:''}
+$('modes').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){mode=+b.dataset.i;drawSetup()}});
+const S=id=>show(['setup','play','end'],id);
+function wheel(){
+  const k=G.view;
+  $('wheel').innerHTML=`<div class="wrow top"><span class="h">${mode===1?'Plain':'Secret'}</span>${A.split('').map(c=>`<span>${c}</span>`).join('')}</div><div class="wrow bot"><span class="h">${mode===1?'Secret':'Plain'}</span>${A.split('').map(c=>`<span>${mode===1?enc(c,k):enc(c,-k)}</span>`).join('')}</div>`;
+  $('sv').textContent=k;
+}
+function start(){G={i:0,score:0,res:[],list:shuffle(MSG.slice()).slice(0,6)};S('play');ask()}
+function ask(){
+  const m=G.list[G.i],k=mode===0?pick([1,2,3,4,5]):mode===1?pick([1,2,3,4,5,6]):rnd(3,23);
+  G.m=m;G.k=k;G.done=false;G.tries=0;G.view=mode===2?0:k;
+  $('prog').textContent=`Message ${G.i+1} of 6`;$('sc').textContent=G.score;$('dots').innerHTML=dots(6,G.i,G.res);
+  if(mode===0){$('task').innerHTML=`Decode this message. The shift is <b>${k}</b>.<small>Each secret letter moves ${k} back along the alphabet. Use the wheel: find the secret letter on top, read the real letter below.</small>`;$('secret').textContent=enc(m,k)}
+  else if(mode===1){$('task').innerHTML=`Encode this message with a shift of <b>${k}</b>.<small>Move each letter ${k} forward. Spaces stay as spaces.</small>`;$('secret').textContent=m}
+  else{$('task').innerHTML='Crack the code! The shift is unknown.<small>Change the shift on the wheel until the message makes sense. (This is called a brute-force attack: trying every key.)</small>';$('secret').textContent=enc(m,k)}
+  $('shiftBox').classList.toggle('hide',mode!==2);wheel();
+  $('ans').value='';$('ans').disabled=false;$('chk').disabled=false;$('fb').innerHTML='';$('next').classList.add('hide');$('ans').focus();
+}
+$('sm').onclick=()=>{G.view=(G.view+25)%26;wheel();sfx.click()};$('sp').onclick=()=>{G.view=(G.view+1)%26;wheel();sfx.click()};
+function check(){
+  if(G.done)return;const v=$('ans').value.toUpperCase().replace(/[^A-Z ]/g,'').replace(/\s+/g,' ').trim();if(!v)return;
+  const want=mode===1?enc(G.m,G.k):G.m;G.tries++;
+  if(v===want){G.done=true;const right=G.tries<=2;G.res[G.i]=right;if(right)G.score++;sfx.ok();
+    $('fb').innerHTML=`Correct!${mode===2?` The shift was ${G.k}.`:''}<small>${mode===1?`Secret message: ${want}`:`The message says: ${want}`}</small>`;fin()}
+  else{sfx.no();const w=v.split(''),t=want.split('');let first=t.findIndex((c,i)=>w[i]!==c);
+    $('fb').innerHTML=`Not quite.<small>${G.tries>=3?`The answer is: ${want}`:first>=0?`Check letter ${first+1}.`:'Check the length of your answer.'}</small>`;
+    if(G.tries>=3){G.done=true;G.res[G.i]=false;fin()}}
+}
+function fin(){$('ans').disabled=true;$('chk').disabled=true;$('sc').textContent=G.score;$('dots').innerHTML=dots(6,G.i,G.res);$('next').textContent=G.i+1>=6?'See my score':'Next message';$('next').classList.remove('hide');$('next').focus()}
+$('chk').onclick=check;$('ans').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}});
+$('next').onclick=()=>{G.i++;G.i>=6?finish():ask()};
+function finish(){S('end');const {prev,better}=saveBest(key(),G.score,6,'mm-caesar-best');$('eh').textContent=G.score===6?'Master codebreaker!':G.score>=4?'Great cracking!':'Good work, agent!';$('es').innerHTML=`${G.score}<small> / 6</small>`;$('eb').textContent=(better?'New best! ':'')+'You score when you get it right in 2 tries or fewer.';sfx.win()}
+addEventListener('keydown',e=>{if($('play').classList.contains('hide'))return;if(G.done&&e.key==='Enter'&&document.activeElement!==$('next')){e.preventDefault();$('next').click()}});
+$('go').onclick=start;$('again').onclick=start;$('change').onclick=()=>{drawSetup();S('setup')};
+drawSetup();
+}
+</script>
+</main>
+</body>
+</html>

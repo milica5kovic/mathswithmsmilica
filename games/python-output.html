@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Predict the Output: Python code reading game for Years 7 to 9</title>
+<meta name="claude:search" content="A Python code reading game: read a short program with variables, if statements, loops, strings and lists and choose what it prints from four options, with an explanation after each. New code every round at three levels. Neon cyberspace style with a dark code editor.">
+<meta name="description" content="Read the Python code and predict what it prints: variables, if, loops, strings, lists, // and %. A free coding game for Years 7 to 9 with new code every round.">
+<link rel="canonical" href="https://mathswithmsmilica.com/games/python-output.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Maths with Ms. Milica">
+<meta property="og:title" content="Predict the Output: Python code reading game for Years 7 to 9">
+<meta property="og:description" content="Read the Python code and predict what it prints: variables, if, loops, strings, lists, // and %. A free coding game for Years 7 to 9 with new code every round.">
+<meta name="theme-color" content="#0a0e2c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%230a0e2c%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22700%22 fill=%22%23c6ff3d%22%3E%C3%97%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/game.js"></script>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="../"><span class="dot"></span>Maths with Ms. Milica</a><a class="back" href="../">← All games</a></nav>
+<main class="wrap">
+<section class="panel" id="setup">
+  <h1 class="t">Predict the Output</h1>
+  <p class="sub">Read the Python code like a computer would, one line at a time. What will it print? New code every round.</p>
+  <span class="lab">Level</span><div class="opts" id="levels"></div>
+  <div class="row"><button class="btn" id="go">Start</button><span class="best" id="bestTxt"></span></div>
+</section>
+
+<style>
+.play{display:grid;gap:16px}
+.code{background:#0b0f2a;border:2px solid var(--line);border-radius:16px;padding:16px 18px;font:600 clamp(16px,2.2vw,20px)/1.6 "Courier New",monospace;white-space:pre;overflow-x:auto;max-width:720px;width:100%;justify-self:center;counter-reset:ln}
+.code .ln{display:block}
+.code .ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:2em;color:#4a5490;user-select:none}
+.k{color:#ff79c6}.s{color:#5dff9a}.n{color:#ffb35c}.f{color:#3ee6ff}
+.q{text-align:center;font:700 22px Fredoka,sans-serif;margin:0}
+.mc{max-width:720px;width:100%;justify-self:center}
+.mc button{font-family:"Courier New",monospace;font-size:clamp(17px,2.4vw,21px)}
+.exp{max-width:720px;width:100%;justify-self:center;border-left:4px solid var(--cyan);padding:10px 14px;background:rgba(255,255,255,.04);border-radius:0 12px 12px 0;font-size:17px}
+.exp code{font-family:"Courier New",monospace;color:var(--cyan)}
+</style>
+<section class="panel play hide" id="play">
+  <div class="hud"><span id="prog"></span><span>Score <b id="sc">0</b> / 10</span></div>
+  <div class="dots" id="dots"></div>
+  <div class="code" id="code"></div>
+  <p class="q">What does it print?</p>
+  <div class="mc" id="mc"></div>
+  <div class="exp hide" id="exp"></div>
+  <button class="btn center hide" id="next">Next</button>
+</section>
+
+<section class="panel endp hide" id="end">
+  <h2 id="eh"></h2><div class="big" id="es"></div><p class="best" id="eb"></p>
+  <div class="row"><button class="btn" id="again">Play again</button><button class="ghost" id="change">Change level</button></div>
+</section>
+
+<script>
+{
+const {$,rnd,pick,shuffle,esc,sfx,saveBest,show,dots}=GM;
+const WORDS=['python','planet','rocket','laptop','coding','screen','binary','galaxy','dragon','pixels'];
+const NAMES=['Sam','Ana','Leo','Mia','Kai','Zoe'];
+const q=s=>`"${s}"`;
+/* each maker returns {code:[lines], out:'printed text', wrong:[...], why} */
+const L1=[
+ ()=>{const a=rnd(2,9),b=rnd(2,9),c=rnd(2,5),o=(a+b)*c;return{code:[`x = ${a}`,`y = ${b}`,`x = x + y`,`print(x * ${c})`],out:`${o}`,wrong:[`${a+b*c}`,`${a+b}`,`${a*c}`,`x * ${c}`],why:`x becomes ${a} + ${b} = ${a+b}, then ${a+b} × ${c} = ${o}.`}},
+ ()=>{const t=rnd(5,15),v=pick([t-rnd(1,4),t,t+rnd(1,4)]),big=v>t;return{code:[`n = ${v}`,`if n > ${t}:`,`    print("big")`,`else:`,`    print("small")`],out:big?'big':'small',wrong:[big?'small':'big','big\nsmall','n'],why:`${v} > ${t} is ${big?'True':'False'}${v===t?' (they are equal, and > means strictly bigger)':''}, so it prints ${big?'big':'small'}.`}},
+ ()=>{const nm=pick(NAMES);return{code:[`name = ${q(nm)}`,`print("Hi " + name + "!")`],out:`Hi ${nm}!`,wrong:['Hi name!',`"Hi ${nm}!"`,`Hi${nm}!`],why:'+ joins strings together. The variable name holds the text, and the quotes are not printed.'}},
+ ()=>{const a=rnd(2,9),b=rnd(2,9);return{code:[`a = ${q(a)}`,`b = ${q(b)}`,`print(a + b)`],out:`${a}${b}`,wrong:[`${a+b}`,`${b}${a}`,'a + b'],why:`a and b are strings (they have quotes), so + joins them: "${a}" + "${b}" = ${a}${b}. To add the numbers you would need int(a) + int(b).`}},
+ ()=>{const a=rnd(3,9),b=rnd(2,a-1);return{code:[`score = ${a}`,`score = score - ${b}`,`score = score * 2`,`print("Score:", score)`],out:`Score: ${(a-b)*2}`,wrong:[`Score: ${a-b*2}`,`Score:${(a-b)*2}`,`Score: score`],why:`${a} − ${b} = ${a-b}, then × 2 = ${(a-b)*2}. A comma in print() puts a space between the items.`}}
+];
+const L2=[
+ ()=>{const n=rnd(3,5);const r=[...Array(n).keys()];return{code:[`for i in range(${n}):`,`    print(i)`],out:r.join('\n'),wrong:[r.map(x=>x+1).join('\n'),[...r,n].join('\n'),`${n}`],why:`range(${n}) counts from 0 up to ${n-1}. It stops before ${n}.`}},
+ ()=>{const a=rnd(1,4),b=a+rnd(3,5);let s=0;for(let i=a;i<b;i++)s+=i;let s2=s+b;return{code:['total = 0',`for i in range(${a}, ${b}):`,'    total = total + i','print(total)'],out:`${s}`,wrong:[`${s2}`,`${s-a}`,`${b-a}`],why:`range(${a}, ${b}) gives ${[...Array(b-a).keys()].map(x=>x+a).join(', ')} (it stops before ${b}). Their total is ${s}.`}},
+ ()=>{const w=pick(WORDS),k=rnd(1,4);return{code:[`word = ${q(w)}`,`print(word[${k}])`],out:w[k],wrong:[w[k-1],w[k+1],`${k}`],why:`Python counts from 0: word[0] is "${w[0]}", so word[${k}] is "${w[k]}".`}},
+ ()=>{const n=rnd(10,20),s=pick([3,4]);let x=n;while(x>0)x-=s;return{code:[`n = ${n}`,'while n > 0:',`    n = n - ${s}`,'print(n)'],out:`${x}`,wrong:[`${x+s}`,'0',`${n%s}`],why:`The loop keeps taking away ${s} while n is above 0: ${(()=>{const a=[];let y=n;while(y>0){a.push(y);y-=s}a.push(y);return a.join(', ')})()}. It stops at ${x}, which is not above 0.`}},
+ ()=>{const m=pick([2,3]),top=pick([7,9,10]);const r=[];for(let i=1;i<top;i++)if(i%m===0)r.push(i);return{code:[`for i in range(1, ${top}):`,`    if i % ${m} == 0:`,'        print(i)'],out:r.join('\n'),wrong:[[...r,top].filter(x=>x%m===0).join('\n')===r.join('\n')?r.map(x=>x+1).join('\n'):[...r,top].join('\n'),r.slice(1).join('\n')||'nothing',[...Array(top-1).keys()].map(x=>x+1).filter(x=>x%m!==0).join('\n')],why:`% gives the remainder. i % ${m} == 0 is True for multiples of ${m}: ${r.join(', ')}.`}},
+ ()=>{const w=pick(WORDS);return{code:[`word = ${q(w)}`,'print(len(word), word.upper())'],out:`${w.length} ${w.toUpperCase()}`,wrong:[`${w.length-1} ${w.toUpperCase()}`,`${w.length} ${w}`,`${w.length}${w.toUpperCase()}`],why:`len() counts the letters (${w.length}) and .upper() makes them capitals.`}}
+];
+const L3=[
+ ()=>{const b=rnd(3,7),a=b*rnd(2,6)+rnd(1,b-1),qq=Math.floor(a/b),r=a%b;return{code:[`a = ${a}`,`b = ${b}`,'print(a // b, a % b)'],out:`${qq} ${r}`,wrong:[`${r} ${qq}`,`${(a/b).toFixed(1)} ${r}`,`${qq}`],why:`// is whole-number division (${a} ÷ ${b} = ${qq} remainder ${r}) and % is the remainder.`}},
+ ()=>{const b=pick([2,4,5]),a=b*rnd(2,9);return{code:[`x = ${a} / ${b}`,'print(x)'],out:`${a/b}.0`,wrong:[`${a/b}`,`${a%b}`,`${a/b}.00`],why:`In Python 3, / always gives a decimal (float) answer, so ${a} / ${b} prints ${a/b}.0. Use // for a whole number.`}},
+ ()=>{const nums=shuffle([3,5,8,12,15,20,7]).slice(0,5),x=rnd(30,60);return{code:[`nums = [${nums.join(', ')}]`,`nums.append(${x})`,'print(nums[-1], len(nums))'],out:`${x} 6`,wrong:[`${nums[4]} 6`,`${x} 5`,`${nums[0]} 6`],why:`append() adds ${x} to the end, so the list now has 6 items. nums[-1] means the last item: ${x}.`}},
+ ()=>{const nums=shuffle([4,9,16,25,36,49]).slice(0,5),k=rnd(1,3);return{code:[`nums = [${nums.join(', ')}]`,`print(nums[${k}] + nums[0])`],out:`${nums[k]+nums[0]}`,wrong:[`${nums[k-1]+nums[0]}`,`${nums[k+1]+nums[1]}`,`${nums[k]+nums[1]}`],why:`Lists start at index 0: nums[${k}] is ${nums[k]} and nums[0] is ${nums[0]}. ${nums[k]} + ${nums[0]} = ${nums[k]+nums[0]}.`}},
+ ()=>{const w=pick(WORDS),a=rnd(0,2),b=a+3;return{code:[`word = ${q(w)}`,`print(word[${a}:${b}])`],out:w.slice(a,b),wrong:[w.slice(a,b+1),w.slice(a+1,b+1),w.slice(a,b-1)],why:`A slice word[${a}:${b}] starts at index ${a} and stops before index ${b}: "${w.slice(a,b)}".`}},
+ ()=>{const a=rnd(2,5),b=rnd(2,5);return{code:['count = 0',`for i in range(${a}):`,`    for j in range(${b}):`,'        count = count + 1','print(count)'],out:`${a*b}`,wrong:[`${a+b}`,`${(a+1)*(b+1)}`,`${b}`],why:`The inner loop runs ${b} times for each of the ${a} outer loops: ${a} × ${b} = ${a*b}.`}},
+ ()=>{const a=rnd(1,9),b=rnd(1,9),c=rnd(1,9),d=rnd(1,9);const r1=a>b,r2=c<d,res=r1&&r2;return{code:[`print(${a} > ${b} and ${c} < ${d})`],out:res?'True':'False',wrong:[res?'False':'True',`${r1} ${r2}`.replace(/true/g,'True').replace(/false/g,'False'),'and'],why:`${a} > ${b} is ${r1?'True':'False'} and ${c} < ${d} is ${r2?'True':'False'}. "and" is only True when both are True.`}}
+];
+const LEVELS=[{t:'Level 1',d:'Variables, maths and if'},{t:'Level 2',d:'Loops and strings'},{t:'Level 3',d:'Lists, slices, // and %, nested loops'}];
+const POOLS=[L1,L2,L3];
+let lv=0,G={};
+const key=()=>`mm-pyout-${lv}`;
+function drawSetup(){
+  $('levels').innerHTML=LEVELS.map((o,i)=>`<button class="opt" data-i="${i}" aria-pressed="${i===lv}"><b>${o.t}</b><span>${o.d}</span></button>`).join('');
+  const b=GM.store.get(key());$('bestTxt').textContent=b!==null?`Your best: ${b} / 10`:'';
+}
+$('levels').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){lv=+b.dataset.i;drawSetup()}});
+const S=id=>show(['setup','play','end'],id);
+function hl(line){
+  return esc(line).replace(/(&quot;.*?&quot;)|\b(for|in|if|else|while|and|or|not)\b|\b(print|range|len|int|str)\b|\b(\d+)\b/g,(m,s,k,f,n)=>s?`<span class="s">${s}</span>`:k?`<span class="k">${k}</span>`:f?`<span class="f">${f}</span>`:`<span class="n">${n}</span>`);
+}
+function start(){G={i:0,score:0,res:[],seen:new Set()};S('play');ask()}
+function ask(){
+  let Q,t=0;do{Q=pick(POOLS[lv])();t++}while(G.seen.has(Q.code.join())&&t<30);G.seen.add(Q.code.join());
+  const opts=[Q.out];for(const w of shuffle(Q.wrong))if(opts.length<4&&!opts.includes(w))opts.push(w);
+  G.q=Q;G.opts=shuffle(opts);G.done=false;
+  $('prog').textContent=`Code ${G.i+1} of 10`;$('sc').textContent=G.score;$('dots').innerHTML=dots(10,G.i,G.res);
+  $('code').innerHTML=Q.code.map(l=>`<span class="ln">${hl(l)}</span>`).join('');
+  $('mc').innerHTML=G.opts.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('');
+  $('exp').classList.add('hide');$('next').classList.add('hide');
+}
+$('mc').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||G.done)return;G.done=true;
+  const v=G.opts[+b.dataset.i],right=v===G.q.out;G.res[G.i]=right;if(right)G.score++;
+  [...$('mc').children].forEach((x,i)=>{x.disabled=true;if(G.opts[i]===G.q.out)x.classList.add('ok');else if(x===b)x.classList.add('no')});
+  right?sfx.ok():sfx.no();$('sc').textContent=G.score;$('dots').innerHTML=dots(10,G.i,G.res);
+  $('exp').innerHTML=`<b>${right?'Correct!':'Not quite.'}</b> ${esc(G.q.why)}`;$('exp').classList.remove('hide');
+  $('next').textContent=G.i+1>=10?'See my score':'Next';$('next').classList.remove('hide');$('next').focus();
+});
+$('next').onclick=()=>{G.i++;G.i>=10?finish():ask()};
+function finish(){
+  S('end');const {prev,better}=saveBest(key(),G.score,10,'mm-pyout-best');
+  $('eh').textContent=G.score===10?'Python pro!':G.score>=7?'Great code reading!':'Good work, keep practising!';
+  $('es').innerHTML=`${G.score}<small> / 10</small>`;$('eb').textContent=better?'New best!':`Your best: ${prev} / 10`;sfx.win();
+}
+addEventListener('keydown',e=>{if($('play').classList.contains('hide'))return;if(!G.done&&/^[1-4]$/.test(e.key)){const b=$('mc').children[+e.key-1];if(b)b.click()}else if(G.done&&e.key==='Enter'&&document.activeElement!==$('next')){e.preventDefault();$('next').click()}});
+$('go').onclick=start;$('again').onclick=start;$('change').onclick=()=>{drawSetup();S('setup')};
+drawSetup();
+}
+</script>
+</main>
+</body>
+</html>

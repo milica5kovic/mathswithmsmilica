@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logic Gates: AND, OR, NOT game for Years 7 to 9</title>
+<meta name="claude:search" content="A logic gates game: work out the output of AND, OR, NOT, NAND, NOR and XOR gates from their inputs, or fill in full truth tables for expressions with two or three inputs. Gate symbols are drawn as in textbooks. Neon cyberspace style, like a computer science revision app.">
+<meta name="description" content="Practise logic gates: find the output of AND, OR, NOT, NAND, NOR and XOR gates and complete truth tables. A free computer science game for Years 7 to 9.">
+<link rel="canonical" href="https://mathswithmsmilica.com/games/logic-gates.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Maths with Ms. Milica">
+<meta property="og:title" content="Logic Gates: AND, OR, NOT game for Years 7 to 9">
+<meta property="og:description" content="Practise logic gates: find the output of AND, OR, NOT, NAND, NOR and XOR gates and complete truth tables. A free computer science game for Years 7 to 9.">
+<meta name="theme-color" content="#0a0e2c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%230a0e2c%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22700%22 fill=%22%23c6ff3d%22%3E%C3%97%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/game.js"></script>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="../"><span class="dot"></span>Maths with Ms. Milica</a><a class="back" href="../">← All games</a></nav>
+<main class="wrap">
+<section class="panel" id="setup">
+  <h1 class="t">Logic Gates</h1>
+  <p class="sub">Computers make decisions with tiny circuits called logic gates. Each input is 1 (on) or 0 (off). <b>AND</b> needs both inputs on, <b>OR</b> needs at least one, <b>NOT</b> flips the input.</p>
+  <span class="lab">Mission</span><div class="opts" id="modes"></div>
+  <span class="lab">Level</span><div class="opts" id="levels"></div>
+  <div class="row"><button class="btn" id="go">Start</button><span class="best" id="bestTxt"></span></div>
+</section>
+
+<style>
+.play{display:grid;gap:16px}
+.gatebox{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;max-width:640px;width:100%;justify-self:center}
+.ins{display:grid;gap:18px}
+.sw{display:flex;align-items:center;gap:8px;font:700 22px Fredoka,sans-serif}
+.sw b{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:26px}
+.sw b.on{background:var(--lime);color:#10162f;box-shadow:0 0 16px rgba(198,255,61,.6)}
+.sw b.off{background:#1c2670;color:var(--soft)}
+.gate svg{width:100%;height:auto;max-height:200px}
+.outq{font:700 40px Fredoka,sans-serif;color:var(--cyan)}
+.gname{text-align:center;font:700 24px Fredoka,sans-serif;margin:0}
+.gname small{display:block;font:16px Nunito,sans-serif;color:var(--soft)}
+.bin{display:flex;gap:14px;justify-content:center}
+.bin button{width:110px;height:90px;border-radius:18px;border:3px solid var(--line);background:#0d1240;font:700 44px Fredoka,sans-serif}
+.bin button:hover:not(:disabled){border-color:var(--cyan)}
+.bin button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,#0d1240)}
+.bin button.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,#0d1240)}
+.expr{text-align:center;font:700 clamp(22px,3.4vw,32px) Fredoka,sans-serif;margin:0}
+.expr small{display:block;font:16px Nunito,sans-serif;color:var(--soft)}
+table.tt{border-collapse:collapse;margin:0 auto;font:700 22px Fredoka,sans-serif}
+.tt th,.tt td{padding:8px 18px;text-align:center;border-bottom:2px dashed var(--line)}
+.tt th{color:var(--soft);font-size:18px}
+.tt td.o{padding:4px 10px}
+.tt td.o button{width:56px;height:44px;border-radius:10px;border:2px solid var(--cyan);background:#10164a;font:700 22px Fredoka,sans-serif;color:var(--cyan)}
+.tt td.o button.ok{border-color:var(--ok);color:var(--ok)}.tt td.o button.no{border-color:var(--bad);color:var(--bad)}
+.fb{text-align:center}
+</style>
+<section class="panel play hide" id="play">
+  <div class="hud"><span id="prog"></span><span>Score <b id="sc">0</b> / <span id="tot"></span></span></div>
+  <div class="dots" id="dots"></div>
+  <div id="area"></div>
+  <div class="fb" id="fb" aria-live="polite"></div>
+  <button class="btn center hide" id="next">Next</button>
+</section>
+
+<section class="panel endp hide" id="end">
+  <h2 id="eh"></h2><div class="big" id="es"></div><p class="best" id="eb"></p>
+  <div class="row"><button class="btn" id="again">Play again</button><button class="ghost" id="change">Change mission</button></div>
+</section>
+
+<script>
+{
+const {$,rnd,pick,shuffle,esc,sfx,saveBest,show,dots}=GM;
+const IN={A:'M0 35H42',B:'M0 65H42',ONE:'M0 50H46'};
+const SHAPE={
+ AND:'<path d="M40 18H78A32 32 0 0 1 78 82H40Z"/>',
+ OR:'<path d="M36 18Q58 50 36 82Q92 82 122 50Q92 18 36 18Z"/>',
+ XOR:'<path d="M42 18Q64 50 42 82Q96 82 124 50Q96 18 42 18Z"/><path d="M30 18Q52 50 30 82" fill="none"/>',
+ NOT:'<path d="M46 22L106 50L46 78Z"/><circle cx="113" cy="50" r="7"/>',
+ NAND:'<path d="M40 18H78A32 32 0 0 1 78 82H40Z"/><circle cx="117" cy="50" r="7"/>',
+ NOR:'<path d="M36 18Q58 50 36 82Q92 82 122 50Q92 18 36 18Z"/><circle cx="129" cy="50" r="7"/>'
+};
+const OUTX={AND:110,OR:122,XOR:124,NOT:120,NAND:124,NOR:136};
+const F={AND:(a,b)=>a&b,OR:(a,b)=>a|b,XOR:(a,b)=>a^b,NOT:a=>1-a,NAND:(a,b)=>1-(a&b),NOR:(a,b)=>1-(a|b)};
+const RULE={AND:'AND gives 1 only when both inputs are 1.',OR:'OR gives 1 when at least one input is 1.',XOR:'XOR (exclusive OR) gives 1 when the inputs are different.',NOT:'NOT flips the input: 1 becomes 0 and 0 becomes 1.',NAND:'NAND is NOT AND: it gives 0 only when both inputs are 1.',NOR:'NOR is NOT OR: it gives 1 only when both inputs are 0.'};
+const gateSvg=g=>`<svg viewBox="0 0 160 100" fill="#1c2670" stroke="#3ee6ff" stroke-width="4" stroke-linejoin="round"><path d="${g==='NOT'?IN.ONE:IN.A+IN.B}" fill="none"/>${SHAPE[g]}<path d="M${OUTX[g]} 50H160" fill="none"/><text x="${g==='NOT'?52:g==='OR'||g==='NOR'||g==='XOR'?64:58}" y="55" font-family="Fredoka,sans-serif" font-size="${g==='NOT'?12:g.length>3?13:15}" fill="#eef2ff" stroke="none" font-weight="700">${g}</text></svg>`;
+/* truth-table expressions: text and a function of A, B, C */
+const EX=[
+ [['A AND NOT B',(a,b)=>a&(1-b)],['NOT (A OR B)',(a,b)=>1-(a|b)],['(NOT A) OR B',(a,b)=>(1-a)|b],['A XOR B',(a,b)=>a^b],['NOT (A AND B)',(a,b)=>1-(a&b)],['(NOT A) AND (NOT B)',(a,b)=>(1-a)&(1-b)]],
+ [['(A AND B) OR C',(a,b,c)=>(a&b)|c],['A AND (B OR C)',(a,b,c)=>a&(b|c)],['(NOT A) AND (B OR C)',(a,b,c)=>(1-a)&(b|c)],['(A OR B) AND NOT C',(a,b,c)=>(a|b)&(1-c)],['(A XOR B) AND C',(a,b,c)=>(a^b)&c],['NOT (A AND B AND C)',(a,b,c)=>1-(a&b&c)],['(A AND NOT B) OR (B AND C)',(a,b,c)=>(a&(1-b))|(b&c)]]
+];
+const MODES=[{t:'Quick gates',d:'What comes out of the gate?'},{t:'Truth tables',d:'Fill in the output for every input'}];
+const LEVELS=[{t:'Level 1',d:'AND, OR, NOT, 2 inputs'},{t:'Level 2',d:'Adds NAND, NOR, XOR and 3 inputs'}];
+let mode=0,lv=0,G={};
+const key=()=>`mm-gates-${mode}-${lv}`;
+function drawSetup(){
+  $('modes').innerHTML=MODES.map((o,i)=>`<button class="opt" data-i="${i}" aria-pressed="${i===mode}"><b>${o.t}</b><span>${o.d}</span></button>`).join('');
+  $('levels').innerHTML=LEVELS.map((o,i)=>`<button class="opt" data-i="${i}" aria-pressed="${i===lv}"><b>${o.t}</b><span>${o.d}</span></button>`).join('');
+  const b=GM.store.get(key());$('bestTxt').textContent=b!==null?`Your best: ${b} / ${total()}`:'';
+}
+const total=()=>mode?4:10;
+$('modes').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){mode=+b.dataset.i;drawSetup()}});
+$('levels').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){lv=+b.dataset.i;drawSetup()}});
+const S=id=>show(['setup','play','end'],id);
+function start(){G={i:0,score:0,res:[],used:new Set()};$('tot').textContent=total();S('play');ask()}
+function ask(){
+  G.done=false;$('prog').textContent=`${mode?'Table':'Gate'} ${G.i+1} of ${total()}`;$('sc').textContent=G.score;$('dots').innerHTML=dots(total(),G.i,G.res);
+  $('fb').innerHTML='';$('next').classList.add('hide');
+  if(!mode){
+    const g=pick(lv?['AND','OR','NOT','NAND','NOR','XOR']:['AND','OR','NOT']),a=rnd(0,1),b=rnd(0,1);
+    G.q={g,a,b,ans:g==='NOT'?F.NOT(a):F[g](a,b)};
+    const sw=(n,v)=>`<div class="sw">${n} <b class="${v?'on':'off'}">${v}</b></div>`;
+    $('area').innerHTML=`<p class="gname">${g} gate<small>The inputs are switched like this. What is the output?</small></p><div class="gatebox"><div class="ins">${g==='NOT'?sw('A',a):sw('A',a)+sw('B',b)}</div><div class="gate">${gateSvg(g)}</div><div class="outq">?</div></div><div class="bin" id="bin"><button data-v="0">0</button><button data-v="1">1</button></div>`;
+  }else{
+    let e;do{e=pick(EX[lv])}while(G.used.has(e[0])&&G.used.size<EX[lv].length);G.used.add(e[0]);
+    const n=lv?3:2,rows=Array.from({length:2**n},(_,k)=>k.toString(2).padStart(n,'0').split('').map(Number));
+    G.q={e,rows,vals:rows.map(()=>null)};
+    $('area').innerHTML=`<p class="expr">Output = ${esc(e[0])}<small>Click each output box to set it to 0 or 1, then press Check.</small></p><table class="tt"><thead><tr>${['A','B','C'].slice(0,n).map(h=>`<th>${h}</th>`).join('')}<th style="color:var(--cyan)">Output</th></tr></thead><tbody>${rows.map((r,k)=>`<tr>${r.map(v=>`<td>${v}</td>`).join('')}<td class="o"><button data-k="${k}" aria-label="Output for row ${k+1}">?</button></td></tr>`).join('')}</tbody></table><div class="row" style="justify-content:center"><button class="btn" id="chk">Check</button></div>`;
+  }
+}
+$('area').addEventListener('click',e=>{
+  if(G.done)return;
+  const b=e.target.closest('button');if(!b)return;
+  if(!mode&&b.dataset.v!==undefined){
+    G.done=true;const v=+b.dataset.v,right=v===G.q.ans;G.res[G.i]=right;if(right)G.score++;
+    [...$('bin').children].forEach(x=>{x.disabled=true;if(+x.dataset.v===G.q.ans)x.classList.add('ok');else if(x===b)x.classList.add('no')});
+    $('area').querySelector('.outq').textContent=G.q.ans;
+    right?sfx.ok():sfx.no();$('fb').innerHTML=`${right?'Correct!':'Not quite.'}<small>${RULE[G.q.g]}</small>`;finishQ();
+  }else if(mode&&b.dataset.k!==undefined){
+    const k=+b.dataset.k;G.q.vals[k]=G.q.vals[k]===1?0:1;b.textContent=G.q.vals[k];sfx.click();
+  }else if(b.id==='chk'){
+    if(G.q.vals.some(v=>v===null)){$('fb').innerHTML='Fill in every output box first.';return}
+    G.done=true;let wrong=0;
+    G.q.rows.forEach((r,k)=>{const want=G.q.e[1](...r),btn=$('area').querySelector(`[data-k="${k}"]`);btn.disabled=true;if(want===G.q.vals[k])btn.classList.add('ok');else{wrong++;btn.classList.add('no');btn.textContent=want}});
+    const right=!wrong;G.res[G.i]=right;if(right)G.score++;right?sfx.ok():sfx.no();
+    $('fb').innerHTML=right?'Perfect table!':`${wrong} row${wrong>1?'s were':' was'} wrong. The correct values are shown in red.<small>Work it out one row at a time: do the brackets first, then the rest.</small>`;finishQ();
+  }
+});
+function finishQ(){$('sc').textContent=G.score;$('dots').innerHTML=dots(total(),G.i,G.res);$('next').textContent=G.i+1>=total()?'See my score':'Next';$('next').classList.remove('hide');$('next').focus()}
+$('next').onclick=()=>{G.i++;G.i>=total()?finish():ask()};
+function finish(){
+  S('end');const {prev,better}=saveBest(key(),G.score,total(),'mm-gates-best');
+  $('eh').textContent=G.score===total()?'Logic legend!':G.score>=total()*.7?'Great logic!':'Good work, keep going!';
+  $('es').innerHTML=`${G.score}<small> / ${total()}</small>`;$('eb').textContent=better?'New best!':`Your best: ${prev} / ${total()}`;sfx.win();
+}
+addEventListener('keydown',e=>{if($('play').classList.contains('hide'))return;if(!mode&&!G.done&&(e.key==='0'||e.key==='1')){$('bin').children[+e.key].click()}else if(G.done&&e.key==='Enter'&&document.activeElement!==$('next')){e.preventDefault();$('next').click()}});
+$('go').onclick=start;$('again').onclick=start;$('change').onclick=()=>{drawSetup();S('setup')};
+drawSetup();
+}
+</script>
+</main>
+</body>
+</html>

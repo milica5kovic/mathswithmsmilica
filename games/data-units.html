@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data Units: bits, bytes, KB, MB, GB game for Years 7 to 9</title>
+<meta name="claude:search" content="A data storage units game: convert between bits, nibbles, bytes, kilobytes, megabytes, gigabytes and terabytes, work out how many songs or photos fit on a USB stick and calculate image file sizes. Choose decimal units (1000) or binary units (1024, KiB and MiB). Neon cyberspace style, like a computer science revision quiz.">
+<meta name="description" content="Convert bits, bytes, KB, MB and GB, work out file sizes and how much fits on a USB stick. Decimal or binary (KiB, MiB) units. A free computer science game for Years 7 to 9.">
+<link rel="canonical" href="https://mathswithmsmilica.com/games/data-units.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Maths with Ms. Milica">
+<meta property="og:title" content="Data Units: bits, bytes, KB, MB, GB game for Years 7 to 9">
+<meta property="og:description" content="Convert bits, bytes, KB, MB and GB, work out file sizes and how much fits on a USB stick. Decimal or binary (KiB, MiB) units. A free computer science game for Years 7 to 9.">
+<meta name="theme-color" content="#0a0e2c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%230a0e2c%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22700%22 fill=%22%23c6ff3d%22%3E%C3%97%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/game.js"></script>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="../"><span class="dot"></span>Maths with Ms. Milica</a><a class="back" href="../">← All games</a></nav>
+<main class="wrap">
+<section class="panel" id="setup">
+  <h1 class="t">Data Units</h1>
+  <p class="sub">How much can a USB stick hold? How big is a photo? Learn to measure data: <b>8 bits = 1 byte</b>, 4 bits = 1 nibble, and then kilo, mega, giga, tera.</p>
+  <span class="lab">Which units does your class use?</span><div class="opts" id="modes"></div>
+  <div class="row"><button class="btn" id="go">Start</button><span class="best" id="bestTxt"></span></div>
+</section>
+
+<style>
+.play{display:grid;gap:16px}
+.qtext{text-align:center;font:700 clamp(22px,3vw,30px)/1.35 Fredoka,sans-serif;margin:0;max-width:760px;justify-self:center}
+.qtext small{display:block;font:16px Nunito,sans-serif;color:var(--soft);margin-top:6px}
+.ladder{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font:600 14px Fredoka,sans-serif;color:var(--soft)}
+.ladder span{background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.mc{max-width:720px;width:100%;justify-self:center}
+.exp{max-width:720px;width:100%;justify-self:center;border-left:4px solid var(--cyan);padding:10px 14px;background:rgba(255,255,255,.04);border-radius:0 12px 12px 0;font-size:17px}
+</style>
+<section class="panel play hide" id="play">
+  <div class="hud"><span id="prog"></span><span>Score <b id="sc">0</b> / 10</span></div>
+  <div class="dots" id="dots"></div>
+  <div class="ladder" id="ladder"></div>
+  <p class="qtext" id="qt"></p>
+  <div class="mc" id="mc"></div>
+  <div class="exp hide" id="exp"></div>
+  <button class="btn center hide" id="next">Next</button>
+</section>
+
+<section class="panel endp hide" id="end">
+  <h2 id="eh"></h2><div class="big" id="es"></div><p class="best" id="eb"></p>
+  <div class="row"><button class="btn" id="again">Play again</button><button class="ghost" id="change">Change units</button></div>
+</section>
+
+<script>
+{
+const {$,rnd,pick,shuffle,sfx,saveBest,show,dots,store}=GM;
+const MODES=[{t:'Decimal units',d:'1 KB = 1000 bytes, 1 MB = 1000 KB (kilo, mega, giga)'},{t:'Binary units',d:'1 KiB = 1024 bytes, 1 MiB = 1024 KiB (kibi, mebi, gibi)'}];
+let mode=0,G={};
+const key=()=>`mm-data-${mode}`;
+function drawSetup(){$('modes').innerHTML=MODES.map((o,i)=>`<button class="opt" data-i="${i}" aria-pressed="${i===mode}"><b>${o.t}</b><span>${o.d}</span></button>`).join('');const b=store.get(key());$('bestTxt').textContent=b!==null?`Your best: ${b} / 10`:''}
+$('modes').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){mode=+b.dataset.i;drawSetup()}});
+const S=id=>show(['setup','play','end'],id);
+const fmt=n=>n.toLocaleString('en-GB');
+function make(){
+  const B=mode?1024:1000,U=mode?['bytes','KiB','MiB','GiB','TiB']:['bytes','KB','MB','GB','TB'];
+  const kind=pick(['b2bits','bits2b','nib','up','down','fit','image','biggest','up','fit']);
+  let q,ans,wrong,why;
+  if(kind==='b2bits'){const n=rnd(2,64);ans=n*8;q=`How many bits are in <b>${n} bytes</b>?`;wrong=[n*4,n*2,n*10,n+8];why=`1 byte = 8 bits, so ${n} × 8 = ${ans} bits.`}
+  else if(kind==='bits2b'){const n=rnd(2,40)*8;ans=n/8;q=`How many bytes are <b>${n} bits</b>?`;wrong=[n*8,n/4,n/2,ans+1];why=`8 bits make 1 byte, so ${n} ÷ 8 = ${ans} bytes.`}
+  else if(kind==='nib'){const n=rnd(2,30);ans=n*2;q=`How many nibbles are in <b>${n} bytes</b>?`;wrong=[n*4,n*8,n,n/2|0];why=`A nibble is 4 bits, half a byte, so ${n} bytes = ${ans} nibbles.`}
+  else if(kind==='up'){const i=rnd(1,3),n=rnd(2,12);ans=n*B;q=`How many <b>${U[i]}</b> are in <b>${n} ${U[i+1]}</b>?`;wrong=[n*(mode?1000:1024),n*100,n*B*B,n*8];why=`1 ${U[i+1]} = ${fmt(B)} ${U[i]}, so ${n} × ${fmt(B)} = ${fmt(ans)} ${U[i]}.`}
+  else if(kind==='down'){const i=rnd(1,3),n=rnd(2,9);const big=n*B;ans=n;q=`<b>${fmt(big)} ${U[i]}</b> is how many <b>${U[i+1]}</b>?`;wrong=[n*10,big/100,n*8,n+1];why=`Divide by ${fmt(B)}: ${fmt(big)} ÷ ${fmt(B)} = ${n} ${U[i+1]}.`}
+  else if(kind==='fit'){const g=pick([4,8,16,32,64]),p=pick([2,4,8]),thing=pick([['songs','MB'],['photos','MB']]);ans=g*B/p;q=`A USB stick holds <b>${g} ${U[3]}</b>. Each ${thing[0].slice(0,-1)} is <b>${p} ${U[2]}</b>. How many ${thing[0]} fit?`;wrong=[g/p,g*(mode?1000:1024)/p,g*B*p,g*100/p];why=`${g} ${U[3]} = ${fmt(g*B)} ${U[2]}. Then ${fmt(g*B)} ÷ ${p} = ${fmt(ans)} ${thing[0]}.`}
+  else if(kind==='image'){const w=pick([10,20,50,100]),h=pick([10,20,40,50]),bits=pick([1,8,24]);ans=w*h*bits/8;q=`A picture is <b>${w} × ${h}</b> pixels. Each pixel uses <b>${bits} bit${bits>1?'s':''}</b> of colour. How many <b>bytes</b> is the picture?`;wrong=[w*h*bits,w*h,w*h*bits/4,(w+h)*bits/8];why=`Pixels: ${w} × ${h} = ${fmt(w*h)}. Bits: ${fmt(w*h)} × ${bits} = ${fmt(w*h*bits)}. Bytes: ÷ 8 = ${fmt(ans)}.${bits===1?' (1 bit per pixel means black and white only.)':bits===24?' (24 bits gives over 16 million colours.)':''}`}
+  else{const a=rnd(2,9);const items=shuffle([[a*B+rnd(1,B-1),1],[a,2],[(a+1)*B,1],[a*B-1,1]]).map(([v,u])=>`${fmt(v)} ${U[u]}`);const vals=[];
+    /* the biggest: compare in bytes */
+    const parse=s=>{const [num,u]=s.split(' ');return +num.replace(/,/g,'')*Math.pow(B,U.indexOf(u))};
+    ans=items.reduce((m,s)=>parse(s)>parse(m)?s:m);q='Which of these is the <b>biggest</b>?';wrong=items.filter(s=>s!==ans);why=`Change them all to the same unit (1 ${U[2]} = ${fmt(B)} ${U[1]}). ${ans} is the biggest.`;
+    return{q,ans,opts:shuffle(items),why};}
+  const o=[ans];for(const w of shuffle(wrong))if(o.length<4&&Number.isFinite(w)&&w>0&&Number.isInteger(w)&&!o.includes(w))o.push(w);
+  while(o.length<4){const w=ans+rnd(1,9)*(o.length);if(!o.includes(w))o.push(w)}
+  return{q,ans:fmt(ans),opts:shuffle(o.map(fmt)),why};
+}
+function start(){G={i:0,score:0,res:[],seen:new Set()};S('play');
+  const U=mode?['bit','nibble = 4 bits','byte = 8 bits','KiB = 1024 bytes','MiB = 1024 KiB','GiB = 1024 MiB','TiB = 1024 GiB']:['bit','nibble = 4 bits','byte = 8 bits','KB = 1000 bytes','MB = 1000 KB','GB = 1000 MB','TB = 1000 GB'];
+  $('ladder').innerHTML=U.map(u=>`<span>${u}</span>`).join('');ask()}
+function ask(){
+  let Q,t=0;do{Q=make();t++}while(G.seen.has(Q.q)&&t<30);G.seen.add(Q.q);G.q=Q;G.done=false;
+  $('prog').textContent=`Question ${G.i+1} of 10`;$('sc').textContent=G.score;$('dots').innerHTML=dots(10,G.i,G.res);
+  $('qt').innerHTML=Q.q;$('mc').innerHTML=Q.opts.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('');$('exp').classList.add('hide');$('next').classList.add('hide');
+}
+$('mc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||G.done)return;G.done=true;const v=G.q.opts[+b.dataset.i],right=v===G.q.ans;G.res[G.i]=right;if(right)G.score++;
+  [...$('mc').children].forEach((x,i)=>{x.disabled=true;if(G.q.opts[i]===G.q.ans)x.classList.add('ok');else if(x===b)x.classList.add('no')});
+  right?sfx.ok():sfx.no();$('sc').textContent=G.score;$('dots').innerHTML=dots(10,G.i,G.res);
+  $('exp').innerHTML=`<b>${right?'Correct!':'Not quite.'}</b> ${G.q.why}`;$('exp').classList.remove('hide');$('next').textContent=G.i+1>=10?'See my score':'Next';$('next').classList.remove('hide');$('next').focus()});
+$('next').onclick=()=>{G.i++;G.i>=10?finish():ask()};
+function finish(){S('end');const {prev,better}=saveBest(key(),G.score,10,'mm-data-best');$('eh').textContent=G.score===10?'Data master!':G.score>=7?'Great work!':'Good try!';$('es').innerHTML=`${G.score}<small> / 10</small>`;$('eb').textContent=better?'New best!':`Your best: ${prev} / 10`;sfx.win()}
+addEventListener('keydown',e=>{if($('play').classList.contains('hide'))return;if(!G.done&&/^[1-4]$/.test(e.key)){const b=$('mc').children[+e.key-1];if(b)b.click()}else if(G.done&&e.key==='Enter'&&document.activeElement!==$('next')){e.preventDefault();$('next').click()}});
+$('go').onclick=start;$('again').onclick=start;$('change').onclick=()=>{drawSetup();S('setup')};
+drawSetup();
+}
+</script>
+</main>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sort It! Bubble sort and selection sort game for Years 7 to 9</title>
+<meta name="claude:search" content="A sorting algorithms game: children act as the computer and sort a row of number bars step by step with bubble sort (compare neighbours, swap or keep) or selection sort (find the smallest and swap it into place), counting comparisons, swaps and passes. Neon cyberspace style, like an algorithm visualiser.">
+<meta name="description" content="Be the computer: sort numbers step by step with bubble sort or selection sort, and count comparisons and swaps. A free algorithms game for Years 7 to 9.">
+<link rel="canonical" href="https://mathswithmsmilica.com/games/sort-it.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Maths with Ms. Milica">
+<meta property="og:title" content="Sort It! Bubble sort and selection sort game for Years 7 to 9">
+<meta property="og:description" content="Be the computer: sort numbers step by step with bubble sort or selection sort, and count comparisons and swaps. A free algorithms game for Years 7 to 9.">
+<meta name="theme-color" content="#0a0e2c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%230a0e2c%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22700%22 fill=%22%23c6ff3d%22%3E%C3%97%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/game.js"></script>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="../"><span class="dot"></span>Maths with Ms. Milica</a><a class="back" href="../">← All games</a></nav>
+<main class="wrap">
+<section class="panel" id="setup">
+  <h1 class="t">Sort It!</h1>
+  <p class="sub">Be the computer! Sort the numbers from smallest to biggest using a real sorting algorithm, one step at a time.</p>
+  <span class="lab">Algorithm</span><div class="opts" id="algs"></div>
+  <span class="lab">How many numbers?</span><div class="opts" id="sizes"></div>
+  <div class="row"><button class="btn" id="go">Start sorting</button><span class="best" id="bestTxt"></span></div>
+</section>
+
+<style>
+.play{display:grid;gap:18px}
+.how{max-width:760px;justify-self:center;text-align:center;font:600 20px Fredoka,sans-serif;margin:0}
+.how small{display:block;font:16px Nunito,sans-serif;color:var(--soft)}
+.cards{display:flex;gap:clamp(6px,1.4vw,14px);justify-content:center;flex-wrap:wrap;min-height:120px;align-items:flex-end}
+.card{width:clamp(44px,9vw,74px);display:grid;justify-items:center;gap:6px;transition:transform .3s}
+.card .bar{width:100%;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,var(--cyan),#2b46c9);transition:height .3s}
+.card b{font:700 clamp(20px,3vw,28px) Fredoka,sans-serif}
+.card.cmp .bar{background:linear-gradient(180deg,var(--gold),#c98a1a);box-shadow:0 0 18px rgba(255,212,71,.6)}
+.card.min .bar{background:linear-gradient(180deg,var(--pink),#a8327b)}
+.card.done .bar{background:linear-gradient(180deg,var(--lime),#6f9a12)}
+.card.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.acts{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.acts button{min-width:150px}
+.stats{display:flex;gap:24px;justify-content:center;flex-wrap:wrap;font:600 18px Fredoka,sans-serif;color:var(--soft)}
+.stats b{color:var(--ink)}
+.fb{text-align:center}
+</style>
+<section class="panel play hide" id="play">
+  <div class="hud"><span id="prog"></span><span>Mistakes <b id="mist">0</b></span></div>
+  <p class="how" id="how"></p>
+  <div class="cards" id="cards"></div>
+  <div class="acts" id="acts"></div>
+  <div class="stats"><span>Comparisons <b id="cmp">0</b></span><span>Swaps <b id="swp">0</b></span><span>Pass <b id="pass">1</b></span></div>
+  <div class="fb" id="fb" aria-live="polite"></div>
+</section>
+
+<section class="panel endp hide" id="end">
+  <h2 id="eh"></h2><div class="big" id="es"></div><p id="sum" style="font-size:18px"></p><p class="best" id="eb"></p>
+  <div class="row"><button class="btn" id="again">Sort again</button><button class="ghost" id="change">Change settings</button></div>
+</section>
+
+<script>
+{
+const {$,rnd,shuffle,sfx,show,store}=GM;
+const ALGS=[{t:'Bubble sort',d:'Compare neighbours, swap if the left one is bigger'},{t:'Selection sort',d:'Find the smallest, put it at the front'}];
+const SIZES=[{t:'5 numbers',d:'Years 7'},{t:'7 numbers',d:'Years 8 to 9'}];
+let alg=0,sz=0,G={};
+const key=()=>`mm-sort-${alg}-${sz}`;
+function drawSetup(){
+  $('algs').innerHTML=ALGS.map((o,i)=>`<button class="opt" data-i="${i}" aria-pressed="${i===alg}"><b>${o.t}</b><span>${o.d}</span></button>`).join('');
+  $('sizes').innerHTML=SIZES.map((o,i)=>`<button class="opt" data-i="${i}" aria-pressed="${i===sz}"><b>${o.t}</b><span>${o.d}</span></button>`).join('');
+  const b=store.get(key());$('bestTxt').textContent=b!==null?`Your best: ${b} mistake${b==1?'':'s'}`:'';
+}
+$('algs').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){alg=+b.dataset.i;drawSetup()}});
+$('sizes').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){sz=+b.dataset.i;drawSetup()}});
+const S=id=>show(['setup','play','end'],id);
+function start(){
+  const n=sz?7:5;let a;do{a=shuffle(Array.from({length:15},(_,i)=>i+1)).slice(0,n)}while(a.every((v,i)=>i===0||a[i-1]<=v));
+  G={a,n,mist:0,cmp:0,swp:0,pass:1,end:n-1,j:0,done:new Set(),i:0,min:0,k:1};
+  S('play');$('prog').textContent=ALGS[alg].t;render();
+}
+function render(){
+  const max=Math.max(...G.a);
+  $('cards').innerHTML=G.a.map((v,i)=>{let c='';if(G.done.has(i))c='done';if(alg===0&&(i===G.j||i===G.j+1)&&!G.finished)c='cmp';if(alg===1&&!G.finished){if(i===G.min)c='min';if(i===G.k)c='cmp'}return `<div class="card ${c}" data-i="${i}"><div class="bar" style="height:${30+v/max*120}px"></div><b>${v}</b></div>`}).join('');
+  $('cmp').textContent=G.cmp;$('swp').textContent=G.swp;$('pass').textContent=G.pass;$('mist').textContent=G.mist;
+  if(G.finished)return;
+  if(alg===0){
+    $('how').innerHTML=`Compare <b style="color:var(--gold)">${G.a[G.j]}</b> and <b style="color:var(--gold)">${G.a[G.j+1]}</b>.<small>If the left one is bigger, swap them. Otherwise keep them.</small>`;
+    $('acts').innerHTML='<button class="btn" data-a="swap">Swap (S)</button><button class="ghost" data-a="keep">Keep (K)</button>';
+  }else{
+    if(G.k<G.n){
+      $('how').innerHTML=`Smallest so far: <b style="color:var(--pink)">${G.a[G.min]}</b>. Is <b style="color:var(--gold)">${G.a[G.k]}</b> smaller?<small>Look through the unsorted numbers to find the smallest one.</small>`;
+      $('acts').innerHTML='<button class="btn" data-a="new">Yes, new smallest (S)</button><button class="ghost" data-a="keep">No (K)</button>';
+    }else{
+      $('how').innerHTML=`The smallest is <b style="color:var(--pink)">${G.a[G.min]}</b>.<small>Swap it into position ${G.i+1}${G.min===G.i?' (it is already there, so no swap is needed)':''}.</small>`;
+      $('acts').innerHTML=`<button class="btn" data-a="place">${G.min===G.i?'Keep it there':'Swap into place'} (Enter)</button>`;
+    }
+  }
+}
+function wrong(msg){G.mist++;sfx.no();$('fb').innerHTML=`Oops!<small>${msg}</small>`;document.querySelectorAll('.card.cmp').forEach(c=>c.classList.add('shake'));$('mist').textContent=G.mist}
+function act(a){
+  if(G.finished)return;$('fb').innerHTML='';
+  if(alg===0){
+    const x=G.a[G.j],y=G.a[G.j+1],should=x>y;G.cmp++;
+    if((a==='swap')!==should){G.cmp--;return wrong(should?`${x} is bigger than ${y}, so they must swap.`:`${x} is not bigger than ${y}, so keep them.`)}
+    if(should){[G.a[G.j],G.a[G.j+1]]=[y,x];G.swp++;G.swappedThisPass=true}
+    sfx.click();G.j++;
+    if(G.j>=G.end){G.done.add(G.end);G.end--;G.j=0;
+      if(!G.swappedThisPass||G.end<=0){for(let i=0;i<G.n;i++)G.done.add(i);return finish(!G.swappedThisPass&&G.end>0)}
+      G.pass++;G.swappedThisPass=false;$('fb').innerHTML=`<small>End of pass ${G.pass-1}: the biggest unsorted number has bubbled to the end.</small>`}
+  }else{
+    if(G.k<G.n){
+      const smaller=G.a[G.k]<G.a[G.min];G.cmp++;
+      if((a==='new')!==smaller){G.cmp--;return wrong(smaller?`${G.a[G.k]} is smaller than ${G.a[G.min]}.`:`${G.a[G.k]} is not smaller than ${G.a[G.min]}.`)}
+      if(smaller)G.min=G.k;G.k++;sfx.click();
+    }else if(a==='place'){
+      if(G.min!==G.i){[G.a[G.i],G.a[G.min]]=[G.a[G.min],G.a[G.i]];G.swp++}
+      G.done.add(G.i);G.i++;G.pass++;G.min=G.i;G.k=G.i+1;sfx.click();
+      if(G.i>=G.n-1){for(let i=0;i<G.n;i++)G.done.add(i);return finish(false)}
+    }
+  }
+  render();
+}
+$('acts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)act(b.dataset.a)});
+function finish(early){
+  G.finished=true;render();sfx.win();
+  setTimeout(()=>{
+    S('end');const prev=store.get(key());if(prev===null||G.mist<+prev)store.set(key(),G.mist);
+    const t=store.get('mm-sort-best-top');if(t===null||G.mist<+t){store.set('mm-sort-best-top',G.mist);store.set('mm-sort-best',`${G.mist} mistakes`)}
+    $('eh').textContent=G.mist===0?'Perfect algorithm!':G.mist<=2?'Great sorting!':'Sorted! Keep practising.';
+    $('es').innerHTML=`${G.mist}<small> mistake${G.mist===1?'':'s'}</small>`;
+    $('sum').innerHTML=`You made <b>${G.cmp}</b> comparisons and <b>${G.swp}</b> swaps.${alg===0?(early?' The last pass had no swaps, so the list was already sorted and the algorithm could stop early!':''):` Selection sort always makes ${G.n*(G.n-1)/2} comparisons for ${G.n} numbers, but at most ${G.n-1} swaps.`}`;
+    $('eb').textContent=prev===null||G.mist<+prev?'New best!':`Your best: ${prev} mistakes`;
+  },900);
+}
+addEventListener('keydown',e=>{if($('play').classList.contains('hide')||G.finished)return;const k=e.key.toLowerCase();
+  if(k==='s')act(alg===0?'swap':'new');else if(k==='k')act('keep');else if(e.key==='Enter'&&alg===1&&G.k>=G.n){e.preventDefault();act('place')}});
+$('go').onclick=start;$('again').onclick=start;$('change').onclick=()=>{drawSetup();S('setup')};
+drawSetup();
+}
+</script>
+</main>
+</body>
+</html>

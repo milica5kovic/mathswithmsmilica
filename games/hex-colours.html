@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hex Colours: RGB and hexadecimal game for Years 7 to 9</title>
+<meta name="claude:search" content="A hexadecimal colours game: mix red, green and blue sliders to match a target colour and read its hex code, or answer quiz questions converting between hex and decimal and matching codes like #FF9900 to colours. Neon cyberspace style, like a web design and data representation lesson.">
+<meta name="description" content="Mix RGB colours with hex codes and practise hexadecimal to decimal conversion. A free computer science game for Years 7 to 9.">
+<link rel="canonical" href="https://mathswithmsmilica.com/games/hex-colours.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Maths with Ms. Milica">
+<meta property="og:title" content="Hex Colours: RGB and hexadecimal game for Years 7 to 9">
+<meta property="og:description" content="Mix RGB colours with hex codes and practise hexadecimal to decimal conversion. A free computer science game for Years 7 to 9.">
+<meta name="theme-color" content="#0a0e2c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%230a0e2c%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22700%22 fill=%22%23c6ff3d%22%3E%C3%97%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/game.js"></script>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="../"><span class="dot"></span>Maths with Ms. Milica</a><a class="back" href="../">← All games</a></nav>
+<main class="wrap">
+<section class="panel" id="setup">
+  <h1 class="t">Hex Colours</h1>
+  <p class="sub">Every colour on a screen is a mix of <b style="color:#ff6b6b">Red</b>, <b style="color:#5dff9a">Green</b> and <b style="color:#3ee6ff">Blue</b> light. Web designers write colours as hexadecimal codes like <b>#FF9900</b>: two hex digits for each colour, from 00 (none) to FF (full, which is 255).</p>
+  <span class="lab">Mission</span><div class="opts" id="modes"></div>
+  <div class="row"><button class="btn" id="go">Start</button><span class="best" id="bestTxt"></span></div>
+</section>
+
+<style>
+.play{display:grid;gap:16px}
+.mix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.sw{border-radius:18px;aspect-ratio:1.6;border:3px solid var(--line);display:grid;place-items:end start;padding:10px}
+.sw span{font:700 18px "Courier New",monospace;background:rgba(0,0,0,.55);color:#fff;border-radius:8px;padding:3px 8px}
+.swl{font:600 16px Fredoka,sans-serif;color:var(--soft);margin:0 0 6px}
+.sliders{display:grid;gap:12px;max-width:640px;width:100%;justify-self:center}
+.sl{display:grid;grid-template-columns:70px minmax(0,1fr) 80px;gap:12px;align-items:center;font:700 18px Fredoka,sans-serif}
+.sl input{width:100%;accent-color:var(--c);height:28px}
+.sl output{font:700 22px "Courier New",monospace;text-align:center;background:#0d1240;border-radius:10px;padding:6px}
+.qtext{text-align:center;font:700 clamp(22px,3vw,30px) Fredoka,sans-serif;margin:0}
+.qtext small{display:block;font:16px Nunito,sans-serif;color:var(--soft)}
+.qsw{width:min(260px,70%);aspect-ratio:1.6;border-radius:18px;border:3px solid var(--line);justify-self:center}
+.mc .swb{height:90px}
+.exp{max-width:720px;width:100%;justify-self:center;border-left:4px solid var(--cyan);padding:10px 14px;background:rgba(255,255,255,.04);border-radius:0 12px 12px 0;font-size:17px}
+.fb{text-align:center}
+@media(max-width:600px){.mix{grid-template-columns:1fr 1fr}.sl{grid-template-columns:54px minmax(0,1fr) 64px}}
+</style>
+<section class="panel play hide" id="play">
+  <div class="hud"><span id="prog"></span><span>Score <b id="sc">0</b> / <span id="tot"></span></span></div>
+  <div class="dots" id="dots"></div>
+  <div id="area" style="display:grid;gap:16px"></div>
+  <div class="exp hide" id="exp"></div>
+  <div class="fb" id="fb" aria-live="polite"></div>
+  <button class="btn center hide" id="next">Next</button>
+</section>
+
+<section class="panel endp hide" id="end">
+  <h2 id="eh"></h2><div class="big" id="es"></div><p class="best" id="eb"></p>
+  <div class="row"><button class="btn" id="again">Play again</button><button class="ghost" id="change">Change mission</button></div>
+</section>
+
+<script>
+{
+const {$,rnd,pick,shuffle,sfx,saveBest,show,dots,store}=GM;
+const STEPS=['00','33','66','99','CC','FF'];
+const hex=n=>n.toString(16).toUpperCase().padStart(2,'0');
+const MODES=[{t:'Colour mixer',d:'Move the sliders to match the colour'},{t:'Hex quiz',d:'Hex to decimal, codes to colours'}];
+let mode=0,G={};
+const total=()=>mode?10:6;
+const key=()=>`mm-hex-${mode}`;
+function drawSetup(){$('modes').innerHTML=MODES.map((o,i)=>`<button class="opt" data-i="${i}" aria-pressed="${i===mode}"><b>${o.t}</b><span>${o.d}</span></button>`).join('');const b=store.get(key());$('bestTxt').textContent=b!==null?`Your best: ${b} / ${total()}`:''}
+$('modes').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){mode=+b.dataset.i;drawSetup()}});
+const S=id=>show(['setup','play','end'],id);
+function start(){G={i:0,score:0,res:[]};$('tot').textContent=total();S('play');ask()}
+function ask(){
+  G.done=false;G.tries=0;$('prog').textContent=`${mode?'Question':'Colour'} ${G.i+1} of ${total()}`;$('sc').textContent=G.score;$('dots').innerHTML=dots(total(),G.i,G.res);
+  $('exp').classList.add('hide');$('fb').innerHTML='';$('next').classList.add('hide');
+  mode?quiz():mixer();
+}
+function mixer(){
+  let t;do{t=[rnd(0,5),rnd(0,5),rnd(0,5)]}while(t[0]===t[1]&&t[1]===t[2]);G.t=t;G.v=[0,0,0];
+  const code=a=>'#'+a.map(i=>STEPS[i]).join('');
+  $('area').innerHTML=`<div class="mix"><div><p class="swl">Target colour</p><div class="sw" style="background:${code(t)}"></div></div><div><p class="swl">Your colour</p><div class="sw" id="mine"><span id="myCode"></span></div></div></div>
+  <div class="sliders">${['Red','Green','Blue'].map((c,i)=>`<label class="sl" style="--c:${['#ff6b6b','#5dff9a','#3ee6ff'][i]}"><span style="color:var(--c)">${c}</span><input type="range" min="0" max="5" step="1" value="0" data-c="${i}" aria-label="${c} amount"><output id="o${i}">00</output></label>`).join('')}</div>
+  <div class="row" style="justify-content:center;margin:0"><button class="btn" id="chk">Check</button></div>`;
+  const upd=()=>{$('mine').style.background=code(G.v);$('myCode').textContent=code(G.v);G.v.forEach((v,i)=>$('o'+i).textContent=STEPS[v])};upd();
+  $('area').querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>{G.v[+inp.dataset.c]=+inp.value;upd()}));
+  $('chk').onclick=()=>{if(G.done)return;G.tries++;
+    if(G.v.every((v,i)=>v===G.t[i])){G.done=true;const right=G.tries<=2;G.res[G.i]=right;if(right)G.score++;sfx.ok();
+      $('fb').innerHTML=`Perfect match: ${code(G.t)}!<small>${G.tries<=2?'You score a point (2 checks or fewer).':'You got there!'}</small>`;endQ()}
+    else{sfx.no();const tips=['Red','Green','Blue'].map((c,i)=>G.v[i]<G.t[i]?`more ${c}`:G.v[i]>G.t[i]?`less ${c}`:null).filter(Boolean);
+      $('fb').innerHTML=`Not yet.<small>${G.tries>=2?'Hint: try '+tips.join(', ')+'.':'Look carefully: is it lighter, darker, redder, bluer?'}</small>`}};
+}
+function quiz(){
+  const kind=pick(['h2d','d2h','code','swatch','h2d','d2h']);
+  let q,ans,opts;
+  if(kind==='h2d'){const n=rnd(16,255),h=hex(n);ans=String(n);q=`What is hex <b>${h}</b> in decimal?<small>The first digit is worth 16, the second is worth 1. A=10, B=11, C=12, D=13, E=14, F=15.</small>`;
+    opts=[ans,String(parseInt(h[1]+h[0],16)),String(n+16),String(n-1)];G.why=`${h} = ${parseInt(h[0],16)} × 16 + ${parseInt(h[1],16)} = ${n}.`}
+  else if(kind==='d2h'){const n=rnd(16,255),h=hex(n);ans=h;q=`What is <b>${n}</b> in hexadecimal?<small>Divide by 16: the answer is the first digit, the remainder is the second.</small>`;
+    opts=[h,h[1]+h[0],hex((n+1)%256),hex(Math.max(16,n-16))];G.why=`${n} ÷ 16 = ${Math.floor(n/16)} remainder ${n%16}. ${Math.floor(n/16)} is ${h[0]} and ${n%16} is ${h[1]}, so ${n} = ${h}.`}
+  else{const base=[['FF0000','red'],['00FF00','green'],['0000FF','blue'],['FFFF00','yellow'],['FF00FF','magenta'],['00FFFF','cyan'],['FFFFFF','white'],['000000','black'],['FF9900','orange'],['808080','grey']];
+    const [c,name]=pick(base);const others=shuffle(base.filter(b=>b[0]!==c)).slice(0,3);
+    if(kind==='code'){ans=name;q=`Which colour is <b>#${c}</b>?<small>Remember: the pairs are Red, Green, Blue.</small>`;opts=[[name,c],...others.map(o=>[o[1],o[0]])];G.sw=true}
+    else{ans='#'+c;q=`<span>Which code makes this colour?</span>`;opts=['#'+c,...others.map(o=>'#'+o[0])];G.target=c}
+    G.why=`#${c}: red ${c.slice(0,2)}, green ${c.slice(2,4)}, blue ${c.slice(4,6)} gives ${name}.`}
+  const uniq=[];for(const o of opts){const k=Array.isArray(o)?o[0]:o;if(!uniq.some(u=>(Array.isArray(u)?u[0]:u)===k))uniq.push(o)}
+  G.ans=ans;G.opts=shuffle(uniq);
+  $('area').innerHTML=`<p class="qtext">${q}</p>${G.target?`<div class="qsw" style="background:#${G.target}"></div>`:''}<div class="mc" id="mc">${G.opts.map((o,i)=>Array.isArray(o)?`<button data-i="${i}" aria-label="${o[0]}"><div class="swb" style="background:#${o[1]};border-radius:10px"></div></button>`:`<button data-i="${i}">${o}</button>`).join('')}</div>`;
+  G.target=null;G.sw=false;
+  $('mc').onclick=e=>{const b=e.target.closest('button');if(!b||G.done)return;G.done=true;const o=G.opts[+b.dataset.i],v=Array.isArray(o)?o[0]:o,right=v===G.ans;G.res[G.i]=right;if(right)G.score++;
+    [...$('mc').children].forEach((x,i)=>{x.disabled=true;const oo=G.opts[i],vv=Array.isArray(oo)?oo[0]:oo;if(vv===G.ans)x.classList.add('ok');else if(x===b)x.classList.add('no')});
+    right?sfx.ok():sfx.no();$('exp').innerHTML=`<b>${right?'Correct!':'Not quite.'}</b> ${G.why}`;$('exp').classList.remove('hide');endQ()};
+}
+function endQ(){$('sc').textContent=G.score;$('dots').innerHTML=dots(total(),G.i,G.res);$('next').textContent=G.i+1>=total()?'See my score':'Next';$('next').classList.remove('hide');$('next').focus()}
+$('next').onclick=()=>{G.i++;G.i>=total()?finish():ask()};
+function finish(){S('end');const {prev,better}=saveBest(key(),G.score,total(),'mm-hex-best');$('eh').textContent=G.score===total()?'Colour genius!':G.score>=total()*.7?'Great work!':'Good try!';$('es').innerHTML=`${G.score}<small> / ${total()}</small>`;$('eb').textContent=better?'New best!':`Your best: ${prev} / ${total()}`;sfx.win()}
+addEventListener('keydown',e=>{if($('play').classList.contains('hide'))return;if(G.done&&e.key==='Enter'&&document.activeElement!==$('next')){e.preventDefault();$('next').click()}});
+$('go').onclick=start;$('again').onclick=start;$('change').onclick=()=>{drawSetup();S('setup')};
+drawSetup();
+}
+</script>
+</main>
+</body>
+</html>
