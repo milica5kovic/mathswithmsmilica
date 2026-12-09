@@ -1,11 +1,14 @@
 # Maths with Ms. Milica
 
-Maths games for class and home.
+Maths and ICT games for class and home.
 
 - `index.html`: home page with all games
 - `games/showdown.html`: Times Tables Showdown (class, two teams)
 - `games/sprint.html`: Times Tables Sprint (solo, 60 seconds)
 - `games/mental.html`: Mental Maths Mix (sums, fractions, percentages)
+- `games/binary.html`: Binary Blaster (ICT)
+- `games/computer-parts.html`: Computer Parts Sort (ICT)
+- `games/shortcuts.html`: Shortcut Sprint (ICT)
 - `assets/site.css`: shared style
 
 ## Publish on GitHub Pages
@@ -17,4 +20,4 @@ Maths games for class and home.
 
 ## Add a new game
 
-Copy one of the files in `games/`, change it, then add a card for it in the `G` list in `index.html`.
+Copy one of the files in `games/`, change it, then add a card for it in the `G` list in `index.html` (set `s` to 'maths' or 'ict').

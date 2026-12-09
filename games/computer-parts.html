@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Computer Parts Sort</title>
+<meta name="claude:search" content="A sorting game about computer hardware: pupils pick a device such as a mouse, printer or SSD and send it to the Input, Output or Storage bin, with an explanation after each answer. Score, mistakes review and best score. Neon cyberspace style, like a computing lesson game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+h1.t{font:800 clamp(26px,4vw,40px)/1.1 Orbitron,sans-serif;margin:0 0 6px}
+.sub{color:var(--soft);margin:0 0 14px}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:8px 0 0}
+.legend div{border:2px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--bg2)}
+.legend b{font:700 19px Fredoka,sans-serif;display:block}
+.legend span{color:var(--soft);font-size:15px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:22px}
+.best{font:600 18px Fredoka,sans-serif;color:var(--gold)}
+</style>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="../"><span class="dot"></span>Maths with Ms. Milica</a><a class="back" href="../">← All games</a></nav>
+<main class="wrap">
+
+<section class="panel" id="setup">
+  <h1 class="t">Computer Parts Sort</h1>
+  <p class="sub">Every device either puts information into a computer, gets information out of it, or keeps it safe for later. Sort 12 devices into the right bin!</p>
+  <div class="legend">
+    <div style="border-color:var(--cyan)"><b style="color:var(--cyan)">Input</b><span>Sends data into the computer (you control it)</span></div>
+    <div style="border-color:var(--pink)"><b style="color:var(--pink)">Output</b><span>Shows or plays data from the computer</span></div>
+    <div style="border-color:var(--lime)"><b style="color:var(--lime)">Storage</b><span>Keeps data saved, even when switched off</span></div>
+  </div>
+  <div class="row"><button class="btn" id="go">Start sorting</button><span class="best" id="bestTxt"></span></div>
+</section>
+
+<style>
+.play{display:grid;gap:18px;text-align:center}
+.hud{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:600 19px Fredoka,sans-serif;color:var(--soft)}
+.hud b{color:var(--lime)}
+.item{justify-self:center;display:grid;justify-items:center;gap:8px;padding:20px 30px;border-radius:24px;border:2px solid var(--line);background:#0d1240;min-width:min(320px,100%)}
+.item svg{width:120px;height:120px}
+.item b{font:700 clamp(26px,4vw,36px) Fredoka,sans-serif}
+.item.ok{border-color:var(--ok);box-shadow:0 0 24px rgba(93,255,154,.4)}.item.no{border-color:var(--bad);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.bin{border-radius:20px;border:3px solid var(--c);background:color-mix(in srgb,var(--c) 10%,#0d1240);padding:18px 8px;font:700 clamp(20px,3vw,28px) Fredoka,sans-serif;color:var(--c);display:grid;gap:4px;justify-items:center}
+.bin small{font:15px Nunito,sans-serif;color:var(--soft)}
+.bin:hover:not(:disabled){box-shadow:0 0 22px color-mix(in srgb,var(--c) 50%,transparent);transform:translateY(-2px)}
+.bin:disabled{opacity:.45;cursor:default}
+.bin.right{opacity:1;background:var(--c);color:#10162f}
+.bin.right small{color:#10162f}
+.fb{min-height:56px;font:600 20px Fredoka,sans-serif}
+.fb small{display:block;font:16px Nunito,sans-serif;color:var(--soft)}
+.center{justify-self:center}
+</style>
+<section class="panel play hide" id="play">
+  <div class="hud"><span id="prog"></span><span>Score <b id="sc">0</b></span></div>
+  <div class="item" id="item"></div>
+  <div class="bins" id="bins"></div>
+  <div class="fb" id="fb"></div>
+  <button class="btn center hide" id="next">Next device</button>
+</section>
+
+<style>
+.end{text-align:center}
+.end h2{font:800 clamp(30px,5vw,50px)/1.1 Orbitron,sans-serif;margin:0 0 6px;color:var(--lime)}
+.big{font:700 clamp(80px,15vw,150px)/1 Fredoka,sans-serif}
+.big small{font-size:.4em;color:var(--soft)}
+.review{list-style:none;padding:0;margin:16px auto 0;max-width:560px;text-align:left}
+.review li{padding:8px 4px;border-bottom:1px dashed var(--line);font-size:17px}
+.review b{font-family:Fredoka,sans-serif}
+.end .row{justify-content:center}
+</style>
+<section class="panel end hide" id="end">
+  <h2 id="eh"></h2>
+  <div class="big" id="es"></div>
+  <p class="best" id="eb"></p>
+  <ul class="review" id="rev"></ul>
+  <div class="row"><button class="btn" id="again">Play again</button></div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ic=(p,c)=>`<svg viewBox="0 0 100 100" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const D=[
+ {n:'Keyboard',c:'Input',w:'You type letters and numbers into the computer.',s:'<rect x="10" y="30" width="80" height="40" rx="6"/><path d="M22 42h4M34 42h4M46 42h4M58 42h4M70 42h4M28 56h44"/>'},
+ {n:'Mouse',c:'Input',w:'It sends your movements and clicks to the computer.',s:'<rect x="30" y="16" width="40" height="66" rx="20"/><path d="M50 16v22"/>'},
+ {n:'Microphone',c:'Input',w:'It turns sound into data the computer can use.',s:'<rect x="38" y="12" width="24" height="44" rx="12"/><path d="M28 46a22 22 0 0 0 44 0M50 68v16M38 86h24"/>'},
+ {n:'Webcam',c:'Input',w:'It captures pictures and video to send into the computer.',s:'<circle cx="50" cy="44" r="26"/><circle cx="50" cy="44" r="10"/><path d="M38 76h24M50 70v6"/>'},
+ {n:'Scanner',c:'Input',w:'It copies a paper page into the computer as an image.',s:'<rect x="12" y="40" width="76" height="34" rx="5"/><path d="M12 52h76M22 30l56 0"/>'},
+ {n:'Joystick',c:'Input',w:'Gamers use it to send movements into the computer.',s:'<rect x="22" y="62" width="56" height="20" rx="6"/><path d="M50 62V30"/><circle cx="50" cy="24" r="9"/>'},
+ {n:'Monitor',c:'Output',w:'It shows pictures and text from the computer.',s:'<rect x="12" y="16" width="76" height="50" rx="5"/><path d="M40 82h20M50 66v16"/>'},
+ {n:'Printer',c:'Output',w:'It puts information from the computer onto paper.',s:'<rect x="14" y="38" width="72" height="30" rx="5"/><path d="M28 38V16h44v22M28 60h44v24H28z"/>'},
+ {n:'Speakers',c:'Output',w:'They play sounds that come from the computer.',s:'<rect x="24" y="12" width="52" height="76" rx="8"/><circle cx="50" cy="58" r="14"/><circle cx="50" cy="28" r="5"/>'},
+ {n:'Headphones',c:'Output',w:'They play the computer’s sound just for you.',s:'<path d="M18 62V50a32 32 0 0 1 64 0v12"/><rect x="12" y="58" width="16" height="26" rx="5"/><rect x="72" y="58" width="16" height="26" rx="5"/>'},
+ {n:'Projector',c:'Output',w:'It shows the computer’s screen big on a wall.',s:'<rect x="12" y="38" width="62" height="32" rx="6"/><circle cx="56" cy="54" r="9"/><path d="M74 46l14-8M74 62l14 8"/>'},
+ {n:'SSD',c:'Storage',w:'A fast drive inside the computer that keeps files saved.',s:'<rect x="16" y="22" width="68" height="56" rx="6"/><path d="M28 36h20M28 48h30M70 64h4"/>'},
+ {n:'Hard disk drive',c:'Storage',w:'It stores files on a spinning disk, even when the power is off.',s:'<rect x="18" y="14" width="64" height="72" rx="6"/><circle cx="50" cy="44" r="18"/><circle cx="50" cy="44" r="3"/><path d="M60 72l12-12"/>'},
+ {n:'USB flash drive',c:'Storage',w:'A small stick that keeps files so you can carry them.',s:'<rect x="30" y="34" width="40" height="52" rx="6"/><rect x="38" y="16" width="24" height="18"/><path d="M45 23h2M53 23h2"/>'},
+ {n:'Memory card',c:'Storage',w:'Cameras and phones save photos on it.',s:'<path d="M28 12h32l14 14v62H28z"/><path d="M38 12v14M48 12v14M58 12v14"/>'},
+ {n:'Cloud storage',c:'Storage',w:'It keeps your files saved on servers on the internet.',s:'<path d="M30 74h44a16 16 0 0 0 0-32 22 22 0 0 0-42-4 18 18 0 0 0-2 36z"/><path d="M50 50v18M42 58l8-8 8 8"/>'},
+ {n:'DVD',c:'Storage',w:'A disc that keeps films or files on it.',s:'<circle cx="50" cy="50" r="36"/><circle cx="50" cy="50" r="8"/><path d="M50 22a28 28 0 0 1 24 14"/>'}
+];
+const BINS=[{k:'Input',c:'var(--cyan)',d:'into the computer'},{k:'Output',c:'var(--pink)',d:'out of the computer'},{k:'Storage',c:'var(--lime)',d:'keeps data saved'}];
+const COL={Input:'#3ee6ff',Output:'#ff5fc8',Storage:'#c6ff3d'};
+const KEY='mm-parts-best';
+const getBest=()=>{try{return localStorage.getItem(KEY)}catch(e){return null}};
+let ac=null,G={};
+function tone(f,d,when=0,type='triangle',vol=.15){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const show=id=>['setup','play','end'].forEach(s=>$(s).classList.toggle('hide',s!==id));
+const b0=getBest();$('bestTxt').textContent=b0?`Your best: ${b0} / 12`:'';
+
+function start(){
+  const pick=c=>shuffle(D.filter(d=>d.c===c)).slice(0,4);
+  G={list:shuffle([...pick('Input'),...pick('Output'),...pick('Storage')]),i:0,score:0,wrong:[]};
+  show('play');ask();
+}
+function ask(){
+  G.d=G.list[G.i];G.done=false;
+  $('prog').textContent=`Device ${G.i+1} of ${G.list.length}`;$('sc').textContent=G.score;
+  $('item').className='item';$('item').innerHTML=ic(G.d.s,'#eef2ff')+`<b>${G.d.n}</b>`;
+  $('bins').innerHTML=BINS.map((b,i)=>`<button class="bin" style="--c:${b.c}" data-k="${b.k}">${b.k}<small>${b.d} (key ${i+1})</small></button>`).join('');
+  $('fb').innerHTML='';$('next').classList.add('hide');
+}
+function answer(k){
+  if(G.done)return;G.done=true;
+  const right=k===G.d.c;
+  for(const b of $('bins').children){b.disabled=true;if(b.dataset.k===G.d.c)b.classList.add('right')}
+  $('item').classList.add(right?'ok':'no');
+  $('item').innerHTML=ic(G.d.s,COL[G.d.c])+`<b>${G.d.n}</b>`;
+  if(right){G.score++;$('sc').textContent=G.score;tone(880,.1);tone(1175,.12,.06);$('fb').innerHTML=`Yes, it is ${G.d.c.toLowerCase()}!<small>${G.d.w}</small>`}
+  else{G.wrong.push(G.d);tone(180,.25,0,'sawtooth',.1);$('fb').innerHTML=`It is ${G.d.c.toLowerCase()}.<small>${G.d.w}</small>`}
+  $('next').textContent=G.i+1>=G.list.length?'See my score':'Next device';
+  $('next').classList.remove('hide');$('next').focus();
+}
+function next(){G.i++;G.i>=G.list.length?finish():ask()}
+function finish(){
+  show('end');const prev=getBest();
+  try{if(prev===null||G.score>+prev)localStorage.setItem(KEY,G.score)}catch(e){}
+  $('eh').textContent=G.score===12?'Perfect sorting!':G.score>=9?'Excellent work!':G.score>=6?'Good effort!':'Keep practising!';
+  $('es').innerHTML=`${G.score}<small> / 12</small>`;
+  $('eb').textContent=prev===null||G.score>+prev?'New best score!':`Your best: ${prev} / 12`;
+  $('rev').innerHTML=G.wrong.length?G.wrong.map(d=>`<li><b>${d.n}</b> is <b style="color:${COL[d.c]}">${d.c}</b>: ${d.w}</li>`).join(''):'<li>No mistakes, amazing!</li>';
+  tone(523,.2);tone(659,.2,.12);tone(784,.3,.24);
+}
+$('bins').addEventListener('click',e=>{const b=e.target.closest('.bin');if(b&&!b.disabled)answer(b.dataset.k)});
+$('next').onclick=next;$('go').onclick=start;$('again').onclick=start;
+addEventListener('keydown',e=>{
+  if($('play').classList.contains('hide'))return;
+  if(!G.done&&/^[1-3]$/.test(e.key))answer(BINS[+e.key-1].k);
+  else if(G.done&&e.key==='Enter'&&document.activeElement!==$('next')){e.preventDefault();next()}
+});
+}
+</script>
+</body>
+</html>
