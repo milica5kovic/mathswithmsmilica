@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phishing Spotter: online safety game for Years 4 to 6</title>
+<meta name="claude:search" content="An online safety game: children read emails, text messages and game chat messages from made-up companies and decide whether each is safe or a scam, then see the warning signs explained. Ten random messages per round. Neon cyberspace style, like an internet safety lesson quiz.">
+<meta name="description" content="Is it safe or a scam? Read emails, texts and game chats and spot the warning signs of phishing. A free online safety game for Years 4 to 6.">
+<link rel="canonical" href="https://mathswithmsmilica.com/games/phishing.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Maths with Ms. Milica">
+<meta property="og:title" content="Phishing Spotter: online safety game for Years 4 to 6">
+<meta property="og:description" content="Is it safe or a scam? Spot the warning signs of phishing. A free online safety game.">
+<meta name="theme-color" content="#0a0e2c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%230a0e2c%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22700%22 fill=%22%23c6ff3d%22%3E%C3%97%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+h1.t{font:800 clamp(26px,4vw,40px)/1.1 Orbitron,sans-serif;margin:0 0 6px}
+.sub{color:var(--soft);margin:0 0 14px}
+.signs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin:0;padding:0;list-style:none}
+.signs li{border:2px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--bg2);font-size:16px}
+.signs b{font-family:Fredoka,sans-serif;color:var(--pink)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:22px}
+.best{font:600 18px Fredoka,sans-serif;color:var(--gold)}
+.note{color:var(--soft);font-size:14px;margin-top:14px}
+</style>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="../"><span class="dot"></span>Maths with Ms. Milica</a><a class="back" href="../">← All games</a></nav>
+<main class="wrap">
+
+<section class="panel" id="setup">
+  <h1 class="t">Phishing Spotter</h1>
+  <p class="sub">Scammers send fake messages to trick people into giving away passwords or clicking dangerous links. This is called <b>phishing</b>. Can you spot them? Look for these warning signs:</p>
+  <ul class="signs">
+    <li><b>Hurry!</b> “Act now or lose your account!”</li>
+    <li><b>Too good to be true</b> “You won a free phone!”</li>
+    <li><b>Asks for secrets</b> passwords, codes, addresses</li>
+    <li><b>Strange sender</b> odd spelling or a strange web address</li>
+    <li><b>Unexpected file or link</b> “Open this to see your prize”</li>
+  </ul>
+  <div class="row"><button class="btn" id="go">Start spotting</button><span class="best" id="bestTxt"></span></div>
+  <p class="note">All companies and people in this game are made up.</p>
+</section>
+
+<style>
+.play{display:grid;gap:16px}
+.hud{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:600 19px Fredoka,sans-serif;color:var(--soft)}
+.hud b{color:var(--lime)}
+.msg{background:#f5f7ff;color:#1d2340;border-radius:18px;padding:0;overflow:hidden;max-width:720px;width:100%;justify-self:center;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.mhead{background:#e3e8fb;padding:12px 18px;font-size:15px;display:grid;gap:2px}
+.mhead .k{color:#5a6290;display:inline-block;min-width:62px}
+.mtype{font:700 13px Fredoka,sans-serif;text-transform:none;color:#fff;background:#4c5bd4;border-radius:999px;padding:2px 10px;justify-self:start;margin-bottom:4px}
+.mbody{padding:16px 18px;font-size:17px;line-height:1.55;white-space:pre-line}
+.mbody .link{color:#1a5cff;text-decoration:underline}
+.mbody .file{display:inline-block;background:#e3e8fb;border-radius:8px;padding:4px 10px;font-weight:700}
+.sms .mbody{background:#f5f7ff}.sms .bubble{display:inline-block;background:#e3e8fb;border-radius:18px 18px 18px 4px;padding:12px 16px}
+.chat .mhead{background:#2b235e;color:#fff}.chat .mhead .k{color:#b9b3ff}.chat .mbody{background:#1d1a40;color:#f0eeff}.chat .mbody .link{color:#8fd3ff}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:720px;width:100%;justify-self:center}
+.choice button{font:700 clamp(22px,3vw,28px) Fredoka,sans-serif;padding:18px;border-radius:18px;border:3px solid currentColor;background:#10164a}
+.choice .safe{color:var(--ok)}.choice .scam{color:var(--bad)}
+.choice button:hover:not(:disabled){transform:translateY(-2px)}
+.choice button:disabled{opacity:.35}
+.exp{max-width:720px;width:100%;justify-self:center;border-left:4px solid var(--c);padding:12px 16px;background:rgba(255,255,255,.04);border-radius:0 12px 12px 0}
+.exp h3{font:700 22px Fredoka,sans-serif;margin:0 0 6px}
+.exp ul{margin:6px 0 0;padding-left:20px}
+.exp li{margin:4px 0}
+.center{justify-self:center}
+</style>
+<section class="panel play hide" id="play">
+  <div class="hud"><span id="prog"></span><span>Score <b id="sc">0</b> / 10</span></div>
+  <div class="msg" id="msg"></div>
+  <div class="choice"><button class="safe" id="bSafe">Safe ✓ <small style="font-size:14px;display:block;opacity:.7">key S</small></button><button class="scam" id="bScam">Scam ⚠ <small style="font-size:14px;display:block;opacity:.7">key X</small></button></div>
+  <div class="exp hide" id="exp"></div>
+  <button class="btn center hide" id="next">Next message</button>
+</section>
+
+<style>
+.end{text-align:center}
+.end h2{font:800 clamp(30px,5vw,50px)/1.1 Orbitron,sans-serif;margin:0 0 6px;color:var(--lime)}
+.big{font:700 clamp(80px,15vw,150px)/1 Fredoka,sans-serif}
+.big small{font-size:.4em;color:var(--soft)}
+.rules{max-width:640px;margin:16px auto 0;text-align:left;border:2px solid var(--line);border-radius:16px;padding:14px 18px;background:var(--bg2)}
+.rules h3{font:700 20px Fredoka,sans-serif;margin:0 0 6px;color:var(--cyan)}
+.end .row{justify-content:center}
+</style>
+<section class="panel end hide" id="end">
+  <h2 id="eh"></h2>
+  <div class="big" id="es"></div>
+  <p class="best" id="eb"></p>
+  <div class="rules"><h3>Remember</h3>If a message asks for a password, a code or personal details, or tells you to hurry, stop. Do not click anything. Show it to a parent or teacher. Real companies never ask for your password.</div>
+  <div class="row"><button class="btn" id="again">Play again</button></div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ac=null;
+function tone(f,d,when=0,type='triangle',vol=.15){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+/* [[link text]] shows as a link, {{file}} as an attachment. All brands are made up. */
+const M=[
+ {t:'email',from:'PixelPals Support <support@pixe1pals-help.com>',sub:'URGENT: Your account will be DELETED',body:'Dear user,\n\nWe found a problem with your PixelPals account. If you do not log in within 24 hours your account and all your pets will be deleted forever!\n\nLog in here: [[pixelpals-login-now.net]]',scam:1,why:['It tries to scare you and make you hurry (24 hours, deleted forever).','The sender address uses the number 1 instead of the letter l: pixe1pals.','The link goes to a different website, not the real PixelPals site.','“Dear user” instead of your name.']},
+ {t:'sms',from:'+44 7700 900123',body:'CONGRATS!! You have won a free StarPhone 15! Just pay £1.99 delivery. Claim in the next 10 min: [[win-starphone.co]]',scam:1,why:['A prize you never entered for is too good to be true.','It asks for money and card details.','“Next 10 minutes” is a trick to stop you thinking.']},
+ {t:'chat',from:'xX_GoldKing_Xx',body:'hey!! i can give u 10,000 free gems 💎 just tell me ur password and i put them in ur account',scam:1,why:['Nobody needs your password to give you something.','Free gems from a stranger is too good to be true.','Never share your password, not even with friends.']},
+ {t:'email',from:'Ms Novak <j.novak@greenvalley-school.edu>',sub:'Homework for Friday',body:'Hi Year 5,\n\nPlease finish pages 12 and 13 in your maths workbook for Friday. Bring your library books on Thursday.\n\nThanks,\nMs Novak',scam:0,why:['It comes from a teacher you know, using the school address.','It does not ask for passwords or personal details.','There are no strange links or files.','If you are ever unsure, you can still ask your teacher in person.']},
+ {t:'email',from:'CloudBox <no-reply@cloudbox.com>',sub:'New sign-in to your account',body:'Hi Sam,\n\nWe noticed a new sign-in to your CloudBox account from a Windows computer. If this was you, you do not need to do anything.\n\nIf it was not you, open the CloudBox app and change your password.',scam:0,why:['It uses your name.','It does not give you a link to click or ask for your password.','It tells you to open the real app yourself, which is the safe way.']},
+ {t:'email',from:'MegaMart Prizes <prizes@megamart-giveaway.biz>',sub:'You are our 1,000,000th visitor!!!',body:'Congratulations!!! You have been chosen to win a £500 gift card.\n\nTo claim, open the form below and type your name, home address, phone number and your parents’ card number.\n\n{{claim_form.exe}}',scam:1,why:['Being the “millionth visitor” is a famous trick.','It asks for your address and a bank card number.','The file ends in .exe: it is a program that could install a virus.']},
+ {t:'sms',from:'Mum',body:'Hi love, running 10 minutes late to pick you up. Wait inside the school with your teacher please x',scam:0,why:['It comes from a saved contact you know.','It does not ask for anything secret or send links.','It gives a sensible, safe instruction.']},
+ {t:'chat',from:'Admin_Official',body:'⚠ This is the game admin. Your account was reported. Type your username and password here to verify or you will be banned.',scam:1,why:['Real game staff never ask for your password in chat.','Anyone can put “Admin” or “Official” in their name.','Threats (“you will be banned”) are used to scare you.']},
+ {t:'email',from:'StarSurf Games <news@starsurfgames.com>',sub:'New levels are here!',body:'Hi Lea,\n\nThe winter update for Snow Racers is out now with 10 new tracks. Update the game in your app store to play them.\n\nHave fun!\nThe StarSurf team',scam:0,why:['It tells you to update through the app store, not a strange link.','It does not ask for any information.','It uses your name and the company’s normal address.']},
+ {t:'email',from:'Bank Securty Team <alerts@secure-bank-verify.info>',sub:'Unusual activity',body:'Dear customer,\n\nYour card has been blocked becuase of unusual activity. Confirm your card number and PIN here to unblock it: [[secure-bank-verify.info/unlock]]',scam:1,why:['Spelling mistakes: “Securty”, “becuase”.','A real bank never asks for your PIN.','The web address is not the bank’s real website.']},
+ {t:'sms',from:'Parcel Delivery',body:'Your parcel could not be delivered. Pay the £0.99 redelivery fee here: [[parcel-redeliver-uk.top]]',scam:1,why:['You did not expect a parcel.','It asks for a small payment so you do not think twice.','The web address looks strange (.top).']},
+ {t:'chat',from:'Ella (from your class)',body:'did u finish the science project? i’m stuck on the part about plants',scam:0,why:['It is a friend you know, talking about school.','It does not ask for passwords, money or personal details.','No links or files.']},
+ {t:'email',from:'YouVid <support@you-vid-rewards.com>',sub:'Claim your Creator Award',body:'Your channel has been selected for a Creator Award and £1,000!\n\nDownload the award certificate to claim: {{Award_Certificate.pdf.exe}}',scam:1,why:['A big prize you did not expect.','The file has two endings, .pdf.exe: it pretends to be a document but it is a program.','The sender address is not the real company.']},
+ {t:'email',from:'School Library <library@greenvalley-school.edu>',sub:'Your book is due back',body:'Hello Amir,\n\n“The Secret Garden” is due back on Monday. You can return it at the school library desk.\n\nSchool Library',scam:0,why:['It comes from the school address.','It just reminds you about a book.','It asks for nothing and has no links.']},
+ {t:'chat',from:'FreeCoins4U',body:'want free coins? 🤑 click [[free-coins-generator.xyz]] and log in with ur game account',scam:1,why:['“Free coins generators” are always scams.','It asks you to log in on another website, which steals your password.','The name of the sender is a warning sign too.']},
+ {t:'sms',from:'Unknown number',body:'Hi, this is your friend’s mum. I lost my phone. Can you send me your home address so I can drop off a present?',scam:1,why:['You cannot check who it really is.','It asks for your home address, which is personal information.','Always ask a parent before sharing personal details.']},
+ {t:'email',from:'Maths Club <club@greenvalley-school.edu>',sub:'Maths club moved to Wednesday',body:'Hi everyone,\n\nThis week Maths Club is on Wednesday in Room 12 instead of Tuesday. See you there!',scam:0,why:['From the school address.','Normal school information.','No links, files or requests.']},
+ {t:'email',from:'PixelPals <hello@pixelpals.com>',sub:'Happy birthday, Mia! 🎂',body:'Happy birthday from all of us at PixelPals! Log in to the game today to find a special birthday hat for your pet.',scam:0,why:['It uses the real company address.','It tells you to open the game yourself, not to click a link.','It asks for nothing.']}
+];
+const ROUNDS=10,KEY='mm-phishing-best';
+const getBest=()=>{try{return localStorage.getItem(KEY)}catch(e){return null}};
+const b0=getBest();$('bestTxt').textContent=b0!==null?`Your best: ${b0} / ${ROUNDS}`:'';
+const show=id=>['setup','play','end'].forEach(s=>$(s).classList.toggle('hide',s!==id));
+let G={};
+function fmt(t){return esc(t).replace(/\[\[(.+?)\]\]/g,'<span class="link">$1</span>').replace(/\{\{(.+?)\}\}/g,'<span class="file">📎 $1</span>')}
+function start(){
+  const scams=shuffle(M.filter(m=>m.scam)),safe=shuffle(M.filter(m=>!m.scam));
+  G={i:0,score:0,list:shuffle([...scams.slice(0,6),...safe.slice(0,4)])};show('play');ask();
+}
+function ask(){
+  const m=G.list[G.i];G.m=m;G.done=false;
+  $('prog').textContent=`Message ${G.i+1} of ${ROUNDS}`;$('sc').textContent=G.score;
+  const label={email:'Email',sms:'Text message',chat:'Game chat'}[m.t];
+  $('msg').className='msg '+m.t;
+  $('msg').innerHTML=`<div class="mhead"><span class="mtype">${label}</span><div><span class="k">From:</span> ${esc(m.from)}</div>${m.sub?`<div><span class="k">Subject:</span> <b>${esc(m.sub)}</b></div>`:''}</div><div class="mbody">${m.t==='sms'?`<span class="bubble">${fmt(m.body)}</span>`:fmt(m.body)}</div>`;
+  $('bSafe').disabled=$('bScam').disabled=false;$('exp').classList.add('hide');$('next').classList.add('hide');
+}
+function answer(sayScam){
+  if(G.done)return;G.done=true;const right=sayScam===!!G.m.scam;if(right)G.score++;$('sc').textContent=G.score;
+  $('bSafe').disabled=$('bScam').disabled=true;
+  right?(tone(880,.1),tone(1175,.12,.06)):tone(180,.25,0,'sawtooth',.1);
+  $('exp').style.setProperty('--c',G.m.scam?'var(--bad)':'var(--ok)');
+  $('exp').innerHTML=`<h3>${right?'Correct!':'Not quite.'} This message is ${G.m.scam?'a scam ⚠':'safe ✓'}</h3>${G.m.scam?'Warning signs:':'Why it is safe:'}<ul>${G.m.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`;
+  $('exp').classList.remove('hide');$('next').textContent=G.i+1>=ROUNDS?'See my score':'Next message';$('next').classList.remove('hide');$('next').focus();
+}
+$('bSafe').onclick=()=>answer(false);$('bScam').onclick=()=>answer(true);
+$('next').onclick=()=>{G.i++;G.i>=ROUNDS?finish():ask()};
+function finish(){
+  show('end');const prev=getBest();try{if(prev===null||G.score>+prev){localStorage.setItem(KEY,G.score);localStorage.setItem(KEY+'-label',`${G.score}/${ROUNDS}`)}}catch(e){}
+  $('eh').textContent=G.score===ROUNDS?'Scam detective!':G.score>=8?'Sharp eyes!':'Good try, stay alert!';
+  $('es').innerHTML=`${G.score}<small> / ${ROUNDS}</small>`;$('eb').textContent=prev===null||G.score>+prev?'New best!':`Your best: ${prev} / ${ROUNDS}`;
+  tone(523,.2);tone(659,.2,.12);tone(784,.3,.24);
+}
+addEventListener('keydown',e=>{
+  if($('play').classList.contains('hide'))return;const k=e.key.toLowerCase();
+  if(!G.done&&k==='s')answer(false);else if(!G.done&&k==='x')answer(true);
+  else if(G.done&&e.key==='Enter'&&document.activeElement!==$('next')){e.preventDefault();$('next').click()}
+});
+$('go').onclick=start;$('again').onclick=start;
+}
+</script>
+</body>
+</html>

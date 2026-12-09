@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bug Hunter: debug Scratch code, Years 4 to 6</title>
+<meta name="claude:search" content="A debugging game with Scratch-style code: each program has one bug, so children run it, compare the drawing with the goal, click the wrong block and choose the fix. Shapes, staircases, stars and speech, with an explanation for every bug. Neon cyberspace page with a white Scratch-like stage.">
+<meta name="description" content="Find and fix the bug in Scratch-style code: run it, spot what went wrong, click the broken block and choose the fix. A free debugging game for Years 4 to 6.">
+<link rel="canonical" href="https://mathswithmsmilica.com/games/bug-hunter.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Maths with Ms. Milica">
+<meta property="og:title" content="Bug Hunter: debug Scratch code, Years 4 to 6">
+<meta property="og:description" content="Find and fix the bug in Scratch-style code. A free debugging game.">
+<meta name="theme-color" content="#0a0e2c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%230a0e2c%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22700%22 fill=%22%23c6ff3d%22%3E%C3%97%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/scratch.js"></script>
+<style>
+h1.t{font:800 clamp(26px,4vw,40px)/1.1 Orbitron,sans-serif;margin:0 0 6px}
+.sub{color:var(--soft);margin:0 0 18px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.steps div{border:2px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--bg2)}
+.steps b{font:700 18px Fredoka,sans-serif;display:block}
+.steps span{color:var(--soft);font-size:15px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:22px}
+.best{font:600 18px Fredoka,sans-serif;color:var(--gold)}
+</style>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="../"><span class="dot"></span>Maths with Ms. Milica</a><a class="back" href="../">← All games</a></nav>
+<main class="wrap">
+
+<section class="panel" id="setup">
+  <h1 class="t">Bug Hunter</h1>
+  <p class="sub">Every program here has one bug: a small mistake that makes it do the wrong thing. Programmers call fixing it <b>debugging</b>.</p>
+  <div class="steps">
+    <div><b style="color:var(--cyan)">1. Run it</b><span>Click Run and watch what the code really does</span></div>
+    <div><b style="color:var(--pink)">2. Find it</b><span>Click the block you think is wrong</span></div>
+    <div><b style="color:var(--lime)">3. Fix it</b><span>Choose the right block and test again</span></div>
+  </div>
+  <div class="row"><button class="btn" id="go">Start hunting</button><span class="best" id="bestTxt"></span></div>
+</section>
+
+<style>
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(16px,3vw,28px);align-items:start}
+.hud{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:600 19px Fredoka,sans-serif;color:var(--soft)}
+.hud b{color:var(--lime)}
+.code{background:#f9f9fb;border-radius:16px;padding:18px;min-height:200px;overflow-x:auto}
+.task{font:600 21px Fredoka,sans-serif;margin:0 0 10px}
+.task small{display:block;font:16px Nunito,sans-serif;color:var(--soft)}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.flagbtn{display:inline-flex;align-items:center;gap:8px;font:700 20px Fredoka,sans-serif;padding:12px 22px;border-radius:14px;border:0;background:#4cbf56;color:#fff;box-shadow:0 4px 0 #2f8a37}
+.flagbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #2f8a37}
+.flagbtn:disabled{opacity:.5}
+.fb{min-height:56px;font:600 20px Fredoka,sans-serif;margin-top:10px}
+.fb small{display:block;font:16px Nunito,sans-serif;color:var(--soft)}
+.fixes{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.fixes button{background:#f9f9fb;border:3px solid transparent;border-radius:14px;padding:8px 10px}
+.fixes button:hover{border-color:var(--cyan)}
+.said{font:600 16px Fredoka,sans-serif;color:var(--soft);margin-top:8px;min-height:22px}
+@media(max-width:820px){.play{grid-template-columns:1fr}}
+</style>
+<section class="panel play hide" id="play">
+  <div class="hud"><span id="prog"></span><span>Bugs fixed <b id="sc">0</b> / 8</span></div>
+  <div><div id="stage"></div><div class="said" id="said"></div></div>
+  <div>
+    <p class="task" id="task"></p>
+    <div class="code" id="code"></div>
+    <div class="ctl"><button class="flagbtn" id="run"><span style="font-size:24px">⚑</span> Run</button><button class="btn hide" id="next">Next bug</button></div>
+    <div class="fb" id="fb" aria-live="polite"></div>
+    <div class="fixes" id="fixes"></div>
+  </div>
+</section>
+
+<style>
+.end{text-align:center}
+.end h2{font:800 clamp(30px,5vw,50px)/1.1 Orbitron,sans-serif;margin:0 0 6px;color:var(--lime)}
+.big{font:700 clamp(80px,15vw,150px)/1 Fredoka,sans-serif}
+.big small{font-size:.4em;color:var(--soft)}
+.end .row{justify-content:center}
+</style>
+<section class="panel end hide" id="end">
+  <h2 id="eh"></h2>
+  <div class="big" id="es"></div>
+  <p class="best" id="eb"></p>
+  <div class="row"><button class="btn" id="again">Play again</button></div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let ac=null;
+function tone(f,d,when=0,type='triangle',vol=.15){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const B=(op,v,body)=>({op,v,body});
+const clone=o=>JSON.parse(JSON.stringify(o));
+/* each goal: correct program, and possible bugs. A bug changes one block: path, the wrong block, why */
+const GOALS=[
+ {name:'Draw a square with sides of 100 steps',start:{x:-50,y:60,dir:90},prog:()=>[B('flag'),B('pendown'),B('repeat',4,[B('move',100),B('right',90)])],
+  bugs:[{p:[2],bad:B('repeat',3),why:'A square has 4 sides, so the loop must repeat 4 times.'},
+        {p:[2,1],bad:B('right',80),why:'Each corner of a square is a right angle: turn 90°.'},
+        {p:[2,0],bad:B('move',60),why:'Each side must be 100 steps long.'},
+        {p:[1],bad:B('penup'),why:'With the pen up, the sprite moves but draws nothing. It needs pen down.'}]},
+ {name:'Draw a triangle with equal sides',start:{x:-75,y:60,dir:90},prog:()=>[B('flag'),B('pendown'),B('repeat',3,[B('move',150),B('right',120)])],
+  bugs:[{p:[2,1],bad:B('right',90),why:'To get round a triangle you turn 360° in 3 turns: 360 ÷ 3 = 120°.'},
+        {p:[2,1],bad:B('right',60),why:'60° is the angle inside the triangle, but the sprite must turn the outside angle: 120°.'},
+        {p:[2],bad:B('repeat',4),why:'A triangle has 3 sides, so repeat 3 times.'}]},
+ {name:'Draw a hexagon (6 sides)',start:{x:-40,y:76,dir:90},prog:()=>[B('flag'),B('pendown'),B('repeat',6,[B('move',80),B('right',60)])],
+  bugs:[{p:[2,1],bad:B('right',50),why:'360 ÷ 6 = 60°, so each turn must be 60°.'},
+        {p:[2],bad:B('repeat',5),why:'A hexagon has 6 sides, so repeat 6 times.'},
+        {p:[1],bad:B('penup'),why:'The pen must be down to draw.'}]},
+ {name:'Draw a staircase with 4 steps going up',start:{x:-100,y:-80,dir:90},prog:()=>[B('flag'),B('pendown'),B('repeat',4,[B('move',40),B('left',90),B('move',40),B('right',90)])],
+  bugs:[{p:[2,3],bad:B('left',90),why:'After going up, the sprite must turn back to face forward: turn right 90°.'},
+        {p:[2],bad:B('repeat',3),why:'Each time round the loop makes one step, so 4 steps needs repeat 4.'},
+        {p:[2,1],bad:B('left',45),why:'Steps go straight up, so the turn must be 90°.'}]},
+ {name:'Draw a five-pointed star',start:{x:-90,y:30,dir:90},prog:()=>[B('flag'),B('pendown'),B('repeat',5,[B('move',180),B('right',144)])],
+  bugs:[{p:[2,1],bad:B('right',72),why:'72° draws a pentagon. A star needs 144° (it goes round twice: 720 ÷ 5 = 144).'},
+        {p:[2],bad:B('repeat',4),why:'A star has 5 points, so repeat 5 times.'}]},
+ {name:'Say "Hello!" 3 times',start:{x:0,y:0,dir:90},say:true,prog:()=>[B('flag'),B('repeat',3,[{op:'say',v:'Hello!',s:1}])],
+  bugs:[{p:[1],bad:B('repeat',2),why:'To say it 3 times, the loop must repeat 3 times.'},
+        {p:[1],bad:B('repeat',4),why:'Repeat 4 says it one time too many.'}]},
+ {name:'Draw a rectangle 160 wide and 80 tall',start:{x:-80,y:40,dir:90},prog:()=>[B('flag'),B('pendown'),B('repeat',2,[B('move',160),B('right',90),B('move',80),B('right',90)])],
+  bugs:[{p:[2],bad:B('repeat',4),why:'Each time round the loop draws 2 sides (one long, one short). A rectangle has 4 sides, so repeat 2.'},
+        {p:[2,2],bad:B('move',160),why:'The short sides must be 80 steps.'},
+        {p:[2,3],bad:B('left',90),why:'All the turns must go the same way. Turning left here makes a zigzag.'}]}
+];
+const ROUNDS=8,KEY='mm-bughunter-best';
+const getBest=()=>{try{return localStorage.getItem(KEY)}catch(e){return null}};
+const b0=getBest();$('bestTxt').textContent=b0!==null?`Your best: ${b0} / ${ROUNDS}`:'';
+const show=id=>['setup','play','end'].forEach(s=>$(s).classList.toggle('hide',s!==id));
+let G={},S=null,busy=false;
+function setAt(prog,p,blk){let list=prog;for(let i=0;i<p.length-1;i++)list=list[p[i]].body;const old=list[p[p.length-1]];list[p[p.length-1]]=Object.assign(clone(blk),old.body&&blk.op==='repeat'?{body:old.body}:{});}
+function start(){
+  const pool=[];GOALS.forEach((g,gi)=>g.bugs.forEach((b,bi)=>pool.push([gi,bi])));
+  G={i:0,score:0,list:shuffle(pool).slice(0,ROUNDS)};show('play');S=SB.stage($('stage'));ask();
+}
+function ask(){
+  const [gi,bi]=G.list[G.i],g=GOALS[gi],bug=g.bugs[bi];
+  const good=g.prog(),buggy=clone(good);setAt(buggy,bug.p,bug.bad);
+  G.g=g;G.bug=bug;G.good=good;G.buggy=buggy;G.ran=false;G.found=false;G.mist=0;G.done=false;
+  $('prog').textContent=`Bug ${G.i+1} of ${ROUNDS}`;$('sc').textContent=G.score;
+  $('task').innerHTML=`Goal: ${g.name}<small>Click Run to see what this code really does.</small>`;
+  $('code').innerHTML=SB.render(buggy,{clickable:true});
+  S.clear();const t=SB.trace(good,g.start);S.ghost(t.segs);S.place(g.start.x,g.start.y,g.start.dir);
+  $('said').textContent=g.say?'Goal: Hello! Hello! Hello!':'';
+  $('fb').innerHTML='';$('fixes').innerHTML='';$('next').classList.add('hide');$('run').disabled=false;
+}
+function hl(p){document.querySelectorAll('#code .sb-run').forEach(e=>e.classList.remove('sb-run'));if(p){const el=document.querySelector(`#code .sb-b[data-path="${p.join('-')}"]`);if(el)el.classList.add('sb-run')}}
+async function runProg(prog){
+  busy=true;$('run').disabled=true;const t=SB.trace(prog,G.g.start);
+  if(G.g.say)$('said').textContent='';
+  await S.play(t,200,hl);busy=false;$('run').disabled=false;
+  if(G.g.say)$('said').textContent=`It said: ${t.said.length?t.said.join(' '):'(nothing)'} (${t.said.length} time${t.said.length===1?'':'s'})`;
+  return t;
+}
+$('run').onclick=async()=>{
+  if(busy)return;
+  if(G.done){return}
+  await runProg(G.buggy);G.ran=true;
+  if(!G.found){$('task').querySelector('small').textContent='Something is wrong! Click the block that has the bug.';$('fb').innerHTML=G.g.say?'Compare what it said with the goal.':'The pink drawing does not match the grey goal.'}
+};
+$('code').addEventListener('click',e=>{
+  const el=e.target.closest('.sb-click');if(!el||busy||G.done||G.found)return;
+  if(!G.ran){$('fb').innerHTML='Run the code first, then hunt for the bug!';return}
+  const p=el.dataset.path.split('-').map(Number);
+  document.querySelectorAll('#code .sb-pick').forEach(x=>x.classList.remove('sb-pick'));
+  if(p.join()===G.bug.p.join()){
+    G.found=true;el.classList.add('sb-pick');tone(880,.1);
+    $('fb').innerHTML='Bug found! Now choose the right block to fix it:';
+    const right=SB.get(G.good,G.bug.p),bad=G.bug.bad;
+    let alts=[right,bad];
+    const extra=right.op==='right'||right.op==='left'?[{op:right.op,v:right.v===90?45:90},{op:right.op==='right'?'left':'right',v:right.v}]:right.op==='repeat'?[{op:'repeat',v:right.v+1},{op:'repeat',v:Math.max(1,right.v-1)}]:right.op==='move'?[{op:'move',v:right.v/2}]:right.op==='pendown'?[{op:'move',v:10}]:[];
+    for(const x of extra)if(alts.length<3&&!alts.some(a=>a.op===x.op&&a.v==x.v))alts.push(x);
+    alts=shuffle(alts.map(a=>({op:a.op,v:a.v,body:a.op==='repeat'?[]:undefined})));
+    $('fixes').innerHTML=alts.map((a,i)=>`<button data-i="${i}" aria-label="Fix option ${i+1}">${SB.render([a])}</button>`).join('');
+    G.alts=alts;
+  }else{G.mist++;el.classList.add('sb-pick');tone(200,.15,0,'sawtooth',.06);$('fb').innerHTML=`That block is fine.<small>${G.mist>=2?'Hint: look at the '+({repeat:'repeat',right:'turn',left:'turn',move:'move',pendown:'pen',penup:'pen',say:'say'}[G.bug.bad.op])+' blocks.':'Look again: which block makes the drawing go wrong?'}</small>`;setTimeout(()=>el.classList.remove('sb-pick'),700)}
+});
+$('fixes').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b||busy||G.done)return;
+  const a=G.alts[+b.dataset.i],right=SB.get(G.good,G.bug.p);
+  if(a.op===right.op&&a.v==right.v){
+    G.done=true;$('fixes').innerHTML='';
+    $('code').innerHTML=SB.render(G.good);const el=document.querySelector(`#code .sb-b[data-path="${G.bug.p.join('-')}"]`);if(el)el.classList.add('sb-good');
+    $('fb').innerHTML='Testing your fix…';await runProg(G.good);
+    if(G.mist<=1)G.score++;$('sc').textContent=G.score;tone(660,.12);tone(880,.12,.1);tone(1175,.2,.2);
+    $('fb').innerHTML=`Bug fixed!<small>${G.bug.why}</small>`;
+    $('next').textContent=G.i+1>=ROUNDS?'See my score':'Next bug';$('next').classList.remove('hide');$('next').focus();
+  }else{G.mist++;tone(200,.15,0,'sawtooth',.06);b.disabled=true;b.style.opacity=.4;$('fb').innerHTML='That will not fix it. Try another block.'}
+});
+$('next').onclick=()=>{G.i++;G.i>=ROUNDS?finish():ask()};
+function finish(){
+  show('end');const prev=getBest();try{if(prev===null||G.score>+prev){localStorage.setItem(KEY,G.score);localStorage.setItem(KEY+'-label',`${G.score}/${ROUNDS}`)}}catch(e){}
+  $('eh').textContent=G.score===ROUNDS?'Master debugger!':G.score>=6?'Great bug hunting!':'Good work, keep hunting!';
+  $('es').innerHTML=`${G.score}<small> / ${ROUNDS}</small>`;
+  $('eb').textContent=(prev===null||G.score>+prev?'New best! ':'')+'You score when you find and fix a bug with at most one wrong guess.';
+  tone(523,.2);tone(659,.2,.12);tone(784,.3,.24);
+}
+$('go').onclick=start;$('again').onclick=start;
+}
+</script>
+</body>
+</html>
