@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Money Market: euro money game for Years 1 to 6</title>
+<meta name="claude:search" content="A money game with euro coins and notes: count the coins, tap coins onto a tray to pay an exact price, work out change, compare deals and find sale prices. Three levels from cents to notes and percentages. Neon cyberspace style with drawn coins and notes.">
+<meta name="description" content="Count coins, pay exact amounts, work out change and find the best deal with euros. A free money maths game for Years 1 to 6.">
+<link rel="canonical" href="https://mathswithmsmilica.com/games/money.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Maths with Ms. Milica">
+<meta property="og:title" content="Money Market: euro money game for Years 1 to 6">
+<meta property="og:description" content="Count coins, pay exact amounts, work out change and find the best deal with euros. A free money maths game for Years 1 to 6.">
+<meta name="theme-color" content="#0a0e2c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%230a0e2c%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22700%22 fill=%22%23c6ff3d%22%3E%C3%97%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/a11y.js"></script>
+<script src="../assets/game.js"></script>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="../"><span class="dot"></span>Maths with Ms. Milica</a><a class="back" href="../">← All games</a></nav>
+<main class="wrap">
+<section class="panel" id="setup">
+  <h1 class="t">Money Market</h1>
+  <p class="sub">Welcome to the market! Count coins, pay the exact price and work out the change. We use euros: 100 cents (c) make 1 euro (€1).</p>
+  <span class="lab">Level</span><div class="opts" id="levels"></div>
+  <div class="row"><button class="btn" id="go">Open the market</button><span class="best" id="bestTxt"></span></div>
+</section>
+
+<style>
+.play{display:grid;gap:16px}
+.qtext{text-align:center;font:700 clamp(21px,2.8vw,28px)/1.4 Fredoka,sans-serif;margin:0}
+.qtext small{display:block;font:16px Nunito,sans-serif;color:var(--soft)}
+.money{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;min-height:60px}
+.coin,.note{display:grid;place-items:center;font:700 16px Fredoka,sans-serif;color:#2a1a00;border:0;padding:0;user-select:none}
+.coin{border-radius:50%;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2),0 3px 8px rgba(0,0,0,.35)}
+.coin.cu{background:radial-gradient(circle at 35% 30%,#f3b07a,#b8652a)}
+.coin.au{background:radial-gradient(circle at 35% 30%,#ffe9a0,#d1a12a)}
+.coin.bi{background:radial-gradient(circle,#ffe9a0 0 46%,#c9ced6 47% 100%)}
+.coin.bi2{background:radial-gradient(circle,#c9ced6 0 46%,#ffe9a0 47% 100%)}
+.note{width:96px;height:52px;border-radius:8px;box-shadow:0 3px 8px rgba(0,0,0,.35);font-size:20px;color:#10162f;border:3px solid rgba(255,255,255,.5)}
+.n500{background:#c8c8c8}.n1000{background:#f2a3a3}.n2000{background:#9ec3f2}
+.tray{border:2px dashed var(--line);border-radius:16px;padding:12px;max-width:720px;width:100%;justify-self:center;min-height:86px}
+.tray .lab2{font:600 14px Fredoka,sans-serif;color:var(--soft);text-align:center;margin-bottom:6px}
+.bank button{cursor:pointer;transition:transform .1s}.bank button:hover{transform:translateY(-3px)}
+.tray .money button{cursor:pointer}
+.total{text-align:center;font:700 22px Fredoka,sans-serif}
+.mc{max-width:640px;width:100%;justify-self:center}
+.exp{max-width:640px;width:100%;justify-self:center;border-left:4px solid var(--cyan);padding:10px 14px;background:rgba(255,255,255,.04);border-radius:0 12px 12px 0;font-size:17px}
+.item{display:inline-grid;justify-items:center;gap:4px;background:#f5f7ff;color:#10162f;border-radius:16px;padding:12px 18px;font:700 20px Fredoka,sans-serif}
+.item i{font-style:normal;font-size:40px}
+.ctr{display:flex;justify-content:center;gap:12px}
+</style>
+<section class="panel play hide" id="play">
+  <div class="hud"><span id="prog"></span><span>Score <b id="sc">0</b> / 10</span></div>
+  <div class="dots" id="dots"></div>
+  <p class="qtext" id="qt"></p>
+  <div id="area" style="display:grid;gap:14px"></div>
+  <div class="mc" id="mc"></div>
+  <div class="exp hide" id="exp"></div>
+  <button class="btn center hide" id="next">Next</button>
+</section>
+
+<section class="panel endp hide" id="end">
+  <h2 id="eh"></h2><div class="big" id="es"></div><p class="best" id="eb"></p>
+  <div class="row"><button class="btn" id="again">Play again</button><button class="ghost" id="change">Change level</button></div>
+</section>
+
+<script>
+{
+const {$,rnd,pick,shuffle,sfx,saveBest,show,dots,store}=GM;
+const COINS=[1,2,5,10,20,50,100,200],NOTES=[500,1000,2000];
+const eur=c=>c<100&&c%1===0&&G.small?`${c}c`:`€${(c/100).toFixed(2)}`;
+const lbl=v=>v>=100?`€${v/100}`:`${v}c`;
+function piece(v,i,attr=''){
+  if(v>=500)return`<button class="note n${v}" ${attr} data-v="${v}" data-i="${i}" aria-label="${lbl(v)} note">${lbl(v)}</button>`;
+  const size=[1,2,5].includes(v)?36+[1,2,5].indexOf(v)*5:[10,20,50].includes(v)?44+[10,20,50].indexOf(v)*5:v===100?56:62;
+  const cls=v<10?'cu':v<100?'au':v===100?'bi':'bi2';
+  return`<button class="coin ${cls}" ${attr} data-v="${v}" data-i="${i}" style="width:${size}px;height:${size}px" aria-label="${lbl(v)} coin">${lbl(v)}</button>`;
+}
+const ITEMS=[['🍎','apple'],['🍌','banana'],['🧃','juice'],['🥐','croissant'],['🍦','ice cream'],['📒','notebook'],['✏️','pencil'],['🧸','teddy'],['⚽','ball'],['🎨','paint set'],['🍪','cookie'],['🧢','cap']];
+function makeChange(sum){/* fewest coins and notes for an amount */const out=[];for(const v of [...NOTES,...COINS].sort((a,b)=>b-a))while(sum>=v){out.push(v);sum-=v}return out}
+/* question makers */
+function countQ(lv){
+  const pool=lv===0?[1,2,5,10,20,50]:[5,10,20,50,100,200,500];const n=rnd(3,lv===0?5:7),cs=Array.from({length:n},()=>pick(pool)).sort((a,b)=>b-a),tot=cs.reduce((a,b)=>a+b,0);
+  G.small=tot<100;const wrong=[tot+10,tot-5>0?tot-5:tot+5,cs.length*cs[0],tot+cs[cs.length-1]*2,tot+100];
+  const opts=[tot];for(const w of shuffle(wrong))if(opts.length<4&&w>0&&!opts.includes(w))opts.push(w);
+  return{q:'How much money is here?<small>Start with the biggest coin and count on.</small>',area:`<div class="money">${cs.map((v,i)=>piece(v,i,'tabindex="-1"')).join('')}</div>`,ans:tot,opts:shuffle(opts),why:`Count on from the biggest: ${cs.map(lbl).join(' + ')} = ${eur(tot)}.`};
+}
+function payQ(lv){
+  const [ic,nm]=pick(ITEMS);const price=lv===0?rnd(2,19)*5:lv===1?rnd(25,95)*5:rnd(120,390)*5;G.small=price<100&&lv===0;
+  return{pay:true,price,q:`Pay exactly <b>${eur(price)}</b> for the ${nm}.<small>Tap coins and notes to put them on the tray. Tap the tray to take one back.</small>`,
+    area:`<div class="ctr"><span class="item"><i>${ic}</i>${eur(price)}</span></div><div class="money bank">${[...COINS,...(lv>1?NOTES:[500])].filter(v=>lv>0||v<100).map((v,i)=>piece(v,i)).join('')}</div><div class="tray"><div class="lab2">Your tray</div><div class="money" id="tray"></div></div><div class="total" id="tot">On the tray: ${eur(0)}</div><div class="ctr"><button class="btn" id="chk">Pay</button><button class="ghost" id="clr">Clear tray</button></div>`,
+    why:`One way to pay ${eur(price)}: ${makeChange(price).map(lbl).join(' + ')}.`};
+}
+function changeQ(lv){
+  const [ic,nm]=pick(ITEMS);const paid=lv===1?pick([100,200,500]):pick([500,1000,2000]);const price=rnd(Math.ceil(paid*0.2/5),Math.floor(paid*0.95/5))*5,ch=paid-price;G.small=false;
+  const wrong=[ch+10,ch-10,ch+100,paid-price-5,Math.abs(price-paid/2)];const opts=[ch];for(const w of shuffle(wrong))if(opts.length<4&&w>0&&!opts.includes(w))opts.push(w);
+  return{q:`The ${nm} costs <b>${eur(price)}</b>. You pay with ${lbl(paid)}. How much change do you get?<small>Count up from the price to what you paid.</small>`,area:`<div class="ctr"><span class="item"><i>${ic}</i>${eur(price)}</span><div class="money">${piece(paid,0,'tabindex="-1"')}</div></div>`,ans:ch,opts:shuffle(opts),why:`${eur(paid)} − ${eur(price)} = ${eur(ch)}. Count up: from ${eur(price)} to the next euro, then on to ${eur(paid)}.`};
+}
+function bestQ(){
+  const a=rnd(2,4),b=a+rnd(1,3),u1=rnd(20,60)*5,u2=u1+pick([-15,-10,-5,5,10,15]);const p1=a*u1,p2=b*u2;if(u1===u2)return bestQ();G.small=false;
+  const ans=u1<u2?`${a} for ${eur(p1)}`:`${b} for ${eur(p2)}`;const [ic,nm]=pick(ITEMS);
+  return{q:`Which is the better deal for ${nm}s?<small>Work out the price of one.</small>`,area:`<div class="ctr"><span class="item"><i>${ic}</i>${a} for ${eur(p1)}</span><span class="item"><i>${ic}</i>${b} for ${eur(p2)}</span></div>`,ans,opts:[`${a} for ${eur(p1)}`,`${b} for ${eur(p2)}`],why:`${eur(p1)} ÷ ${a} = ${eur(u1)} each, and ${eur(p2)} ÷ ${b} = ${eur(u2)} each. ${eur(Math.min(u1,u2))} each is cheaper.`};
+}
+function saleQ(){const p=rnd(2,20)*500,pct=pick([10,20,25,50]),off=p*pct/100,now=p-off;G.small=false;const [ic,nm]=pick(ITEMS);
+  const opts=[now,off,p-pct*100,now+off/2].filter((v,i,a)=>v>0&&a.indexOf(v)===i);while(opts.length<4)opts.push(now+500*opts.length);
+  return{q:`The ${nm} costs <b>${eur(p)}</b>. In the sale it is <b>${pct}% off</b>. What is the sale price?`,area:`<div class="ctr"><span class="item"><i>${ic}</i>${eur(p)}</span></div>`,ans:now,opts:shuffle(opts),why:`${pct}% of ${eur(p)} = ${eur(off)}. ${eur(p)} − ${eur(off)} = ${eur(now)}.`}}
+const LEVELS=[{t:'Level 1',d:'Years 1 to 2: count coins, pay up to €1'},{t:'Level 2',d:'Years 3 to 4: euros and cents, change from €5'},{t:'Level 3',d:'Years 5 to 6: change from notes, best deals, sales'}];
+let lv=0,G={};
+const key=()=>`mm-money-${lv}`;
+function drawSetup(){$('levels').innerHTML=LEVELS.map((o,i)=>`<button class="opt" data-i="${i}" aria-pressed="${i===lv}"><b>${o.t}</b><span>${o.d}</span></button>`).join('');const b=store.get(key());$('bestTxt').textContent=b!==null?`Your best: ${b} / 10`:''}
+$('levels').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){lv=+b.dataset.i;drawSetup()}});
+const S=id=>show(['setup','play','end'],id);
+function start(){G={i:0,score:0,res:[]};S('play');ask()}
+function ask(){
+  const r=Math.random();
+  const Q=lv===0?(r<.55?countQ(0):payQ(0)):lv===1?(r<.35?countQ(1):r<.7?payQ(1):changeQ(1)):(r<.3?payQ(2):r<.6?changeQ(2):r<.8?bestQ():saleQ());
+  G.q=Q;G.done=false;G.tray=[];$('prog').textContent=`Question ${G.i+1} of 10`;$('sc').textContent=G.score;$('dots').innerHTML=dots(10,G.i,G.res);
+  $('qt').innerHTML=Q.q;$('area').innerHTML=Q.area;$('exp').classList.add('hide');$('next').classList.add('hide');
+  $('mc').innerHTML=Q.opts?Q.opts.map((o,i)=>`<button data-i="${i}">${typeof o==='number'?eur(o):o}</button>`).join(''):'';
+  if(Q.pay){
+    $('area').querySelector('.bank').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||G.done)return;G.tray.push(+b.dataset.v);drawTray();sfx.click()});
+    $('tray').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||G.done)return;G.tray.splice(+b.dataset.i,1);drawTray()});
+    $('clr').onclick=()=>{if(!G.done){G.tray=[];drawTray()}};
+    $('chk').onclick=()=>{if(G.done)return;const t=G.tray.reduce((a,b)=>a+b,0);if(!t)return;answer(t===Q.price);if(t!==Q.price)$('tot').innerHTML=`You put ${eur(t)} on the tray. That is ${t>Q.price?eur(t-Q.price)+' too much':eur(Q.price-t)+' too little'}.`};
+  }
+}
+function drawTray(){const t=G.tray.reduce((a,b)=>a+b,0);$('tray').innerHTML=G.tray.map((v,i)=>piece(v,i,'aria-description="tap to remove"')).join('');$('tot').textContent=`On the tray: ${eur(t)}`}
+$('mc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||G.done)return;answer(G.q.opts[+b.dataset.i]===G.q.ans,b)});
+function answer(right,btn){
+  G.done=true;G.res[G.i]=right;if(right)G.score++;
+  [...$('mc').children].forEach((x,i)=>{x.disabled=true;if(G.q.opts[i]===G.q.ans)x.classList.add('ok');else if(x===btn)x.classList.add('no')});
+  right?sfx.ok():sfx.no();$('sc').textContent=G.score;$('dots').innerHTML=dots(10,G.i,G.res);
+  $('exp').innerHTML=`<b>${right?'Correct!':'Not quite.'}</b> ${G.q.why}`;$('exp').classList.remove('hide');$('next').textContent=G.i+1>=10?'See my score':'Next';$('next').classList.remove('hide');$('next').focus();
+}
+$('next').onclick=()=>{G.i++;G.i>=10?finish():ask()};
+function finish(){S('end');const {prev,better}=saveBest(key(),G.score,10,'mm-money-best');$('eh').textContent=G.score===10?'Market master!':G.score>=7?'Great shopping!':'Good try!';$('es').innerHTML=`${G.score}<small> / 10</small>`;$('eb').textContent=better?'New best!':`Your best: ${prev} / 10`;sfx.win()}
+addEventListener('keydown',e=>{if($('play').classList.contains('hide'))return;if(G.done&&e.key==='Enter'&&document.activeElement!==$('next')){e.preventDefault();$('next').click()}});
+$('go').onclick=start;$('again').onclick=start;$('change').onclick=()=>{drawSetup();S('setup')};
+drawSetup();
+}
+</script>
+</main>
+</body>
+</html>

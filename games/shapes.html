@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shape Explorer: angles, area and perimeter game for Years 3 to 7</title>
+<meta name="claude:search" content="A geometry game: name angle types, find missing angles on a line, around a point, in triangles and quadrilaterals, and work out the area and perimeter of rectangles, compound shapes, triangles, parallelograms and trapeziums. Shapes are drawn on grids. Three levels, new every time. Neon cyberspace style.">
+<meta name="description" content="Practise angles, area and perimeter: angle types, missing angles, rectangles, compound shapes, triangles and trapeziums. A free geometry game for Years 3 to 7.">
+<link rel="canonical" href="https://mathswithmsmilica.com/games/shapes.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Maths with Ms. Milica">
+<meta property="og:title" content="Shape Explorer: angles, area and perimeter game for Years 3 to 7">
+<meta property="og:description" content="Practise angles, area and perimeter: angle types, missing angles, rectangles, compound shapes, triangles and trapeziums. A free geometry game for Years 3 to 7.">
+<meta name="theme-color" content="#0a0e2c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%230a0e2c%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22700%22 fill=%22%23c6ff3d%22%3E%C3%97%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/a11y.js"></script>
+<script src="../assets/game.js"></script>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="../"><span class="dot"></span>Maths with Ms. Milica</a><a class="back" href="../">← All games</a></nav>
+<main class="wrap">
+<section class="panel" id="setup">
+  <h1 class="t">Shape Explorer</h1>
+  <p class="sub">Angles, area and perimeter missions. Every shape is new each time you play.</p>
+  <span class="lab">Level</span><div class="opts" id="levels"></div>
+  <div class="row"><button class="btn" id="go">Start</button><span class="best" id="bestTxt"></span></div>
+</section>
+
+<style>
+.play{display:grid;gap:16px}
+.qtext{text-align:center;font:700 clamp(21px,2.8vw,28px)/1.4 Fredoka,sans-serif;margin:0}
+.qtext small{display:block;font:16px Nunito,sans-serif;color:var(--soft)}
+.fig{justify-self:center;width:min(420px,100%)}
+.fig svg{width:100%;height:auto;display:block}
+.mc{max-width:640px;width:100%;justify-self:center}
+.exp{max-width:640px;width:100%;justify-self:center;border-left:4px solid var(--cyan);padding:10px 14px;background:rgba(255,255,255,.04);border-radius:0 12px 12px 0;font-size:17px}
+</style>
+<section class="panel play hide" id="play">
+  <div class="hud"><span id="prog"></span><span>Score <b id="sc">0</b> / 10</span></div>
+  <div class="dots" id="dots"></div>
+  <p class="qtext" id="qt"></p>
+  <div class="fig" id="fig"></div>
+  <div class="mc" id="mc"></div>
+  <div class="exp hide" id="exp"></div>
+  <button class="btn center hide" id="next">Next</button>
+</section>
+
+<section class="panel endp hide" id="end">
+  <h2 id="eh"></h2><div class="big" id="es"></div><p class="best" id="eb"></p>
+  <div class="row"><button class="btn" id="again">Play again</button><button class="ghost" id="change">Change level</button></div>
+</section>
+
+<script>
+{
+const {$,rnd,pick,shuffle,sfx,saveBest,show,dots,store}=GM;
+const rad=d=>d*Math.PI/180;
+const T=(x,y,t,c='#eef2ff',s=18)=>`<text x="${x}" y="${y}" fill="${c}" font-family="Fredoka,sans-serif" font-weight="700" font-size="${s}" text-anchor="middle" dominant-baseline="middle">${t}</text>`;
+/* angle between two rays from (cx,cy): first ray points right, second turned anticlockwise by a degrees */
+function angleFig(a,label){
+  const cx=200,cy=200,r=150,x2=cx+r*Math.cos(rad(-a)),y2=cy+r*Math.sin(rad(-a)),ar=40;
+  const big=a>180?1:0,ax=cx+ar*Math.cos(rad(-a)),ay=cy+ar*Math.sin(rad(-a));
+  const mark=a===90?`<path d="M${cx+28} ${cy}V${cy-28}H${cx}" fill="none" stroke="#ffd447" stroke-width="3"/>`:`<path d="M${cx+ar} ${cy}A${ar} ${ar} 0 ${big} 0 ${ax} ${ay}" fill="none" stroke="#ffd447" stroke-width="3"/>`;
+  const lx=cx+70*Math.cos(rad(-a/2)),ly=cy+70*Math.sin(rad(-a/2));
+  return `<svg viewBox="0 0 400 ${a>180?400:260}"><path d="M${cx} ${cy}H${cx+r}M${cx} ${cy}L${x2} ${y2}" stroke="#3ee6ff" stroke-width="5" stroke-linecap="round"/>${mark}<circle cx="${cx}" cy="${cy}" r="5" fill="#3ee6ff"/>${label?T(lx,ly,label,'#ffd447'):''}</svg>`;
+}
+function gridRect(w,h,shadeL){
+  const s=Math.min(38,320/Math.max(w,h)),W=w*s,H=h*s,ox=(400-W)/2,oy=20;let g='';
+  for(let i=0;i<=w;i++)g+=`<path d="M${ox+i*s} ${oy}V${oy+H}"/>`;for(let j=0;j<=h;j++)g+=`<path d="M${ox} ${oy+j*s}H${ox+W}"/>`;
+  return `<svg viewBox="0 0 400 ${H+60}"><rect x="${ox}" y="${oy}" width="${W}" height="${H}" fill="rgba(62,230,255,.25)"/><g stroke="#2c3a94" stroke-width="1.5">${g}</g><rect x="${ox}" y="${oy}" width="${W}" height="${H}" fill="none" stroke="#3ee6ff" stroke-width="4"/></svg>`;
+}
+function lShape(a,b,c,d){/* outer a x b, cut c x d from top right corner */
+  const s=Math.min(36,320/Math.max(a,b)),ox=(400-a*s)/2,oy=20;let g='';
+  const inside=(x,y)=>!(x>=a-c&&y<d);
+  for(let x=0;x<a;x++)for(let y=0;y<b;y++)if(inside(x,y))g+=`<rect x="${ox+x*s}" y="${oy+y*s}" width="${s}" height="${s}" fill="rgba(62,230,255,.25)" stroke="#2c3a94" stroke-width="1.5"/>`;
+  const P=[[0,0],[a-c,0],[a-c,d],[a,d],[a,b],[0,b]].map(([x,y])=>`${ox+x*s},${oy+y*s}`).join(' ');
+  return `<svg viewBox="0 0 400 ${b*s+60}">${g}<polygon points="${P}" fill="none" stroke="#3ee6ff" stroke-width="4"/></svg>`;
+}
+function triFig(A,B){/* triangle with two angles given, third unknown, drawn roughly to scale */
+  let base=300,h=base*Math.sin(rad(A))*Math.sin(rad(B))/Math.sin(rad(A+B));if(h>190){base=base*190/h;h=190}
+  const ox=(400-base)/2,oy=230,px=ox+h/Math.tan(rad(A)),top=oy-h;
+  return `<svg viewBox="0 0 400 260"><polygon points="${ox},${oy} ${ox+base},${oy} ${px},${top}" fill="rgba(62,230,255,.2)" stroke="#3ee6ff" stroke-width="4"/>${T(ox+38,oy-16,A+'°','#ffd447')}${T(ox+base-38,oy-16,B+'°','#ffd447')}${T(px,top+34,'?','#ff5fc8',24)}</svg>`;
+}
+function lineFig(a){const cx=200,cy=150,r=150,x2=cx+r*Math.cos(rad(-a)),y2=cy+r*Math.sin(rad(-a));
+  return `<svg viewBox="0 0 400 180"><path d="M${cx-170} ${cy}H${cx+170}M${cx} ${cy}L${x2} ${y2}" stroke="#3ee6ff" stroke-width="5" stroke-linecap="round"/>${T(cx+55*Math.cos(rad(-a/2)),cy+55*Math.sin(rad(-a/2)),a+'°','#ffd447')}${T(cx+55*Math.cos(rad(-(a+180)/2)),cy+55*Math.sin(rad(-(a+180)/2)),'?','#ff5fc8',24)}</svg>`}
+function pointFig(a,b){const cx=200,cy=170,r=130;const ray=d=>`<path d="M${cx} ${cy}L${cx+r*Math.cos(rad(-d))} ${cy+r*Math.sin(rad(-d))}" stroke="#3ee6ff" stroke-width="5" stroke-linecap="round"/>`;
+  const lab=(d1,d2,t,c)=>T(cx+60*Math.cos(rad(-(d1+d2)/2)),cy+60*Math.sin(rad(-(d1+d2)/2)),t,c);
+  return `<svg viewBox="0 0 400 340">${ray(0)}${ray(a)}${ray(a+b)}${lab(0,a,a+'°','#ffd447')}${lab(a,a+b,b+'°','#ffd447')}${lab(a+b,360,'?','#ff5fc8')}<circle cx="${cx}" cy="${cy}" r="5" fill="#3ee6ff"/></svg>`}
+function triArea(b,h,kind){const s=Math.min(30,300/Math.max(b,h)),ox=(400-b*s)/2,oy=30,H=h*s,W=b*s,shift=kind==='tri'?W*0.3:W*0.25;
+  const pts=kind==='tri'?`${ox},${oy+H} ${ox+W},${oy+H} ${ox+shift},${oy}`:`${ox},${oy+H} ${ox+W-shift},${oy+H} ${ox+W},${oy} ${ox+shift},${oy}`;
+  const hx=ox+shift;return `<svg viewBox="0 0 400 ${H+90}"><polygon points="${pts}" fill="rgba(62,230,255,.2)" stroke="#3ee6ff" stroke-width="4"/><path d="M${hx} ${oy}V${oy+H}" stroke="#ffd447" stroke-width="2.5" stroke-dasharray="6 5"/>${T(hx+28,oy+H/2,h+' cm','#ffd447',16)}${T(ox+(kind==='tri'?W:W-shift)/2,oy+H+26,(kind==='tri'?b:b)+' cm','#eef2ff',16)}</svg>`}
+/* makers: {q, fig, ans, wrong, why, u} */
+const TYPES=[['acute',20,80],['right',90,90],['obtuse',100,170],['straight',180,180],['reflex',200,330]];
+const L=[
+ [()=>{const [n,lo,hi]=pick(TYPES),a=lo===hi?lo:rnd(lo/5,hi/5)*5;return{q:'What type of angle is this?',fig:angleFig(a),ans:n,opts:shuffle(['acute','right','obtuse','reflex','straight'].filter(x=>x!==n)).slice(0,3).concat(n),why:`Acute is less than 90°, right is exactly 90°, obtuse is between 90° and 180°, straight is 180°, reflex is more than 180°. This angle is ${a}°, so it is ${n}.`}},
+  ()=>{const w=rnd(2,8),h=rnd(2,6);return{q:`Each square is 1 cm. What is the <b>perimeter</b>?<small>Perimeter is the distance all the way round the edge.</small>`,fig:gridRect(w,h),ans:2*(w+h),wrong:[w*h,w+h,2*w+h,4*w],u:' cm',why:`Add all four sides: ${w} + ${h} + ${w} + ${h} = ${2*(w+h)} cm.`}},
+  ()=>{const w=rnd(2,8),h=rnd(2,6);return{q:`Each square is 1 cm². What is the <b>area</b>?<small>Area is the space inside: count the squares.</small>`,fig:gridRect(w,h),ans:w*h,wrong:[2*(w+h),w+h,w*h+w,w*h-h],u:' cm²',why:`${h} rows of ${w} squares: ${w} × ${h} = ${w*h} cm².`}},
+  ()=>{const s=rnd(2,9);return{q:`A square has sides of <b>${s} cm</b>. What is its perimeter?`,fig:gridRect(s,s),ans:4*s,wrong:[s*s,2*s,s+4,3*s],u:' cm',why:`A square has 4 equal sides: 4 × ${s} = ${4*s} cm.`}}],
+ [()=>{const a=rnd(4,32)*5;return{q:'Find the missing angle on the straight line.',fig:lineFig(a),ans:180-a,wrong:[360-a,90-a>0?90-a:a+10,a,180-a+10],u:'°',why:`Angles on a straight line add up to 180°: 180 − ${a} = ${180-a}°.`}},
+  ()=>{const a=rnd(10,26)*5,b=rnd(10,26)*5;return{q:'Find the missing angle around the point.',fig:pointFig(a,b),ans:360-a-b,wrong:[180-a-b>0?180-a-b:360-a,a+b,360-a,370-a-b],u:'°',why:`Angles around a point add up to 360°: 360 − ${a} − ${b} = ${360-a-b}°.`}},
+  ()=>{const A=rnd(6,16)*5,B=rnd(6,Math.min(16,(170-A)/5))*5;return{q:'Find the missing angle in the triangle.',fig:triFig(A,B),ans:180-A-B,wrong:[360-A-B,A+B,90-A>0?90-A:180-A,190-A-B],u:'°',why:`The angles in a triangle add up to 180°: 180 − ${A} − ${B} = ${180-A-B}°.`}},
+  ()=>{const a=rnd(4,9),b=rnd(4,8),c=rnd(1,a-2),d=rnd(1,b-2),area=a*b-c*d,per=2*(a+b);return{q:`Each square is 1 cm². What is the area of this shape?`,fig:lShape(a,b,c,d),ans:area,wrong:[a*b,per,area+c,area-d],u:' cm²',why:`Think of the whole rectangle (${a} × ${b} = ${a*b}) and take away the missing corner (${c} × ${d} = ${c*d}): ${a*b} − ${c*d} = ${area} cm².`}},
+  ()=>{const w=rnd(3,12),h=rnd(2,9);return{q:`A rectangle is <b>${w} cm</b> long and <b>${h} cm</b> wide. What is its area?`,fig:'',ans:w*h,wrong:[2*(w+h),w+h,w*h+w,w*w],u:' cm²',why:`Area of a rectangle = length × width = ${w} × ${h} = ${w*h} cm².`}}],
+ [()=>{let b=rnd(4,12),h=rnd(3,10);if(b*h%2)b++;return{q:'What is the area of the triangle?',fig:triArea(b,h,'tri'),ans:b*h/2,wrong:[b*h,b+h,2*(b+h),b*h/2+b],u:' cm²',why:`Area of a triangle = ½ × base × height = ½ × ${b} × ${h} = ${b*h/2} cm². (Use the height straight up, not the sloping side.)`}},
+  ()=>{const b=rnd(4,12),h=rnd(3,9);return{q:'What is the area of the parallelogram?',fig:triArea(b,h,'par'),ans:b*h,wrong:[b*h/2,2*(b+h),b+h,b*h+h],u:' cm²',why:`Area of a parallelogram = base × height = ${b} × ${h} = ${b*h} cm². It is like a rectangle with one end moved to the other side.`}},
+  ()=>{const a=rnd(12,30)*5,b=rnd(12,24)*5,c=rnd(10,20)*5;const d=360-a-b-c;if(d<20||d>200)return L[2][2]();return{q:`A quadrilateral has angles of <b>${a}°</b>, <b>${b}°</b> and <b>${c}°</b>. What is the fourth angle?`,fig:'',ans:d,wrong:[180-a-b-c>0?180-a-b-c:d+10,d-10,a+b+c-180,360-a-b],u:'°',why:`The angles in a quadrilateral add up to 360°: 360 − ${a} − ${b} − ${c} = ${d}°.`}},
+  ()=>{const a=rnd(3,9),b=a+rnd(2,6),h=2*rnd(2,5);return{q:`A trapezium has parallel sides of <b>${a} cm</b> and <b>${b} cm</b>, and a height of <b>${h} cm</b>. What is its area?`,fig:'',ans:(a+b)*h/2,wrong:[(a+b)*h,a*b*h/2,a+b+h,(b-a)*h],u:' cm²',why:`Area of a trapezium = ½ × (a + b) × h = ½ × (${a} + ${b}) × ${h} = ${(a+b)*h/2} cm².`}},
+  ()=>{const a=rnd(8,30)*5;const types=a<90?'acute':a<180?'obtuse':'reflex';const v=pick([[180-a,'on a straight line with'],[90-a,'that makes a right angle with']].filter(x=>x[0]>0));return{q:`Two angles together make ${v[1]===`on a straight line with`?'a straight line (180°)':'a right angle (90°)'}. One is <b>${a}°</b>. What is the other?`,fig:'',ans:v[0],wrong:[360-a,v[0]+10,v[0]===180-a?90-a>0?90-a:a:180-a,a],u:'°',why:`${v[1].includes('straight')?`180 − ${a} = ${180-a}°.`:`90 − ${a} = ${90-a}°.`}`}}]
+];
+const LEVELS=[{t:'Level 1',d:'Years 3 to 4: angle types, area and perimeter on a grid'},{t:'Level 2',d:'Years 5 to 6: missing angles, compound shapes'},{t:'Level 3',d:'Year 7: triangles, parallelograms, trapeziums'}];
+let lv=0,G={};
+const key=()=>`mm-shapes-${lv}`;
+function drawSetup(){$('levels').innerHTML=LEVELS.map((o,i)=>`<button class="opt" data-i="${i}" aria-pressed="${i===lv}"><b>${o.t}</b><span>${o.d}</span></button>`).join('');const b=store.get(key());$('bestTxt').textContent=b!==null?`Your best: ${b} / 10`:''}
+$('levels').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){lv=+b.dataset.i;drawSetup()}});
+const S=id=>show(['setup','play','end'],id);
+function start(){G={i:0,score:0,res:[],seen:new Set()};S('play');ask()}
+function ask(){
+  let Q,t=0;do{Q=pick(L[lv])();t++}while(G.seen.has(Q.q+Q.ans)&&t<30);G.seen.add(Q.q+Q.ans);
+  let opts=Q.opts;if(!opts){opts=[Q.ans];for(const w of shuffle(Q.wrong))if(opts.length<4&&w>0&&Number.isInteger(w)&&!opts.includes(w))opts.push(w);let k=1;while(opts.length<4){const w=Q.ans+k*5;if(!opts.includes(w))opts.push(w);k++}}
+  G.q=Q;G.opts=shuffle(opts.slice());G.done=false;
+  $('prog').textContent=`Question ${G.i+1} of 10`;$('sc').textContent=G.score;$('dots').innerHTML=dots(10,G.i,G.res);
+  $('qt').innerHTML=Q.q;$('fig').innerHTML=Q.fig;$('mc').innerHTML=G.opts.map((o,i)=>`<button data-i="${i}">${o}${Q.u||''}</button>`).join('');
+  $('exp').classList.add('hide');$('next').classList.add('hide');
+}
+$('mc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||G.done)return;G.done=true;const right=G.opts[+b.dataset.i]===G.q.ans;G.res[G.i]=right;if(right)G.score++;
+  [...$('mc').children].forEach((x,i)=>{x.disabled=true;if(G.opts[i]===G.q.ans)x.classList.add('ok');else if(x===b)x.classList.add('no')});
+  right?sfx.ok():sfx.no();$('sc').textContent=G.score;$('dots').innerHTML=dots(10,G.i,G.res);
+  $('exp').innerHTML=`<b>${right?'Correct!':'Not quite.'}</b> ${G.q.why}`;$('exp').classList.remove('hide');$('next').textContent=G.i+1>=10?'See my score':'Next';$('next').classList.remove('hide');$('next').focus()});
+$('next').onclick=()=>{G.i++;G.i>=10?finish():ask()};
+function finish(){S('end');const {prev,better}=saveBest(key(),G.score,10,'mm-shapes-best');$('eh').textContent=G.score===10?'Shape master!':G.score>=7?'Great work!':'Good try!';$('es').innerHTML=`${G.score}<small> / 10</small>`;$('eb').textContent=better?'New best!':`Your best: ${prev} / 10`;sfx.win()}
+addEventListener('keydown',e=>{if($('play').classList.contains('hide'))return;if(!G.done&&/^[1-5]$/.test(e.key)){const b=$('mc').children[+e.key-1];if(b)b.click()}else if(G.done&&e.key==='Enter'&&document.activeElement!==$('next')){e.preventDefault();$('next').click()}});
+$('go').onclick=start;$('again').onclick=start;$('change').onclick=()=>{drawSetup();S('setup')};
+drawSetup();
+}
+</script>
+</main>
+</body>
+</html>

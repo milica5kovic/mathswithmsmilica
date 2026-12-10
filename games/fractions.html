@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fraction Pizza: fractions game for Years 2 to 6</title>
+<meta name="claude:search" content="A fractions game with pizzas: name the fraction shown, shade a pizza to make an equal fraction, compare, simplify and add fractions, and find fractions of amounts. Fractions are written with a proper fraction bar. Three levels, new questions every time. Neon cyberspace style with drawn pizzas.">
+<meta name="description" content="Learn fractions with pizzas: name, compare, simplify and add fractions and make equivalent fractions. A free maths game for Years 2 to 6.">
+<link rel="canonical" href="https://mathswithmsmilica.com/games/fractions.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Maths with Ms. Milica">
+<meta property="og:title" content="Fraction Pizza: fractions game for Years 2 to 6">
+<meta property="og:description" content="Learn fractions with pizzas: name, compare, simplify and add fractions and make equivalent fractions. A free maths game for Years 2 to 6.">
+<meta name="theme-color" content="#0a0e2c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%230a0e2c%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22700%22 fill=%22%23c6ff3d%22%3E%C3%97%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/a11y.js"></script>
+<script src="../assets/game.js"></script>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="../"><span class="dot"></span>Maths with Ms. Milica</a><a class="back" href="../">← All games</a></nav>
+<main class="wrap">
+<section class="panel" id="setup">
+  <h1 class="t">Fraction Pizza</h1>
+  <p class="sub">A fraction is a part of a whole. The bottom number says how many equal slices the pizza is cut into. The top number says how many slices we are talking about.</p>
+  <span class="lab">Level</span><div class="opts" id="levels"></div>
+  <div class="row"><button class="btn" id="go">Start</button><span class="best" id="bestTxt"></span></div>
+</section>
+
+<style>
+.play{display:grid;gap:16px}
+.qtext{text-align:center;font:700 clamp(22px,3vw,30px)/1.4 Fredoka,sans-serif;margin:0}
+.qtext small{display:block;font:16px Nunito,sans-serif;color:var(--soft)}
+.pizzas{display:flex;gap:clamp(16px,5vw,60px);justify-content:center;align-items:center;flex-wrap:wrap}
+.pz{display:grid;justify-items:center;gap:6px;font:700 30px Fredoka,sans-serif}
+.pz svg{width:clamp(150px,28vw,230px);height:auto}
+.pz .sl{cursor:default}
+.pz.click .sl{cursor:pointer}
+.pz.click .sl:hover{filter:brightness(1.15)}
+.eq{font:700 48px Fredoka,sans-serif;color:var(--soft)}
+.mc{max-width:640px;width:100%;justify-self:center}
+.mc button{font-size:clamp(28px,4vw,40px)}
+.exp{max-width:640px;width:100%;justify-self:center;border-left:4px solid var(--cyan);padding:10px 14px;background:rgba(255,255,255,.04);border-radius:0 12px 12px 0;font-size:17px}
+.exp .frac{font-size:1.2em}
+.ctr{display:flex;justify-content:center;gap:12px}
+</style>
+<section class="panel play hide" id="play">
+  <div class="hud"><span id="prog"></span><span>Score <b id="sc">0</b> / 10</span></div>
+  <div class="dots" id="dots"></div>
+  <p class="qtext" id="qt"></p>
+  <div class="pizzas" id="pz"></div>
+  <div class="mc" id="mc"></div>
+  <div class="ctr" id="ctr"></div>
+  <div class="exp hide" id="exp"></div>
+  <button class="btn center hide" id="next">Next</button>
+</section>
+
+<section class="panel endp hide" id="end">
+  <h2 id="eh"></h2><div class="big" id="es"></div><p class="best" id="eb"></p>
+  <div class="row"><button class="btn" id="again">Play again</button><button class="ghost" id="change">Change level</button></div>
+</section>
+
+<script>
+{
+const {$,rnd,pick,shuffle,sfx,saveBest,show,dots,store}=GM;
+const fr=(n,d)=>`<span class="frac"><span>${n}</span><span>${d}</span></span>`;
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function pizza(d,k,click){
+  const r=90,c=100;let s='';
+  for(let i=0;i<d;i++){
+    const a1=(i/d)*2*Math.PI-Math.PI/2,a2=((i+1)/d)*2*Math.PI-Math.PI/2;
+    const x1=c+r*Math.cos(a1),y1=c+r*Math.sin(a1),x2=c+r*Math.cos(a2),y2=c+r*Math.sin(a2);
+    const path=d===1?`M${c} ${c-r}A${r} ${r} 0 1 1 ${c-.01} ${c-r}Z`:`M${c} ${c}L${x1} ${y1}A${r} ${r} 0 ${1/d>.5?1:0} 1 ${x2} ${y2}Z`;
+    const on=i<k;
+    s+=`<path class="sl" data-s="${i}" d="${path}" fill="${on?'#ff9f43':'#f4e3c1'}" stroke="#8a4b16" stroke-width="3"/>`;
+    if(on)for(let p=0;p<2;p++){const am=a1+(a2-a1)*(p?0.35:0.65),rr=r*(p?0.62:0.4);s+=`<circle cx="${c+rr*Math.cos(am)}" cy="${c+rr*Math.sin(am)}" r="${Math.max(4,22/Math.sqrt(d))}" fill="#d63031" pointer-events="none"/>`}
+  }
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="Pizza cut into ${d} slices, ${k} with topping"><circle cx="100" cy="100" r="96" fill="#e2b46a"/>${s}</svg>`;
+}
+/* makers return {q, pz (html), opts? (array of [n,d] or strings), ans, check?, why} */
+const L=[
+ [()=>{const d=pick([2,3,4,5,6,8]),k=rnd(1,d-1);return{q:'What fraction of the pizza has topping?',pz:`<div class="pz">${pizza(d,k)}</div>`,ans:[k,d],opts:[[k,d],[d-k,d],[k,d+1],[d,k]].filter(x=>x[0]>0&&x[0]!==x[1]),why:`The pizza is cut into ${d} equal slices and ${k} have topping, so it is ${fr(k,d)}.`}},
+  ()=>{const d=pick([2,3,4,6,8]),k=rnd(1,d-1);return{q:`What fraction has <b>no</b> topping?`,pz:`<div class="pz">${pizza(d,k)}</div>`,ans:[d-k,d],opts:[[d-k,d],[k,d],[d-k,k],[d,d-k]].filter(x=>x[0]>0&&x[1]>0&&x[0]!==x[1]),why:`${k} of ${d} slices have topping, so ${d-k} of ${d} do not: ${fr(d-k,d)}.`}},
+  ()=>{const d=pick([4,6,8,10,12]),q=pick([2,4].filter(x=>d%x===0)),n=d/q;return{q:`A pizza has ${d} slices. How many slices is ${fr(1,q)} of the pizza?`,pz:`<div class="pz">${pizza(d,n)}</div>`,ans:String(n),opts:[String(n),String(q),String(d-n),String(n+1)],why:`${fr(1,q)} means sharing into ${q} equal parts: ${d} ÷ ${q} = ${n} slices.`}}],
+ [()=>{const b=pick([2,3,4]),a=rnd(1,b-1),m=pick([2,3]),d=b*m;return{q:`Shade the right pizza so it shows the same amount as ${fr(a,b)}.`,pz:`<div class="pz">${pizza(b,a)}<span>${fr(a,b)}</span></div><span class="eq">=</span><div class="pz click" id="target">${pizza(d,0,true)}<span id="tf">${fr('?',d)}</span></div>`,shade:{d,need:a*m},ans:[a*m,d],why:`${fr(a,b)} = ${fr(a*m,d)}, because both top and bottom are multiplied by ${m}. The same amount of pizza, cut into smaller slices.`}},
+  ()=>{let a,b,c,d;do{b=pick([3,4,5,6,8]);d=pick([3,4,5,6,8]);a=rnd(1,b-1);c=rnd(1,d-1)}while(a*d===c*b);const big=a*d>c*b;return{q:'Which is bigger?',pz:`<div class="pz">${pizza(b,a)}<span>${fr(a,b)}</span></div><div class="pz">${pizza(d,c)}<span>${fr(c,d)}</span></div>`,ans:big?[a,b]:[c,d],opts:[[a,b],[c,d]],why:`Look at the pizzas: ${big?fr(a,b):fr(c,d)} covers more. ${a*d!==c*b?`(Check: ${a} × ${d} = ${a*d} and ${c} × ${b} = ${c*b}.)`:''}`}},
+  ()=>{const b=pick([2,3,4,5]),a=rnd(1,b-1),m=rnd(2,4);return{q:`Which fraction is equal to ${fr(a,b)}?`,pz:`<div class="pz">${pizza(b,a)}</div>`,ans:[a*m,b*m],opts:[[a*m,b*m],[a+m,b+m],[a*m,b+m],[a,b*m]],why:`Multiply the top and the bottom by the same number (${m}): ${fr(a,b)} = ${fr(a*m,b*m)}.`}}],
+ [()=>{let a,b;do{b=pick([6,8,9,10,12,15,16,20]);a=rnd(2,b-1)}while(gcd(a,b)===1);const g=gcd(a,b);return{q:`Simplify ${fr(a,b)} as much as possible.`,pz:'',ans:[a/g,b/g],opts:[[a/g,b/g],[a/2|0||1,b/2|0],[a-1,b-1],[a/g,b]].filter(x=>x[0]>0&&x[0]<x[1]),why:`The biggest number that divides ${a} and ${b} is ${g}: ${a} ÷ ${g} = ${a/g} and ${b} ÷ ${g} = ${b/g}.`}},
+  ()=>{let a,b,c,d;do{b=pick([3,4,5,6,7,8,9]);d=pick([3,4,5,6,7,8,9]);a=rnd(1,b-1);c=rnd(1,d-1)}while(b===d||a*d===c*b);const big=a*d>c*b;return{q:'Which is bigger? (Try without pictures!)',pz:'',ans:big?[a,b]:[c,d],opts:[[a,b],[c,d]],why:`Make the bottoms the same: ${fr(a,b)} = ${fr(a*d,b*d)} and ${fr(c,d)} = ${fr(c*b,b*d)}. ${a*d} ${big?'>':'<'} ${c*b}, so ${big?fr(a,b):fr(c,d)} is bigger.`}},
+  ()=>{const d=pick([4,5,6,8,10]),a=rnd(1,d-2),c=rnd(1,d-a-1);return{q:`What is ${fr(a,d)} + ${fr(c,d)}?`,pz:'',ans:[a+c,d],opts:[[a+c,d],[a+c,d+d],[a*c,d],[a+c+1,d]],why:`The slices are the same size (both ${d}ths), so add the tops: ${a} + ${c} = ${a+c}. The bottom stays ${d}.`}},
+  ()=>{const amt=pick([12,20,24,30,36,40]);const ds=[2,3,4,5,6].filter(x=>amt%x===0),d=pick(ds),n=rnd(1,d-1);const ans=amt/d*n;return{q:`What is ${fr(n,d)} of ${amt}?`,pz:'',ans:String(ans),opts:[String(ans),String(amt/d),String(amt-ans),String(ans+n)],why:`${amt} ÷ ${d} = ${amt/d}, then × ${n} = ${ans}.`}}]
+];
+const LEVELS=[{t:'Level 1',d:'Years 2 to 3: name the fraction'},{t:'Level 2',d:'Years 4 to 5: equal fractions and comparing'},{t:'Level 3',d:'Years 5 to 6: simplify, compare, add'}];
+let lv=0,G={};
+const key=()=>`mm-fractions-${lv}`;
+function drawSetup(){$('levels').innerHTML=LEVELS.map((o,i)=>`<button class="opt" data-i="${i}" aria-pressed="${i===lv}"><b>${o.t}</b><span>${o.d}</span></button>`).join('');const b=store.get(key());$('bestTxt').textContent=b!==null?`Your best: ${b} / 10`:''}
+$('levels').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){lv=+b.dataset.i;drawSetup()}});
+const S=id=>show(['setup','play','end'],id);
+const same=(a,b)=>Array.isArray(a)?Array.isArray(b)&&a[0]===b[0]&&a[1]===b[1]:a===b;
+const show1=o=>Array.isArray(o)?fr(o[0],o[1]):o;
+function start(){G={i:0,score:0,res:[],seen:new Set()};S('play');ask()}
+function ask(){
+  let Q,t=0;do{Q=pick(L[lv])();t++}while(G.seen.has(Q.q+JSON.stringify(Q.ans))&&t<30);G.seen.add(Q.q+JSON.stringify(Q.ans));
+  G.q=Q;G.done=false;$('prog').textContent=`Question ${G.i+1} of 10`;$('sc').textContent=G.score;$('dots').innerHTML=dots(10,G.i,G.res);
+  $('qt').innerHTML=Q.q;$('pz').innerHTML=Q.pz;$('exp').classList.add('hide');$('next').classList.add('hide');$('mc').innerHTML='';$('ctr').innerHTML='';
+  if(Q.shade){G.shaded=new Set();$('ctr').innerHTML='<button class="btn" id="chk">Check</button>';
+    $('target').addEventListener('click',e=>{const s=e.target.closest('.sl');if(!s||G.done)return;const i=+s.dataset.s;G.shaded.has(i)?G.shaded.delete(i):G.shaded.add(i);s.setAttribute('fill',G.shaded.has(i)?'#ff9f43':'#f4e3c1');$('tf').innerHTML=fr(G.shaded.size,Q.shade.d);sfx.click()});
+    $('chk').onclick=()=>answer(G.shaded.size===Q.shade.need)}
+  else{const uniq=[];for(const o of Q.opts)if(!uniq.some(u=>same(u,o)))uniq.push(o);
+    if(Q.opts.length>2&&Array.isArray(Q.ans)){let t=0;while(uniq.length<4&&t++<50){const d=Q.ans[1]+pick([-2,-1,0,1,2]),n=rnd(1,Math.max(1,d-1));const o=[n,d];if(d>1&&n<d&&!uniq.some(u=>same(u,o)))uniq.push(o)}}
+    if(Q.opts.length>2&&!Array.isArray(Q.ans)){let t=0;while(uniq.length<4&&t++<50){const o=String(+Q.ans+rnd(-3,3));if(+o>0&&!uniq.includes(o))uniq.push(o)}}
+    G.opts=Q.opts.length===2?uniq:shuffle(uniq);
+    $('mc').innerHTML=G.opts.map((o,i)=>`<button data-i="${i}">${show1(o)}</button>`).join('')}
+}
+$('mc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||G.done)return;answer(same(G.opts[+b.dataset.i],G.q.ans),b)});
+function answer(right,btn){
+  if(G.done)return;G.done=true;G.res[G.i]=right;if(right)G.score++;
+  [...$('mc').children].forEach((x,i)=>{x.disabled=true;if(same(G.opts[i],G.q.ans))x.classList.add('ok');else if(x===btn)x.classList.add('no')});
+  if($('chk'))$('chk').disabled=true;
+  right?sfx.ok():sfx.no();$('sc').textContent=G.score;$('dots').innerHTML=dots(10,G.i,G.res);
+  $('exp').innerHTML=`<b>${right?'Correct!':'Not quite.'}</b> ${G.q.why}`;$('exp').classList.remove('hide');
+  $('next').textContent=G.i+1>=10?'See my score':'Next';$('next').classList.remove('hide');$('next').focus();
+}
+$('next').onclick=()=>{G.i++;G.i>=10?finish():ask()};
+function finish(){S('end');const {prev,better}=saveBest(key(),G.score,10,'mm-fractions-best');$('eh').textContent=G.score===10?'Fraction champion!':G.score>=7?'Great work!':'Good try!';$('es').innerHTML=`${G.score}<small> / 10</small>`;$('eb').textContent=better?'New best!':`Your best: ${prev} / 10`;sfx.win()}
+addEventListener('keydown',e=>{if($('play').classList.contains('hide'))return;if(G.done&&e.key==='Enter'&&document.activeElement!==$('next')){e.preventDefault();$('next').click()}});
+$('go').onclick=start;$('again').onclick=start;$('change').onclick=()=>{drawSetup();S('setup')};
+drawSetup();
+}
+</script>
+</main>
+</body>
+</html>

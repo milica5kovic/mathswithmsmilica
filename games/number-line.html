@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Number Line Ninja: number line game for Years 2 to 7</title>
+<meta name="claude:search" content="A number line estimation game: tap or drag to place whole numbers, decimals, negative numbers or fractions on a number line and win up to three stars for accuracy. Four levels, new numbers every time. Neon cyberspace style with a large glowing number line.">
+<meta name="description" content="Place whole numbers, decimals, negative numbers and fractions on a number line. Win stars for accuracy. A free maths game for Years 2 to 7.">
+<link rel="canonical" href="https://mathswithmsmilica.com/games/number-line.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Maths with Ms. Milica">
+<meta property="og:title" content="Number Line Ninja: number line game for Years 2 to 7">
+<meta property="og:description" content="Place whole numbers, decimals, negative numbers and fractions on a number line. Win stars for accuracy. A free maths game for Years 2 to 7.">
+<meta name="theme-color" content="#0a0e2c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%230a0e2c%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22700%22 fill=%22%23c6ff3d%22%3E%C3%97%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/a11y.js"></script>
+<script src="../assets/game.js"></script>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="../"><span class="dot"></span>Maths with Ms. Milica</a><a class="back" href="../">← All games</a></nav>
+<main class="wrap">
+<section class="panel" id="setup">
+  <h1 class="t">Number Line Ninja</h1>
+  <p class="sub">Slice the number line in exactly the right place! Tap or drag to put your marker where the number belongs. The closer you are, the more stars you win.</p>
+  <span class="lab">Level</span><div class="opts" id="levels"></div>
+  <div class="row"><button class="btn" id="go">Start</button><span class="best" id="bestTxt"></span></div>
+</section>
+
+<style>
+.play{display:grid;gap:16px}
+.target{text-align:center;font:700 clamp(22px,3vw,28px) Fredoka,sans-serif;margin:0}
+.target b{display:block;font-size:clamp(44px,8vw,72px);color:var(--gold);line-height:1.1}
+.target b .frac{font-size:.75em}
+.line{touch-action:none;user-select:none;cursor:crosshair}
+.line svg{width:100%;height:auto;display:block}
+.ctr{display:flex;justify-content:center;gap:12px}
+.fb{text-align:center}
+.stars{color:var(--gold);letter-spacing:4px;font-size:30px}
+</style>
+<section class="panel play hide" id="play">
+  <div class="hud"><span id="prog"></span><span>Stars <b id="sc">0</b> / 30</span></div>
+  <div class="dots" id="dots"></div>
+  <p class="target" id="target"></p>
+  <div class="line" id="line"></div>
+  <div class="ctr"><button class="btn" id="chk">Slice here!</button><button class="btn hide" id="next">Next</button></div>
+  <div class="fb" id="fb" aria-live="polite"></div>
+</section>
+
+<section class="panel endp hide" id="end">
+  <h2 id="eh"></h2><div class="big" id="es"></div><p class="best" id="eb"></p>
+  <div class="row"><button class="btn" id="again">Play again</button><button class="ghost" id="change">Change level</button></div>
+</section>
+
+<script>
+{
+const {$,rnd,pick,shuffle,sfx,show,dots,store}=GM;
+const fr=(n,d)=>`<span class="frac"><span>${n}</span><span>${d}</span></span>`;
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const fmt=v=>String(+v.toFixed(2)).replace('-','−');
+/* each round: {lo, hi, ticks (step), labelEvery, value, show (html), text} */
+const L=[
+ ()=>{const hi=pick([20,50,100]),v=rnd(1,hi-1);return{lo:0,hi,step:hi/10,lab:hi/10*(hi===20?1:hi===50?1:1),v,show:String(v)}},
+ ()=>{if(Math.random()<.5){const v=rnd(1,9)/10+(Math.random()<.3?rnd(1,9)/100:0);return{lo:0,hi:1,step:.1,lab:.1,v:+v.toFixed(2),show:fmt(v)}}const v=rnd(1,19)/2;return{lo:0,hi:10,step:1,lab:1,v,show:fmt(v)}},
+ ()=>{if(Math.random()<.6){const v=rnd(-9,9)||-1;return{lo:-10,hi:10,step:1,lab:2,v,show:fmt(v)}}const v=rnd(-9,9)/2;return{lo:-5,hi:5,step:1,lab:1,v,show:fmt(v)}},
+ ()=>{const hi=pick([1,1,2]),d=pick([2,3,4,5,6,8,10]);let n;do{n=rnd(1,hi*d-1)}while(n%d===0);return{lo:0,hi,step:hi===1?1:1,lab:1,v:n/d,show:fr(n,d),frac:[n,d]}}
+];
+const LEVELS=[{t:'Level 1',d:'Whole numbers up to 100'},{t:'Level 2',d:'Decimals: tenths, hundredths, halves'},{t:'Level 3',d:'Negative numbers'},{t:'Level 4',d:'Fractions'}];
+let lv=0,G={};
+const key=()=>`mm-numline-${lv}`;
+function drawSetup(){$('levels').innerHTML=LEVELS.map((o,i)=>`<button class="opt" data-i="${i}" aria-pressed="${i===lv}"><b>${o.t}</b><span>${o.d}</span></button>`).join('');const b=store.get(key());$('bestTxt').textContent=b!==null?`Your best: ${b} / 30 stars`:''}
+$('levels').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){lv=+b.dataset.i;drawSetup()}});
+const S=id=>show(['setup','play','end'],id);
+const PX0=40,PX1=760;
+const toX=v=>PX0+(v-G.q.lo)/(G.q.hi-G.q.lo)*(PX1-PX0);
+const toV=x=>G.q.lo+(x-PX0)/(PX1-PX0)*(G.q.hi-G.q.lo);
+function draw(){
+  const Q=G.q;let t='';
+  for(let v=Q.lo;v<=Q.hi+1e-9;v+=Q.step){const x=toX(v),major=Math.abs(Math.round(v/Q.lab)*Q.lab-v)<1e-9;t+=`<path d="M${x} ${major?92:98}V${major?128:122}" stroke="#a9b3e6" stroke-width="${major?3:2}"/>`;
+    const isEnd=Math.abs(v-Q.lo)<1e-9||Math.abs(v-Q.hi)<1e-9;if(isEnd||(major&&lv!==1&&lv!==3)||(lv===1&&Q.hi===10)||(lv===3&&Number.isInteger(v)))t+=`<text x="${x}" y="162" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="${isEnd?30:24}" fill="${isEnd?'#eef2ff':'#a9b3e6'}">${fmt(v)}</text>`}
+  if(lv===3)for(let k=1;k<Q.hi;k++)t+='';
+  let m='';if(G.pos!=null){const x=toX(G.pos);m=`<g><path d="M${x} 50V128" stroke="#3ee6ff" stroke-width="4"/><path d="M${x-12} 40h24l-12 14z" fill="#3ee6ff"/></g>`}
+  let a='';if(G.done){const x=toX(Q.v);a=`<g><path d="M${x} 70V140" stroke="#ffd447" stroke-width="4" stroke-dasharray="6 4"/><circle cx="${x}" cy="110" r="9" fill="#ffd447"/><text x="${x}" y="56" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="28" fill="#ffd447">${Q.frac?Q.frac[0]+'/'+Q.frac[1]:fmt(Q.v)}</text></g>`}
+  $('line').innerHTML=`<svg viewBox="0 0 800 200" role="img" aria-label="Number line from ${fmt(Q.lo)} to ${fmt(Q.hi)}"><path d="M${PX0-20} 110H${PX1+20}" stroke="#eef2ff" stroke-width="6" stroke-linecap="round"/><path d="M${PX1+20} 110l-12 -8v16z" fill="#eef2ff"/><path d="M${PX0-20} 110l12 -8v16z" fill="#eef2ff"/>${t}${a}${m}</svg>`;
+}
+function start(){G={i:0,stars:0,res:[],seen:new Set()};S('play');ask()}
+function ask(){
+  let Q,t=0;do{Q=L[lv]();t++}while(G.seen.has(String(Q.v))&&t<30);G.seen.add(String(Q.v));
+  G.q=Q;G.pos=null;G.done=false;$('prog').textContent=`Number ${G.i+1} of 10`;$('sc').textContent=G.stars;$('dots').innerHTML=dots(10,G.i,G.res);
+  $('target').innerHTML=`Where does this number go?<b>${Q.show}</b>`;$('fb').innerHTML='';$('chk').classList.remove('hide');$('next').classList.add('hide');draw();
+}
+function setFromEvent(e){if(G.done)return;const svg=$('line').querySelector('svg');const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*800;G.pos=Math.max(G.q.lo,Math.min(G.q.hi,toV(x)));draw()}
+let dragging=false;
+$('line').addEventListener('pointerdown',e=>{dragging=true;$('line').setPointerCapture(e.pointerId);setFromEvent(e)});
+$('line').addEventListener('pointermove',e=>{if(dragging)setFromEvent(e)});
+$('line').addEventListener('pointerup',()=>dragging=false);
+$('chk').onclick=()=>{
+  if(G.done)return;if(G.pos==null){$('fb').innerHTML='Tap the line to place your marker first.';return}
+  G.done=true;const err=Math.abs(G.pos-G.q.v)/(G.q.hi-G.q.lo);const s=err<=.02?3:err<=.05?2:err<=.1?1:0;G.stars+=s;G.res[G.i]=s>=2;
+  s?sfx.ok():sfx.no();draw();
+  $('fb').innerHTML=`<span class="stars">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span><br>${s===3?'Ninja precision!':s===2?'Very close!':s===1?'Close!':'Not quite.'}<small>You chose about ${fmt(+G.pos.toFixed(lv===0?0:2))}. The yellow line shows where ${G.q.frac?G.q.frac[0]+'/'+G.q.frac[1]:fmt(G.q.v)} really is.${G.q.frac?` Split each whole into ${G.q.frac[1]} equal parts and count ${G.q.frac[0]}.`:''}</small>`;
+  $('sc').textContent=G.stars;$('dots').innerHTML=dots(10,G.i,G.res);$('chk').classList.add('hide');$('next').textContent=G.i+1>=10?'See my stars':'Next';$('next').classList.remove('hide');$('next').focus();
+};
+$('next').onclick=()=>{G.i++;if(G.i<10)return ask();S('end');const prev=store.get(key());if(prev===null||G.stars>+prev)store.set(key(),G.stars);const t=store.get('mm-numline-top');if(t===null||G.stars>+t){store.set('mm-numline-top',G.stars);store.set('mm-numline-best',`${G.stars}/30 stars`)}
+  $('eh').textContent=G.stars>=27?'Number line ninja!':G.stars>=18?'Sharp slicing!':'Good try!';$('es').innerHTML=`${G.stars}<small> / 30 ★</small>`;$('eb').textContent=prev===null||G.stars>+prev?'New best!':`Your best: ${prev} stars`;sfx.win()};
+addEventListener('keydown',e=>{if($('play').classList.contains('hide'))return;
+  if(!G.done&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();const st=(G.q.hi-G.q.lo)/100;G.pos=Math.max(G.q.lo,Math.min(G.q.hi,(G.pos??(G.q.lo+G.q.hi)/2)+(e.key==='ArrowRight'?st:-st)));draw()}
+  else if(e.key==='Enter'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();G.done?$('next').click():$('chk').click()}});
+$('go').onclick=start;$('again').onclick=start;$('change').onclick=()=>{drawSetup();S('setup')};
+drawSetup();
+}
+</script>
+</main>
+</body>
+</html>

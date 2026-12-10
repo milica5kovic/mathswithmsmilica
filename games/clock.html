@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clock Master: telling the time game for Years 1 to 5</title>
+<meta name="claude:search" content="A telling the time game with an analogue clock: read the time in words or digital, set the clock hands with buttons, convert the 24-hour clock to am and pm, and work out how long events last. Three levels from o’clock to any minute. Neon cyberspace style with a large white clock face.">
+<meta name="description" content="Learn to tell the time: read and set an analogue clock, quarter past and to, 24-hour clock and time durations. A free maths game for Years 1 to 5.">
+<link rel="canonical" href="https://mathswithmsmilica.com/games/clock.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Maths with Ms. Milica">
+<meta property="og:title" content="Clock Master: telling the time game for Years 1 to 5">
+<meta property="og:description" content="Learn to tell the time: read and set an analogue clock, quarter past and to, 24-hour clock and time durations. A free maths game for Years 1 to 5.">
+<meta name="theme-color" content="#0a0e2c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%230a0e2c%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22700%22 fill=%22%23c6ff3d%22%3E%C3%97%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/a11y.js"></script>
+<script src="../assets/game.js"></script>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="../"><span class="dot"></span>Maths with Ms. Milica</a><a class="back" href="../">← All games</a></nav>
+<main class="wrap">
+<section class="panel" id="setup">
+  <h1 class="t">Clock Master</h1>
+  <p class="sub">The short hand shows the hour. The long hand shows the minutes. Read the clock, set the clock and work out how long things take.</p>
+  <span class="lab">Level</span><div class="opts" id="levels"></div>
+  <div class="row"><button class="btn" id="go">Start</button><span class="best" id="bestTxt"></span></div>
+</section>
+
+<style>
+.play{display:grid;gap:16px}
+.qtext{text-align:center;font:700 clamp(21px,2.8vw,28px)/1.4 Fredoka,sans-serif;margin:0}
+.qtext small{display:block;font:16px Nunito,sans-serif;color:var(--soft)}
+.clock{justify-self:center;width:min(300px,78vw)}
+.clock svg{width:100%;height:auto;display:block}
+.hand{transition:transform .25s}
+.setbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.setbtns button{min-width:86px}
+.mc{max-width:640px;width:100%;justify-self:center}
+.exp{max-width:640px;width:100%;justify-self:center;border-left:4px solid var(--cyan);padding:10px 14px;background:rgba(255,255,255,.04);border-radius:0 12px 12px 0;font-size:17px}
+.dig{text-align:center;font:700 22px "Courier New",monospace;color:var(--soft)}
+</style>
+<section class="panel play hide" id="play">
+  <div class="hud"><span id="prog"></span><span>Score <b id="sc">0</b> / 10</span></div>
+  <div class="dots" id="dots"></div>
+  <p class="qtext" id="qt"></p>
+  <div class="clock" id="clock"></div>
+  <div class="dig" id="dig"></div>
+  <div class="setbtns" id="setb"></div>
+  <div class="mc" id="mc"></div>
+  <div class="exp hide" id="exp"></div>
+  <button class="btn center hide" id="next">Next</button>
+</section>
+
+<section class="panel endp hide" id="end">
+  <h2 id="eh"></h2><div class="big" id="es"></div><p class="best" id="eb"></p>
+  <div class="row"><button class="btn" id="again">Play again</button><button class="ghost" id="change">Change level</button></div>
+</section>
+
+<script>
+{
+const {$,rnd,pick,shuffle,sfx,saveBest,show,dots,store}=GM;
+const W=['twelve','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
+const h12=h=>((h%12)+12)%12||12;
+const pad=n=>String(n).padStart(2,'0');
+function words(h,m){
+  if(m===0)return`${h12(h)} o’clock`;if(m===30)return`half past ${h12(h)}`;if(m===15)return`quarter past ${h12(h)}`;if(m===45)return`quarter to ${h12(h+1)}`;
+  if(m<30)return`${m} past ${h12(h)}`;return`${60-m} to ${h12(h+1)}`;
+}
+const dig=(h,m)=>`${h12(h)}:${pad(m)}`;
+const d24=(h,m)=>`${pad(h)}:${pad(m)}`;
+function face(h,m){
+  let t='';for(let i=0;i<60;i++){const a=i*6*Math.PI/180,r1=i%5?132:124,r2=140;t+=`<path d="M${150+r1*Math.sin(a)} ${150-r1*Math.cos(a)}L${150+r2*Math.sin(a)} ${150-r2*Math.cos(a)}" stroke="${i%5?'#8892c8':'#10162f'}" stroke-width="${i%5?2:4}"/>`}
+  for(let n=1;n<=12;n++){const a=n*30*Math.PI/180;t+=`<text x="${150+105*Math.sin(a)}" y="${150-105*Math.cos(a)}" text-anchor="middle" dominant-baseline="central" font-family="Fredoka,sans-serif" font-weight="700" font-size="26" fill="#10162f">${n}</text>`}
+  return `<svg viewBox="0 0 300 300" role="img" aria-label="Clock face"><circle cx="150" cy="150" r="146" fill="#fff" stroke="#3ee6ff" stroke-width="6"/>${t}<g class="hand" id="hh" style="transform-origin:150px 150px;transform:rotate(${(h%12+m/60)*30}deg)"><path d="M150 160V82" stroke="#10162f" stroke-width="10" stroke-linecap="round"/></g><g class="hand" id="mh" style="transform-origin:150px 150px;transform:rotate(${m*6}deg)"><path d="M150 166V38" stroke="#ff5fc8" stroke-width="6" stroke-linecap="round"/></g><circle cx="150" cy="150" r="8" fill="#10162f"/></svg>`;
+}
+function setHands(h,m){const hh=$('hh'),mh=$('mh');if(hh){hh.style.transform=`rotate(${(h%12+m/60)*30}deg)`;mh.style.transform=`rotate(${G.mAcc*6}deg)`}}
+function stepFor(lv){return lv===0?30:lv===1?5:1}
+function randTime(lv){const step=stepFor(lv);return[rnd(1,12),rnd(0,60/step-1)*step]}
+/* question makers */
+function readQ(lv){
+  const [h,m]=randTime(lv),useWords=lv<2||Math.random()<.5;
+  const fmt=(H,M)=>useWords?words(H,M):dig(H,M);
+  const swapped=m%5===0&&h!==12?[m/5||12,h%12*5]:null;
+  const cand=[[h,m],[h+(m>30?1:-1),m],[h,(m+30)%60],swapped,[h+1,m],[h,m===0?0:60-m]].filter(Boolean).map(([H,M])=>fmt(((H-1+12)%12)+1,M));
+  const ans=fmt(h,m),opts=[ans];for(const c of shuffle(cand.slice(1)))if(opts.length<4&&!opts.includes(c))opts.push(c);
+  while(opts.length<4){const x=fmt(rnd(1,12),m);if(!opts.includes(x))opts.push(x)}
+  return{kind:'read',h,m,q:'What time does the clock show?',ans,opts:shuffle(opts),why:`The short hand is ${m>=30&&m!==0?'past':'at'} ${h12(h)} and the long hand points to ${m===0?'12 (o’clock)':m===30?'6 (half past)':`${m} minutes`}. It is ${words(h,m)} (${dig(h,m)}).`};
+}
+function setQ(lv){const [h,m]=randTime(lv);return{kind:'set',h,m,q:`Set the clock to <b>${lv<2||Math.random()<.5?words(h,m):dig(h,m)}</b>.`,why:`The long hand points to ${m===0?'12':m/5===Math.floor(m/5)?`${m/5||12} (${m} minutes)`:`${m} minutes`}, and the short hand is ${m===0?'exactly on':'just after'} ${h12(h)}.`}}
+function t24Q(){const h=rnd(0,23),m=rnd(0,11)*5,am=h<12;const ans=`${h12(h)}:${pad(m)} ${am?'am':'pm'}`;const opts=[ans,`${h12(h)}:${pad(m)} ${am?'pm':'am'}`,`${h12(h+2)}:${pad(m)} ${am?'am':'pm'}`,`${pad(h)}:${pad(m)} ${am?'pm':'am'}`];
+  return{kind:'mc',h,m,q:`What is <b>${d24(h,m)}</b> on a 12-hour clock?`,ans,opts:shuffle([...new Set(opts)]),why:`${h===0?'00:xx is just after midnight, so it is 12 and am':h<12?'Hours before 12 are am':h===12?'12:xx is just after midday, so it is pm':`Take away 12: ${h} − 12 = ${h-12}, and it is pm`}. ${d24(h,m)} = ${ans}.`}}
+function elapsedQ(){
+  const sh=rnd(7,16),sm=rnd(0,11)*5,dh=rnd(0,2),dm=rnd(1,11)*5,tot=sh*60+sm+dh*60+dm,eh=Math.floor(tot/60),em=tot%60;
+  if(Math.random()<.5){const ans=d24(eh,em);const opts=[ans,d24(eh+1,em),d24(eh,(em+10)%60),d24(sh+dh,(sm+dm)%60)===ans?d24(eh-1,em):d24(sh+dh,(sm+dm)%60)];
+    return{kind:'mc',q:`A film starts at <b>${d24(sh,sm)}</b> and lasts <b>${dh?dh+' h ':''}${dm} min</b>. When does it end?`,ans,opts:shuffle([...new Set(opts)]),why:`${d24(sh,sm)} + ${dh?dh+' h':''} ${dm} min: add the hours, then the minutes. ${sm} + ${dm} = ${sm+dm} min${sm+dm>=60?` = 1 h ${sm+dm-60} min`:''}. It ends at ${ans}.`}}
+  const L=dh*60+dm,f=x=>`${Math.floor(x/60)?Math.floor(x/60)+' h ':''}${x%60} min`;const ans=f(L);
+  return{kind:'mc',q:`How long is it from <b>${d24(sh,sm)}</b> to <b>${d24(eh,em)}</b>?`,ans,opts:shuffle([...new Set([ans,f(L+60),f(Math.abs(L-10)||5),f(Math.abs((eh*100+em)-(sh*100+sm)))])]),why:`Count on from ${d24(sh,sm)}: to the next hour is ${(60-sm)%60} min, then on to ${d24(eh,em)}. Altogether ${ans}. (Do not just subtract the numbers: there are 60 minutes in an hour, not 100!)`};
+}
+const LEVELS=[{t:'Level 1',d:'Years 1 to 2: o’clock and half past'},{t:'Level 2',d:'Years 2 to 3: quarter past, quarter to, 5 minutes'},{t:'Level 3',d:'Years 4 to 5: any minute, 24-hour clock, how long?'}];
+let lv=0,G={};
+const key=()=>`mm-clock-${lv}`;
+function drawSetup(){$('levels').innerHTML=LEVELS.map((o,i)=>`<button class="opt" data-i="${i}" aria-pressed="${i===lv}"><b>${o.t}</b><span>${o.d}</span></button>`).join('');const b=store.get(key());$('bestTxt').textContent=b!==null?`Your best: ${b} / 10`:''}
+$('levels').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){lv=+b.dataset.i;drawSetup()}});
+const S=id=>show(['setup','play','end'],id);
+function start(){G={i:0,score:0,res:[]};S('play');ask()}
+function ask(){
+  const r=Math.random();
+  const Q=lv<2?(r<.6?readQ(lv):setQ(lv)):(r<.35?readQ(2):r<.55?setQ(2):r<.75?t24Q():elapsedQ());
+  G.q=Q;G.done=false;$('prog').textContent=`Question ${G.i+1} of 10`;$('sc').textContent=G.score;$('dots').innerHTML=dots(10,G.i,G.res);
+  $('qt').innerHTML=Q.q;$('exp').classList.add('hide');$('next').classList.add('hide');$('setb').innerHTML='';$('mc').innerHTML='';$('dig').textContent='';
+  if(Q.kind==='read'){$('clock').innerHTML=face(Q.h,Q.m);$('clock').classList.remove('hide')}
+  else if(Q.kind==='set'){
+    let h0,m0;do{[h0,m0]=randTime(lv)}while(h0===Q.h&&m0===Q.m);G.ch=h0;G.cm=m0;G.mAcc=m0;$('clock').innerHTML=face(h0,m0);$('clock').classList.remove('hide');
+    const st=stepFor(lv);const btns=[[-60,'− 1 hour'],[-st,`− ${st} min`],[st,`+ ${st} min`],[60,'+ 1 hour']];if(lv===2)btns.splice(1,0,[-5,'− 5 min']),btns.splice(4,0,[5,'+ 5 min']);
+    $('setb').innerHTML=btns.map(([d,t])=>`<button class="ghost" data-d="${d}">${t}</button>`).join('')+'<button class="btn" id="chk">Check</button>';
+  }else{$('clock').classList.add('hide')}
+  if(Q.opts){$('mc').innerHTML=Q.opts.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('')}
+}
+$('setb').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||G.done)return;
+  if(b.id==='chk'){const right=((G.ch-G.q.h)%12===0)&&G.cm===G.q.m;answer(right);if(!right){$('dig').textContent=`You set ${words(G.ch,G.cm)}.`}else $('dig').textContent='';return}
+  const d=+b.dataset.d;let t=((G.ch%12)*60+G.cm+d+720)%720;G.mAcc+=d;G.ch=Math.floor(t/60)||12;G.cm=t%60;setHands(G.ch,G.cm);sfx.click();
+});
+$('mc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||G.done)return;answer(G.q.opts[+b.dataset.i]===G.q.ans,b)});
+function answer(right,btn){
+  G.done=true;G.res[G.i]=right;if(right)G.score++;
+  [...$('mc').children].forEach((x,i)=>{x.disabled=true;if(G.q.opts[i]===G.q.ans)x.classList.add('ok');else if(x===btn)x.classList.add('no')});
+  if(G.q.kind==='set'){[...$('setb').children].forEach(x=>x.disabled=true);if(!right){G.mAcc=G.q.m+Math.round((G.mAcc-G.q.m)/60)*60;setHands(G.q.h,G.q.m)}}
+  right?sfx.ok():sfx.no();$('sc').textContent=G.score;$('dots').innerHTML=dots(10,G.i,G.res);
+  $('exp').innerHTML=`<b>${right?'Correct!':'Not quite.'}</b> ${G.q.why}`;$('exp').classList.remove('hide');$('next').textContent=G.i+1>=10?'See my score':'Next';$('next').classList.remove('hide');$('next').focus();
+}
+$('next').onclick=()=>{G.i++;G.i>=10?finish():ask()};
+function finish(){S('end');const {prev,better}=saveBest(key(),G.score,10,'mm-clock-best');$('eh').textContent=G.score===10?'Time lord!':G.score>=7?'Great timing!':'Good try!';$('es').innerHTML=`${G.score}<small> / 10</small>`;$('eb').textContent=better?'New best!':`Your best: ${prev} / 10`;sfx.win()}
+addEventListener('keydown',e=>{if($('play').classList.contains('hide'))return;if(G.done&&e.key==='Enter'&&document.activeElement!==$('next')){e.preventDefault();$('next').click()}});
+$('go').onclick=start;$('again').onclick=start;$('change').onclick=()=>{drawSetup();S('setup')};
+drawSetup();
+}
+</script>
+</main>
+</body>
+</html>
