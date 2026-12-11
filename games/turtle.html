@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turtle Coder: free Logo turtle programming for kids</title>
+<meta name="claude:search" content="Logo turtle programming game with missions and a playground for Years 4 to 9">
+<meta name="description" content="Steer the turtle with Logo commands like fd 50 and rt 90. 24 coding missions with loops, colours and procedures, plus a free drawing playground.">
+<link rel="canonical" href="https://mathswithmsmilica.com/games/turtle.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Maths with Ms. Milica">
+<meta property="og:title" content="Turtle Coder: free Logo turtle programming for kids">
+<meta property="og:description" content="Steer the turtle with Logo commands like fd 50 and rt 90. 24 coding missions with loops, colours and procedures, plus a free drawing playground.">
+<meta name="theme-color" content="#0a0e2c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%230a0e2c%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22700%22 fill=%22%23c6ff3d%22%3E%C3%97%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/a11y.js"></script>
+<script src="../assets/game.js"></script>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="../"><span class="dot"></span>Maths with Ms. Milica</a><a class="back" href="../">← All games</a></nav>
+<main class="wrap">
+<style>
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,28px);align-items:start}
+.hud{grid-column:1/-1}
+.stagebox{background:#fdfdf7;border-radius:18px;padding:6px;box-shadow:0 0 0 3px var(--line)}
+#cv{display:block;width:100%;aspect-ratio:1;border-radius:14px;touch-action:manipulation}
+.under{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;font:600 16px Fredoka,sans-serif;color:var(--soft)}
+.under input[type=range]{width:130px;accent-color:var(--lime)}
+.task{font:600 21px Fredoka,sans-serif;margin:0 0 4px}
+.task small{display:block;font:16px Nunito,sans-serif;color:var(--soft);margin-top:4px}
+.need{display:inline-block;font:600 14px Fredoka,sans-serif;color:#10162f;background:var(--gold);border-radius:8px;padding:2px 9px;margin:6px 6px 0 0}
+#ed{width:100%;min-height:210px;resize:vertical;margin-top:10px;background:#0b0f2a;color:#eef2ff;border:2px solid var(--line);border-radius:14px;padding:14px;font:600 18px/1.55 "Courier New",monospace;tab-size:2}
+#ed:focus{border-color:var(--cyan);outline:none}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.run{display:inline-flex;align-items:center;gap:8px;font:700 20px Fredoka,sans-serif;padding:11px 22px;border-radius:14px;border:0;background:#4cbf56;color:#fff;box-shadow:0 4px 0 #2f8a37}
+.run:active{transform:translateY(3px);box-shadow:0 1px 0 #2f8a37}
+.run:disabled{opacity:.5}
+.fb{min-height:56px;font:600 19px Fredoka,sans-serif;margin-top:12px}
+.fb small{display:block;font:16px Nunito,sans-serif;color:var(--soft)}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.mnav{display:flex;gap:8px;flex-wrap:wrap}
+.mnav button{width:40px;height:40px;border-radius:12px;border:2px solid var(--line);background:var(--bg2);font:700 17px Fredoka,sans-serif}
+.mnav button.on{border-color:var(--cyan);box-shadow:0 0 12px rgba(62,230,255,.4)}
+.mnav button.done{background:color-mix(in srgb,var(--ok) 25%,var(--bg2));border-color:var(--ok)}
+details.cheat{margin-top:16px;background:var(--bg2);border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+details.cheat summary{font:600 17px Fredoka,sans-serif;cursor:pointer}
+.cheat table{border-collapse:collapse;width:100%;margin-top:8px;font-size:15px}
+.cheat td{padding:5px 6px;border-top:1px solid var(--line);vertical-align:top}
+.cheat code{font:700 15px "Courier New",monospace;color:var(--lime);white-space:nowrap}
+select{font:600 16px Fredoka,sans-serif;background:var(--bg2);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:8px 12px;min-height:44px}
+.solution{margin-top:10px;background:#0b0f2a;border:2px dashed var(--gold);border-radius:12px;padding:10px 14px;font:600 16px/1.5 "Courier New",monospace;white-space:pre-wrap}
+@media(max-width:860px){.play{grid-template-columns:1fr}}
+</style>
+
+<section class="panel" id="setup">
+  <h1 class="t">Turtle Coder</h1>
+  <p class="sub">Type Logo commands like <b>fd 100</b> and <b>rt 90</b> to steer the turtle and draw with its pen. Complete the missions, or create anything you like in the playground.</p>
+  <span class="lab">Choose</span>
+  <div class="opts" id="levels"></div>
+  <div class="row"><button class="btn" id="go">Start coding</button><span class="best" id="bestTxt"></span></div>
+</section>
+
+<section class="panel play hide" id="play">
+  <div class="hud"><span id="lvTxt"></span><span id="hudR"></span></div>
+  <div>
+    <div class="stagebox"><canvas id="cv" width="800" height="800" aria-label="Turtle drawing area"></canvas></div>
+    <div class="under">
+      <label for="spd">Speed</label><input type="range" id="spd" min="1" max="5" value="3">
+      <label><input type="checkbox" id="grid" checked> Grid</label>
+      <button class="ghost" id="png">Save picture</button>
+    </div>
+  </div>
+  <div>
+    <div id="mBox">
+      <div class="mnav" id="mnav"></div>
+      <p class="task" id="task" style="margin-top:14px"></p>
+      <div id="needs"></div>
+    </div>
+    <div id="pBox" class="hide">
+      <p class="task">Playground<small>Draw anything you want. Try an example, change the numbers and see what happens!</small></p>
+      <div class="ctl"><select id="ex" aria-label="Examples"><option value="">Load an example…</option></select></div>
+    </div>
+    <textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Your Logo code"></textarea>
+    <div class="ctl">
+      <button class="run" id="run">▶ Run</button>
+      <button class="ghost" id="stop">Stop</button>
+      <button class="ghost" id="clr">Clear code</button>
+      <button class="ghost" id="hint">Hint</button>
+      <button class="ghost hide" id="sol">Show solution</button>
+      <button class="ghost hide" id="next">Next mission ›</button>
+    </div>
+    <div class="fb" id="fb" aria-live="polite"></div>
+    <div id="solBox"></div>
+    <details class="cheat"><summary>Command cheat sheet</summary>
+      <table>
+        <tr><td><code>fd 50</code> / <code>bk 50</code></td><td>forward / back 50 steps</td></tr>
+        <tr><td><code>rt 90</code> / <code>lt 90</code></td><td>turn right / left 90 degrees</td></tr>
+        <tr><td><code>pu</code> / <code>pd</code></td><td>pen up (move without drawing) / pen down</td></tr>
+        <tr><td><code>repeat 4 [fd 50 rt 90]</code></td><td>repeat the commands in brackets</td></tr>
+        <tr><td><code>setcolor red</code></td><td>red, blue, green, orange, purple, pink, yellow, brown, black, grey… or a number 0 to 15</td></tr>
+        <tr><td><code>setwidth 5</code></td><td>thicker pen (1 to 30)</td></tr>
+        <tr><td><code>home</code> / <code>cs</code></td><td>back to the centre / clear the screen</td></tr>
+        <tr><td><code>setxy 50 -20</code> / <code>seth 0</code></td><td>jump to a point / face a direction</td></tr>
+        <tr><td><code>ht</code> / <code>st</code></td><td>hide / show the turtle</td></tr>
+        <tr><td><code>to square :size<br>&nbsp;&nbsp;repeat 4 [fd :size rt 90]<br>end</code></td><td>make your own command (procedure), then use it: <code>square 80</code></td></tr>
+        <tr><td><code>if :n &gt; 100 [stop]</code></td><td>only do something when it is true; <code>stop</code> ends a procedure</td></tr>
+        <tr><td><code>repcount</code> / <code>random 100</code></td><td>which repeat we are on / a random number</td></tr>
+        <tr><td><code>; note</code></td><td>a comment the turtle ignores</td></tr>
+      </table>
+    </details>
+    <div class="row"><button class="ghost" id="menu">← Menu</button></div>
+  </div>
+</section>
+
+<script>
+const {$,esc,sfx,store}=GM;
+/* ---------- missions ---------- */
+const LEVELS=[
+ {t:'1. First steps',d:'Years 4 to 5: forward and turn',m:[
+  {task:'Draw a line 100 steps long.',hint:'fd 100 moves the turtle forward 100 steps.',sol:'fd 100'},
+  {task:'Draw a corner: forward 100, turn right, forward 100.',hint:'A right angle is a turn of 90: rt 90',sol:'fd 100\nrt 90\nfd 100'},
+  {task:'Draw a square with sides of 100.',hint:'Forward and turn right 90, four times.',sol:'fd 100 rt 90\nfd 100 rt 90\nfd 100 rt 90\nfd 100'},
+  {task:'Draw a rectangle 80 tall and 150 wide.',hint:'Start going up 80, then turn and go 150.',sol:'fd 80 rt 90\nfd 150 rt 90\nfd 80 rt 90\nfd 150'},
+  {task:'Draw 3 stairs. Each step is 40 up and 40 across.',hint:'Up 40, rt 90, across 40, lt 90. Do it 3 times.',sol:'fd 40 rt 90 fd 40 lt 90\nfd 40 rt 90 fd 40 lt 90\nfd 40 rt 90 fd 40 lt 90'},
+  {task:'Draw an equilateral triangle with sides of 120.',hint:'The inside angle is 60, but the turtle turns the outside angle: 180 − 60 = 120.',sol:'fd 120 rt 120\nfd 120 rt 120\nfd 120'}]},
+ {t:'2. Loops',d:'Years 5 to 6: repeat',m:[
+  {task:'Draw a square with sides of 100, using repeat.',need:['repeat'],hint:'repeat 4 [ ... ] runs the commands inside the brackets 4 times.',sol:'repeat 4 [fd 100 rt 90]'},
+  {task:'Draw a hexagon with sides of 70.',need:['repeat'],hint:'6 sides. The turns must add up to 360, so each turn is 360 ÷ 6.',sol:'repeat 6 [fd 70 rt 60]'},
+  {task:'Draw a pentagon with sides of 90.',need:['repeat'],hint:'5 sides, so each turn is 360 ÷ 5 = 72.',sol:'repeat 5 [fd 90 rt 72]'},
+  {task:'Draw a 5-pointed star with sides of 150.',need:['repeat'],hint:'The turtle turns 144 degrees at every point.',sol:'repeat 5 [fd 150 rt 144]'},
+  {task:'Draw a dashed line: 6 dashes, each 15 long, with gaps of 15.',need:['repeat','pu'],hint:'Draw 15, lift the pen (pu), move 15, put the pen down (pd).',sol:'repeat 6 [fd 15 pu fd 15 pd]'},
+  {task:'Draw a circle: 36 tiny steps of 10, turning 10 each time.',need:['repeat'],hint:'repeat 36 [fd 10 rt 10]. Why 36? Because 36 × 10 = 360.',sol:'repeat 36 [fd 10 rt 10]'}]},
+ {t:'3. Pen and patterns',d:'Years 6 to 7: colour, pen, nested loops',m:[
+  {task:'Draw a sun: 12 rays of 100 going out from the centre.',need:['repeat'],hint:'Go out 100, come back with bk 100, then turn 360 ÷ 12.',sol:'repeat 12 [fd 100 bk 100 rt 30]'},
+  {task:'Draw a square with sides of 100 where every side is a different colour.',need:['colors4'],hint:'Use setcolor before each side: setcolor red, setcolor blue…',sol:'setcolor red fd 100 rt 90\nsetcolor blue fd 100 rt 90\nsetcolor green fd 100 rt 90\nsetcolor orange fd 100'},
+  {task:'Draw a thick triangle with sides of 120 and a pen width of at least 5.',need:['width5','repeat'],hint:'setwidth 6 makes the pen thicker. Then repeat 3 [ ... ].',sol:'setwidth 6\nrepeat 3 [fd 120 rt 120]'},
+  {task:'Draw a row of 3 squares (sides 40) with a gap of 20 between them.',need:['repeat','pu'],hint:'After each square, lift the pen and move right 60 (40 + 20).',sol:'repeat 3 [\n  repeat 4 [fd 40 rt 90]\n  pu rt 90 fd 60 lt 90 pd\n]'},
+  {task:'Draw a flower: 8 squares (sides 70), turning 45 after each one.',need:['repeat'],hint:'Put one repeat inside another: repeat 8 [ repeat 4 [ ... ] rt 45 ]',sol:'repeat 8 [\n  repeat 4 [fd 70 rt 90]\n  rt 45\n]'},
+  {task:'Draw a windmill: 6 triangles (sides 80), turning 60 after each one.',need:['repeat'],hint:'A triangle is repeat 3 [fd 80 rt 120]. Repeat that 6 times with rt 60.',sol:'repeat 6 [\n  repeat 3 [fd 80 rt 120]\n  rt 60\n]'}]},
+ {t:'4. Procedures',d:'Years 7 to 9: to … end, inputs, recursion',m:[
+  {task:'Make a procedure called square (sides 60). Draw it, turn 180, then draw it again.',need:['proc'],hint:'to square\n  repeat 4 [fd 60 rt 90]\nend\nThen type square to use it.',sol:'to square\n  repeat 4 [fd 60 rt 90]\nend\n\nsquare\nrt 180\nsquare'},
+  {task:'Give square an input :size. Draw squares of 30, 60, 90 and 120 from the same corner.',need:['param'],hint:'to square :size … uses fd :size. Then: square 30 square 60 …',sol:'to square :size\n  repeat 4 [fd :size rt 90]\nend\n\nsquare 30\nsquare 60\nsquare 90\nsquare 120'},
+  {task:'Make poly :sides :len. Use it to draw a triangle, square, pentagon and hexagon (sides 60) from the same point.',need:['param'],hint:'Each turn is 360 / :sides. Logo can do maths: rt 360 / :sides',sol:'to poly :sides :len\n  repeat :sides [fd :len rt 360 / :sides]\nend\n\npoly 3 60\npoly 4 60\npoly 5 60\npoly 6 60'},
+  {task:'Make a procedure house (a square of 50 with a triangle roof) and draw a street of 3 houses, 60 apart.',need:['proc'],hint:'Roof: from the top-left corner, rt 30, then repeat 3 [fd 50 rt 120]. End back at the start so the next house lines up.',sol:'to house\n  repeat 4 [fd 50 rt 90]\n  fd 50 rt 30\n  repeat 3 [fd 50 rt 120]\n  lt 30 bk 50\nend\n\nrepeat 3 [\n  house\n  pu rt 90 fd 60 lt 90 pd\n]'},
+  {task:'Make star :s and draw stars of size 40, 80 and 120 from the same point.',need:['param'],hint:'to star :s\n  repeat 5 [fd :s rt 144]\nend',sol:'to star :s\n  repeat 5 [fd :s rt 144]\nend\n\nstar 40\nstar 80\nstar 120'},
+  {task:'Recursion! Make spiral :n that draws fd :n, rt 90, then calls spiral :n + 10. Stop when :n > 150. Start with spiral 10.',need:['proc','if'],hint:'A procedure can call itself. Put if :n > 150 [stop] at the start so it does not go on forever.',sol:'to spiral :n\n  if :n > 150 [stop]\n  fd :n rt 90\n  spiral :n + 10\nend\n\nspiral 10'}]}
+];
+const NEEDTXT={repeat:'use repeat',pu:'use pu and pd',colors4:'use 4 colours',width5:'pen width 5 or more',proc:'make a procedure (to … end)',param:'use a procedure input like :size',if:'use if'};
+const EXAMPLES=[
+ ['Square','repeat 4 [fd 100 rt 90]'],
+ ['Flower','setcolor purple\nrepeat 12 [\n  repeat 4 [fd 80 rt 90]\n  rt 30\n]'],
+ ['Rainbow spiral','ht\nsetwidth 2\nrepeat 150 [\n  setcolor repcount\n  fd repcount * 1.5\n  rt 61\n]'],
+ ['Polygons','to poly :sides :len\n  repeat :sides [fd :len rt 360 / :sides]\nend\n\nrepeat 8 [\n  setcolor repcount\n  poly repcount + 2 50\n]'],
+ ['Tree (recursion)','to tree :len\n  if :len < 6 [stop]\n  fd :len\n  lt 25 tree :len * 0.7\n  rt 50 tree :len * 0.7\n  lt 25\n  bk :len\nend\n\nsetcolor brown\npu bk 160 pd\ntree 70'],
+ ['Snowflake (recursion)','to koch :len :level\n  if :level = 0 [fd :len stop]\n  koch :len / 3 :level - 1 lt 60\n  koch :len / 3 :level - 1 rt 120\n  koch :len / 3 :level - 1 lt 60\n  koch :len / 3 :level - 1\nend\n\nsetcolor blue\npu setxy -120 70 seth 90 pd\nrepeat 3 [koch 240 3 rt 120]'],
+ ['Random stars','ht\nto star :s\n  repeat 5 [fd :s rt 144]\nend\n\nrepeat 15 [\n  pu setxy (random 340) - 170 (random 340) - 170 pd\n  setcolor random 16\n  star 10 + random 30\n]']
+];
+/* ---------- Logo interpreter ---------- */
+class LE extends Error{constructor(m,l){super(m);this.line=l}}
+const STOP={};
+const COLORS={black:'#111111',blue:'#1f5fff',green:'#1aa34a',cyan:'#00b8d4',red:'#e53935',magenta:'#d81b9e',pink:'#ff5fa8',yellow:'#f2c200',white:'#ffffff',brown:'#8d5524',orange:'#ff8a00',purple:'#7e3ff2',violet:'#7e3ff2',grey:'#888888',gray:'#888888',lime:'#7ed321',gold:'#d4a017',navy:'#1a237e',teal:'#00897b'};
+const PAL=['#111111','#1f5fff','#1aa34a','#00b8d4','#e53935','#d81b9e','#f2c200','#ffffff','#8d5524','#d2b48c','#2e7d32','#4dd0e1','#fa8072','#7e3ff2','#ff8a00','#888888'];
+const ALIAS={forward:'fd',back:'bk',backward:'bk',right:'rt',left:'lt',penup:'pu',pendown:'pd',clearscreen:'cs',clean:'cs',hideturtle:'ht',showturtle:'st',setpencolor:'setcolor',setpc:'setcolor',setcolour:'setcolor',setpensize:'setwidth',setpw:'setwidth',setheading:'seth'};
+const BUILTIN=['fd','bk','rt','lt','pu','pd','home','cs','ht','st','setcolor','setwidth','setxy','seth','repeat','if','ifelse','stop','make'];
+const KNOWN=[...BUILTIN,...Object.keys(ALIAS),'to','end','repcount','random'];
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+function tokenize(src){
+  const t=[];src.split('\n').forEach((raw,li)=>{const s=raw.replace(/;.*/,'');let i=0;const L=li+1;
+    while(i<s.length){const c=s[i];
+      if(/\s/.test(c)){i++;continue}
+      if((c==='<'||c==='>')&&s[i+1]==='='){t.push({v:c+'=',k:'op',l:L});i+=2;continue}
+      if('[]()+-*/<>='.includes(c)){t.push({v:c,k:'op',l:L});i++;continue}
+      let m=s.slice(i).match(/^(\d+\.?\d*|\.\d+)/);
+      if(m){t.push({v:+m[0],k:'num',l:L});i+=m[0].length;continue}
+      m=s.slice(i).match(/^[:"]?[A-Za-z_][A-Za-z0-9_]*/);
+      if(m){const w=m[0].toLowerCase();t.push({v:w,k:w[0]===':'?'var':w[0]==='"'?'quote':'word',l:L});i+=m[0].length;continue}
+      if(c===':')throw new LE('A : must be followed by a name, like :size',L);
+      throw new LE(`I don't understand the symbol "${c}"`,L)}});
+  return t}
+function extract(toks){
+  const main=[],procs={};
+  for(let i=0;i<toks.length;i++){const tk=toks[i];
+    if(tk.k==='word'&&tk.v==='end')throw new LE('This "end" has no "to" before it',tk.l);
+    if(tk.k==='word'&&tk.v==='to'){
+      const n=toks[i+1];if(!n||n.k!=='word')throw new LE('After "to" write the name of your procedure, like: to square',tk.l);
+      if(BUILTIN.includes(n.v)||ALIAS[n.v]||['to','end','repcount','random'].includes(n.v))throw new LE(`"${n.v}" is already a Logo command. Choose another name.`,n.l);
+      if(procs[n.v])throw new LE(`You made the procedure "${n.v}" twice`,n.l);
+      let j=i+2;const params=[];while(j<toks.length&&toks[j].k==='var'&&toks[j].l===n.l){params.push(toks[j].v.slice(1));j++}
+      const body=[];while(j<toks.length&&!(toks[j].k==='word'&&toks[j].v==='end')){if(toks[j].k==='word'&&toks[j].v==='to')throw new LE(`Procedure "${n.v}" needs an "end" before the next "to"`,toks[j].l);body.push(toks[j]);j++}
+      if(j>=toks.length)throw new LE(`Procedure "${n.v}" needs an "end"`,n.l);
+      procs[n.v]={params,body};i=j;continue}
+    main.push(tk)}
+  return{main,procs}}
+function run(src){
+  const {main,procs}=extract(tokenize(src));
+  const S={x:0,y:0,h:0,pen:true,c:'#111111',w:2,ev:[],steps:0,used:{},depth:0,rep:[],colors:new Set(),maxw:2};
+  const glob={vars:{},up:null};
+  const isCmd=tk=>tk.k==='word'&&tk.v!=='random'&&tk.v!=='repcount';
+  function step(l){if(++S.steps>80000)throw new LE('Too many steps! Does your program go on forever?',l)}
+  function lookup(sc,n,l){for(let s=sc;s;s=s.up)if(n in s.vars)return s.vars[n];throw new LE(`I don't know :${n}. Is it an input of your procedure?`,l)}
+  function prim(T,p,sc,ctx){const tk=T[p.i];
+    if(!tk)throw new LE(`${ctx.v} needs a number after it`,ctx.l);
+    p.i++;
+    if(tk.k==='num')return tk.v;
+    if(tk.k==='var')return lookup(sc,tk.v.slice(1),tk.l);
+    if(tk.k==='op'&&tk.v==='('){const v=ex(T,p,sc,ctx);if(!T[p.i]||T[p.i].v!==')')throw new LE('Missing ) bracket',tk.l);p.i++;return v}
+    if(tk.k==='op'&&tk.v==='-')return -prim(T,p,sc,ctx);
+    if(tk.k==='word'&&tk.v==='random'){const n=num(T,p,sc,tk);return Math.floor(Math.random()*Math.max(1,Math.floor(n)))}
+    if(tk.k==='word'&&tk.v==='repcount'){if(!S.rep.length)throw new LE('repcount only works inside a repeat',tk.l);return S.rep[S.rep.length-1]}
+    p.i--;throw new LE(`${ctx.v} needs a number after it, like ${ctx.v} 50`,ctx.l)}
+  function mul(T,p,sc,c){let a=prim(T,p,sc,c);while(T[p.i]&&T[p.i].k==='op'&&'*/'.includes(T[p.i].v)){const o=T[p.i++];const b=prim(T,p,sc,c);if(o.v==='/'&&b===0)throw new LE('You cannot divide by 0',o.l);a=o.v==='*'?a*b:a/b}return a}
+  function add(T,p,sc,c){let a=mul(T,p,sc,c);while(T[p.i]&&T[p.i].k==='op'&&'+-'.includes(T[p.i].v)){const o=T[p.i++].v;const b=mul(T,p,sc,c);a=o==='+'?a+b:a-b}return a}
+  function ex(T,p,sc,c){let a=add(T,p,sc,c);while(T[p.i]&&T[p.i].k==='op'&&['<','>','=','<=','>='].includes(T[p.i].v)){const o=T[p.i++].v;const b=add(T,p,sc,c);a=o==='<'?a<b:o==='>'?a>b:o==='='?Math.abs(a-b)<1e-9:o==='<='?a<=b:a>=b;a=a?1:0}return a}
+  function num(T,p,sc,ctx){const nx=T[p.i];
+    if(!nx||(nx.k==='op'&&(nx.v===']'||nx.v==='['))||isCmd(nx))throw new LE(`${ctx.v} needs a number after it, like ${ctx.v} ${['rt','lt','right','left'].includes(ctx.v)?90:50}`,ctx.l);
+    const v=ex(T,p,sc,ctx);if(!isFinite(v))throw new LE('That number is too big',ctx.l);return v}
+  function block(T,p,ctx){const o=T[p.i];if(!o||o.v!=='[')throw new LE(`${ctx.v} needs [ ] square brackets around its commands`,ctx.l);
+    let d=0,j=p.i;for(;j<T.length;j++){if(T[j].v==='[')d++;else if(T[j].v===']'){d--;if(!d)break}}
+    if(j>=T.length)throw new LE('A [ bracket is missing its ] partner',o.l);
+    const b=T.slice(p.i+1,j);p.i=j+1;return b}
+  function move(d){const r=S.h*Math.PI/180,x2=S.x+d*Math.sin(r),y2=S.y+d*Math.cos(r);S.ev.push({t:'m',x1:S.x,y1:S.y,x2,y2,pen:S.pen,c:S.c,w:S.w});if(S.pen&&d){S.colors.add(S.c);S.maxw=Math.max(S.maxw,S.w)}S.x=x2;S.y=y2}
+  function moveTo(x,y){S.ev.push({t:'m',x1:S.x,y1:S.y,x2:x,y2:y,pen:S.pen,c:S.c,w:S.w});if(S.pen){S.colors.add(S.c);S.maxw=Math.max(S.maxw,S.w)}S.x=x;S.y=y}
+  function head(h){S.h=((h%360)+360)%360;S.ev.push({t:'h',h:S.h})}
+  function exec(T,sc){const p={i:0};while(p.i<T.length)cmd(T,p,sc)}
+  function cmd(T,p,sc){const tk=T[p.i++];
+    if(tk.k==='num')throw new LE(`What should I do with ${tk.v}? Put a command before it, like fd ${tk.v}`,tk.l);
+    if(tk.k==='var')throw new LE(`What should I do with ${tk.v}? Put a command before it, like fd ${tk.v}`,tk.l);
+    if(tk.k==='op'){if(tk.v===']')throw new LE('This ] bracket has no [ partner',tk.l);if(tk.v==='[')throw new LE('This [ bracket needs a command before it, like repeat 4 [ ]',tk.l);throw new LE(`"${tk.v}" needs a number before and after it`,tk.l)}
+    if(tk.k==='quote')throw new LE(`What should I do with ${tk.v}?`,tk.l);
+    step(tk.l);const w=ALIAS[tk.v]||tk.v;
+    switch(w){
+      case 'fd':move(num(T,p,sc,tk));break;
+      case 'bk':move(-num(T,p,sc,tk));break;
+      case 'rt':head(S.h+num(T,p,sc,tk));break;
+      case 'lt':head(S.h-num(T,p,sc,tk));break;
+      case 'pu':S.pen=false;S.used.pu=1;break;
+      case 'pd':S.pen=true;break;
+      case 'home':moveTo(0,0);head(0);break;
+      case 'cs':S.ev.push({t:'cs'});S.x=0;S.y=0;S.h=0;S.colors=new Set();S.maxw=S.w;break;
+      case 'ht':S.ev.push({t:'v',v:false});break;
+      case 'st':S.ev.push({t:'v',v:true});break;
+      case 'setcolor':{const n=T[p.i];
+        if(n&&(n.k==='word'||n.k==='quote')&&COLORS[n.v.replace('"','')]){p.i++;S.c=COLORS[n.v.replace('"','')]}
+        else if(n&&(n.k==='word'||n.k==='quote')&&n.v!=='random'&&n.v!=='repcount'){
+          throw new LE(`I don't know the colour "${n.v.replace('"','')}". Try red, blue, green, orange, purple, pink or a number 0 to 15`,n.l)}
+        else{const v=num(T,p,sc,tk);S.c=PAL[((Math.round(v)%16)+16)%16]}break}
+      case 'setwidth':S.w=Math.max(1,Math.min(30,num(T,p,sc,tk)));break;
+      case 'setxy':{const x=num(T,p,sc,tk),y=num(T,p,sc,tk);moveTo(x,y);break}
+      case 'seth':head(num(T,p,sc,tk));break;
+      case 'repeat':{const n=Math.round(num(T,p,sc,tk));const b=block(T,p,tk);S.used.repeat=1;
+        if(n>10000)throw new LE('That is too many repeats (10000 is the most)',tk.l);
+        for(let k=1;k<=n;k++){S.rep.push(k);try{exec(b,sc)}finally{S.rep.pop()}}break}
+      case 'if':{const c=ex(T,p,sc,tk);const b=block(T,p,tk);S.used.if=1;if(c)exec(b,sc);break}
+      case 'ifelse':{const c=ex(T,p,sc,tk);const a=block(T,p,tk),b=block(T,p,tk);S.used.if=1;exec(c?a:b,sc);break}
+      case 'stop':throw STOP;
+      case 'make':{const n=T[p.i++];if(!n||n.k!=='quote')throw new LE('Write make "name 10 (with a " before the name)',tk.l);
+        const name=n.v.slice(1),v=num(T,p,sc,tk);let s=sc;while(s&&!(name in s.vars))s=s.up;(s||glob).vars[name]=v;break}
+      case 'to':throw new LE('Procedures must start at the beginning of a line, outside other brackets',tk.l);
+      default:{const pr=procs[w];
+        if(!pr){let best=null,bd=3;for(const k of [...KNOWN,...Object.keys(procs)]){const d=lev(w,k);if(d<bd){bd=d;best=k}}
+          throw new LE(`I don't know how to "${tk.v}".`+(best?` Did you mean ${best}?`:''),tk.l)}
+        const vars={};for(const pn of pr.params)vars[pn]=num(T,p,sc,tk);
+        S.used.proc=1;if(pr.params.length)S.used.param=1;
+        if(++S.depth>400)throw new LE(`"${w}" called itself too many times. Did you forget a stop?`,tk.l);
+        try{exec(pr.body,{vars,up:sc})}catch(e){if(e!==STOP)throw e}finally{S.depth--}}
+    }}
+  try{exec(main,glob)}catch(e){if(e===STOP){}else if(e instanceof RangeError)throw new LE('Your program went too deep. Did you forget a stop?',1);else throw e}
+  return S}
+/* ---------- comparing drawings ---------- */
+function pts(ev){let segs=[];for(const e of ev){if(e.t==='cs')segs=[];else if(e.t==='m'&&e.pen)segs.push(e)}
+  const out=[];for(const s of segs){const L=Math.hypot(s.x2-s.x1,s.y2-s.y1);const n=Math.max(1,Math.ceil(L/2));for(let i=0;i<=n;i++)out.push([s.x1+(s.x2-s.x1)*i/n,s.y1+(s.y2-s.y1)*i/n])}return out}
+function cover(A,B,tol=3.5){if(!A.length)return 1;if(!B.length)return 0;const g=new Map(),cs=4;
+  for(const q of B){const k=Math.floor(q[0]/cs)+','+Math.floor(q[1]/cs);if(!g.has(k))g.set(k,[]);g.get(k).push(q)}
+  let hit=0;for(const [x,y] of A){const cx=Math.floor(x/cs),cy=Math.floor(y/cs);let ok=false;
+    for(let dx=-1;dx<=1&&!ok;dx++)for(let dy=-1;dy<=1&&!ok;dy++){const l=g.get((cx+dx)+','+(cy+dy));if(l)for(const q of l)if((q[0]-x)**2+(q[1]-y)**2<=tol*tol){ok=true;break}}
+    if(ok)hit++}return hit/A.length}
+/* ---------- drawing ---------- */
+const cv=$('cv'),ctx=cv.getContext('2d');const ink=document.createElement('canvas');ink.width=ink.height=800;const ictx=ink.getContext('2d');
+const SC=2;/* 400 logical units on 800 px */
+function toPx(c){c.setTransform(SC,0,0,-SC,400,400)}
+let target=null,tpts=null,anim=null,turtle={x:0,y:0,h:0,v:true};
+function bg(){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#fdfdf7';ctx.fillRect(0,0,800,800);
+  if($('grid').checked){ctx.strokeStyle='rgba(44,58,148,.10)';ctx.lineWidth=1;for(let i=0;i<=800;i+=40){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,800);ctx.moveTo(0,i);ctx.lineTo(800,i);ctx.stroke()}
+    ctx.strokeStyle='rgba(44,58,148,.22)';ctx.beginPath();ctx.moveTo(400,0);ctx.lineTo(400,800);ctx.moveTo(0,400);ctx.lineTo(800,400);ctx.stroke()}
+  if(target){toPx(ctx);ctx.strokeStyle='rgba(62,170,255,.45)';ctx.lineWidth=7;ctx.lineCap='round';ctx.lineJoin='round';ctx.setLineDash([]);
+    let segs=[];for(const e of target){if(e.t==='cs')segs=[];else if(e.t==='m'&&e.pen)segs.push(e)}
+    ctx.beginPath();for(const s of segs){ctx.moveTo(s.x1,s.y1);ctx.lineTo(s.x2,s.y2)}ctx.stroke()}}
+function seg(c,s,x2,y2){c.strokeStyle=s.c;c.lineWidth=s.w;c.lineCap='round';c.beginPath();c.moveTo(s.x1,s.y1);c.lineTo(x2,y2);c.stroke()}
+function drawTurtle(){if(!turtle.v)return;toPx(ctx);ctx.save();ctx.translate(turtle.x,turtle.y);ctx.rotate(-turtle.h*Math.PI/180);
+  ctx.fillStyle='#2fbf71';ctx.strokeStyle='#145c34';ctx.lineWidth=1.2;
+  for(const [fx,fy] of [[-7,5],[7,5],[-7,-6],[7,-6]]){ctx.beginPath();ctx.ellipse(fx,fy,3,2.4,0,0,7);ctx.fill();ctx.stroke()}
+  ctx.beginPath();ctx.ellipse(0,12,3.6,4,0,0,7);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(-1.5,-15);ctx.lineTo(1.5,-15);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#7be3a6';ctx.beginPath();ctx.ellipse(0,0,8,10,0,0,7);ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#145c34';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(0,8);ctx.moveTo(-6,0);ctx.lineTo(6,0);ctx.stroke();
+  ctx.restore()}
+function frame(partial){bg();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(ink,0,0);if(partial){toPx(ctx);seg(ctx,partial.s,partial.x,partial.y)}drawTurtle()}
+function resetInk(){ictx.setTransform(1,0,0,1,0,0);ictx.clearRect(0,0,800,800);toPx(ictx);turtle={x:0,y:0,h:0,v:turtle.v}}
+function stopAnim(){if(anim){cancelAnimationFrame(anim.id);anim=null;$('run').disabled=false}}
+function play(ev,done){stopAnim();resetInk();turtle={x:0,y:0,h:0,v:true};
+  const speeds=[2,5,12,40,Infinity];const sp=speeds[$('spd').value-1];
+  let i=0,prog=0;$('run').disabled=true;
+  function apply(e){if(e.t==='m'){if(e.pen)seg(ictx,e,e.x2,e.y2);turtle.x=e.x2;turtle.y=e.y2}else if(e.t==='h')turtle.h=e.h;else if(e.t==='cs'){resetInk();turtle.h=0}else if(e.t==='v')turtle.v=e.v}
+  if(sp===Infinity){ev.forEach(apply);frame();$('run').disabled=false;done&&done();return}
+  anim={id:0};
+  function tick(){let budget=sp,partial=null;
+    while(i<ev.length&&budget>0){const e=ev[i];
+      if(e.t!=='m'){apply(e);i++;budget-=.5;continue}
+      const L=Math.hypot(e.x2-e.x1,e.y2-e.y1);
+      if(L-prog<=budget){budget-=L-prog;prog=0;apply(e);i++}
+      else{prog+=budget;budget=0;const f=prog/L;const x=e.x1+(e.x2-e.x1)*f,y=e.y1+(e.y2-e.y1)*f;turtle.x=x;turtle.y=y;if(e.pen)partial={s:e,x,y}}}
+    frame(partial);
+    if(i<ev.length)anim.id=requestAnimationFrame(tick);else{anim=null;$('run').disabled=false;done&&done()}}
+  anim.id=requestAnimationFrame(tick)}
+/* ---------- game state ---------- */
+const SKEY='mm-turtle-solved';
+let solved=new Set();try{solved=new Set(JSON.parse(store.get(SKEY)||'[]'))}catch(e){}
+const TOTAL=LEVELS.reduce((a,l)=>a+l.m.length,0);
+const CHOICES=[...LEVELS.map(l=>({t:l.t,d:l.d})),{t:'Playground',d:'Free drawing: create anything you like'}];
+let choice=0,mi=0,tries=0,codes={};
+try{codes=JSON.parse(store.get('mm-turtle-code')||'{}')}catch(e){}
+const qs=new URLSearchParams(location.search).get('level');if(qs&&+qs>=1&&+qs<=5)choice=+qs-1;
+function saveCodes(){store.set('mm-turtle-code',JSON.stringify(codes))}
+function bestTxt(){$('bestTxt').textContent=solved.size?`Missions solved: ${solved.size} / ${TOTAL}`:''}
+function drawLevels(){$('levels').innerHTML=CHOICES.map((o,i)=>{const n=i<LEVELS.length?LEVELS[i].m.filter((_,k)=>solved.has(i+'-'+k)).length:null;
+  return `<button class="opt" data-i="${i}" aria-pressed="${i===choice}"><b>${esc(o.t)}</b><span>${esc(o.d)}${n!==null?` · ${n}/${LEVELS[i].m.length} ✓`:''}</span></button>`}).join('')}
+$('levels').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;choice=+b.dataset.i;drawLevels()};
+drawLevels();bestTxt();
+const key=()=>choice<LEVELS.length?choice+'-'+mi:'play';
+function setFb(html,cls){const f=$('fb');f.className='fb'+(cls?' '+cls:'');f.innerHTML=html}
+function openMission(i){stopAnim();mi=i;tries=0;const L=LEVELS[choice],m=L.m[mi];
+  target=run(m.sol).ev;tpts=pts(target);
+  $('task').innerHTML=`Mission ${mi+1}: ${esc(m.task)}<small>Make the turtle draw over the blue shape. The turtle starts in the middle, facing up.</small>`;
+  $('needs').innerHTML=(m.need||[]).map(n=>`<span class="need">Rule: ${NEEDTXT[n]}</span>`).join('');
+  $('mnav').innerHTML=L.m.map((_,k)=>`<button class="${k===mi?'on':''} ${solved.has(choice+'-'+k)?'done':''}" data-k="${k}" aria-label="Mission ${k+1}">${k+1}</button>`).join('');
+  $('ed').value=codes[key()]||'';$('sol').classList.add('hide');$('next').classList.toggle('hide',!solved.has(key()));$('solBox').innerHTML='';setFb('');
+  resetInk();turtle={x:0,y:0,h:0,v:true};frame()}
+$('mnav').onclick=e=>{const b=e.target.closest('button');if(b)openMission(+b.dataset.k)};
+$('go').onclick=()=>{GM.show(['setup','play'],'play');const isP=choice===LEVELS.length;
+  $('mBox').classList.toggle('hide',isP);$('pBox').classList.toggle('hide',!isP);$('hint').classList.toggle('hide',isP);
+  $('lvTxt').textContent=CHOICES[choice].t;
+  if(isP){target=null;tpts=null;$('hudR').textContent='';$('ed').value=codes.play||'repeat 4 [fd 100 rt 90]';$('next').classList.add('hide');$('sol').classList.add('hide');$('solBox').innerHTML='';setFb('<small>Press ▶ Run (or Ctrl + Enter) to draw.</small>');resetInk();turtle={x:0,y:0,h:0,v:true};frame()}
+  else{const L=LEVELS[choice];let first=L.m.findIndex((_,k)=>!solved.has(choice+'-'+k));openMission(first<0?0:first);hud()}
+  $('ed').focus()};
+function hud(){if(choice<LEVELS.length)$('hudR').innerHTML=`Solved <b>${solved.size}</b> / ${TOTAL}`}
+$('menu').onclick=()=>{stopAnim();GM.show(['setup','play'],'setup');drawLevels();bestTxt()};
+EXAMPLES.forEach(([n],i)=>$('ex').insertAdjacentHTML('beforeend',`<option value="${i}">${esc(n)}</option>`));
+$('ex').onchange=()=>{if($('ex').value==='')return;$('ed').value=EXAMPLES[+$('ex').value][1];$('ex').value='';doRun()};
+$('ed').addEventListener('input',()=>{codes[key()]=$('ed').value;saveCodes()});
+$('ed').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();doRun()}
+  if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const t=e.target,s=t.selectionStart;t.setRangeText('  ',s,t.selectionEnd,'end');codes[key()]=t.value;saveCodes()}});
+$('clr').onclick=()=>{$('ed').value='';codes[key()]='';saveCodes();stopAnim();resetInk();turtle={x:0,y:0,h:0,v:true};frame();setFb('');$('ed').focus()};
+$('stop').onclick=()=>{stopAnim()};
+$('grid').onchange=()=>frame();
+$('hint').onclick=()=>{const m=LEVELS[choice].m[mi];setFb(`💡 Hint<small style="white-space:pre-wrap">${esc(m.hint)}</small>`)};
+$('sol').onclick=()=>{const m=LEVELS[choice].m[mi];$('solBox').innerHTML=`<div class="solution">${esc(m.sol)}</div>`};
+$('next').onclick=()=>{const L=LEVELS[choice];if(mi<L.m.length-1)openMission(mi+1);else if(choice<LEVELS.length-1){choice++;$('lvTxt').textContent=CHOICES[choice].t;openMission(0)}};
+$('png').onclick=()=>{const a=document.createElement('a');a.download='turtle-drawing.png';a.href=cv.toDataURL('image/png');a.click()};
+function doRun(){stopAnim();let S;
+  try{S=run($('ed').value)}catch(e){if(e instanceof LE){setFb(`🐢 Oops! Line ${e.line}: ${esc(e.message)}`,'no');sfx.no();return}throw e}
+  if(choice===LEVELS.length){setFb('');play(S.ev);return}
+  const m=LEVELS[choice].m[mi];
+  const sp=pts(S.ev);const a=cover(tpts,sp),b=cover(sp,tpts);
+  const shapeOk=a>=.97&&b>=.97;
+  const miss=(m.need||[]).filter(n=>n==='colors4'?S.colors.size<4:n==='width5'?S.maxw<5:!S.used[n]);
+  setFb('<small>Drawing…</small>');
+  play(S.ev,()=>{
+    if(shapeOk&&!miss.length){const was=solved.has(key());solved.add(key());store.set(SKEY,JSON.stringify([...solved]));store.set('mm-turtle-label',`${solved.size}/${TOTAL}`);
+      sfx.win();setFb(`⭐ Mission complete!<small>${mi<LEVELS[choice].m.length-1||choice<LEVELS.length-1?'Click Next mission when you are ready.':'You finished every mission. Amazing coding!'}</small>`,'ok');
+      $('next').classList.toggle('hide',mi===LEVELS[choice].m.length-1&&choice===LEVELS.length-1);
+      const nb=$('mnav').querySelector(`[data-k="${mi}"]`);if(nb)nb.classList.add('done');hud();return}
+    tries++;sfx.no();let msg;
+    if(!sp.length)msg='Nothing was drawn.<small>Is the pen up? Did you use fd?</small>';
+    else if(shapeOk)msg='The shape is right!<small>Now follow the rule: '+miss.map(n=>NEEDTXT[n]).join(', ')+'.</small>';
+    else if(a<.97&&b>=.97)msg='Good so far, but part of the blue shape is still missing.<small>Check your numbers and how many times you repeat.</small>';
+    else if(a>=.97)msg='The blue shape is all there, but the turtle drew extra lines.<small>Look for a line that goes too far.</small>';
+    else msg='Not quite.<small>Compare your drawing with the blue shape. Check the lengths and the turns.</small>';
+    setFb('🐢 '+msg,'no');if(tries>=2)$('sol').classList.remove('hide')})}
+$('run').onclick=doRun;
+resetInk();frame();
+</script>
+</main>
+</body>
+</html>
