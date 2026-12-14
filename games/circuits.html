@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Circuit Lab: will the bulb light?</title>
+<meta name="claude:search" content="Electric circuits game: complete circuits, switches, conductors and brightness">
+<meta name="description" content="Predict if a bulb will light, compare brightness with more cells or bulbs, and fix circuits by closing switches and choosing conductors.">
+<link rel="canonical" href="https://mathswithmsmilica.com/games/circuits.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Maths with Ms. Milica">
+<meta property="og:title" content="Circuit Lab: will the bulb light?">
+<meta property="og:description" content="Predict if a bulb will light, compare brightness with more cells or bulbs, and fix circuits by closing switches and choosing conductors.">
+<meta name="theme-color" content="#0a0e2c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%230a0e2c%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22700%22 fill=%22%23c6ff3d%22%3E%C3%97%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/a11y.js"></script>
+<script src="../assets/game.js"></script>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="../"><span class="dot"></span>Maths with Ms. Milica</a><a class="back" href="../">← All games</a></nav>
+<main class="wrap">
+<style>
+.cards2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.cbox{background:#fdfdf7;border-radius:20px;padding:10px;color:#10162f;text-align:center}
+.cbox h3{margin:4px 0;font:700 20px Fredoka,sans-serif}
+.cbox svg{width:100%;max-width:460px;height:auto}
+.ask{font:700 clamp(22px,3vw,30px) Fredoka,sans-serif;text-align:center;margin:8px 0 14px}
+.ans{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.ans button{font:700 22px Fredoka,sans-serif;min-width:130px;padding:14px 18px;border-radius:16px;border:3px solid var(--line);background:var(--bg2)}
+.ans button:hover{border-color:var(--cyan)}
+.fb{min-height:60px;text-align:center;font:600 20px Fredoka,sans-serif;margin-top:12px}.fb small{display:block;font:16px Nunito,sans-serif;color:var(--soft)}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.key{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:14px;color:var(--soft);margin-top:10px}
+.key span{display:flex;align-items:center;gap:6px}
+.sw{cursor:pointer}
+</style>
+<section class="panel" id="setup">
+  <h1 class="t">Circuit Lab</h1>
+  <p class="sub">Look at each circuit. Will the bulb light? Which bulbs are brighter? Then fix broken circuits by clicking switches.</p>
+  <span class="lab">Choose</span>
+  <div class="opts" id="mode">
+    <button class="opt" data-v="light" aria-pressed="true"><b>Will it light?</b><span>Years 4 to 6</span></button>
+    <button class="opt" data-v="bright" aria-pressed="false"><b>Brighter or dimmer?</b><span>Years 5 to 8</span></button>
+    <button class="opt" data-v="fix" aria-pressed="false"><b>Fix the circuit</b><span>Click switches and swap materials</span></button>
+  </div>
+  <div class="row"><button class="btn" id="go">Start</button><span class="best" id="bestTxt"></span></div>
+</section>
+<section class="panel hide" id="play">
+  <div class="hud"><span id="hudL"></span><span id="hudR"></span></div>
+  <div class="ask" id="ask"></div>
+  <div class="cards2" id="circ"></div>
+  <div class="ans" id="ans"></div>
+  <div class="fb" id="fb" aria-live="polite"></div>
+  <div class="key"><span>🔋 cell (battery)</span><span>💡 bulb</span><span>⏻ switch: open = gap, closed = joined</span></div>
+  <div class="row" style="justify-content:center"><button class="btn hide" id="next">Next ›</button><button class="ghost" id="menu">← Menu</button></div>
+</section>
+<script>
+const {$,esc,sfx,store,shuffle,rnd,pick}=GM;
+const INS=['plastic spoon','rubber band','wooden lolly stick','glass rod','plastic straw'];
+const CON=['metal key','steel paperclip','aluminium foil','copper coin','graphite pencil lead'];
+/* circuit: {cells, bulbs, sw:[open?...], gap:bool, mat:{name,conducts}|null} */
+function lit(c){return c.cells>0&&!c.gap&&c.sw.every(s=>!s)&&(!c.mat||c.mat.conducts)}
+function brightness(c){return lit(c)?c.cells/c.bulbs:0}
+function randC(forceLit){let c;do{c={cells:rnd(1,2),bulbs:rnd(1,2),sw:Array.from({length:rnd(0,2)},()=>Math.random()<.45),gap:Math.random()<.15,mat:Math.random()<.35?(Math.random()<.5?{name:pick(INS),conducts:false}:{name:pick(CON),conducts:true}):null}}while(forceLit!==undefined&&lit(c)!==forceLit);return c}
+/* drawing: rectangle 400x220, components spread along top edge, cells on left side, extras on bottom */
+function svg(c,id,plain){const parts=[];for(let i=0;i<c.cells;i++)parts.push({t:'cell'});for(let i=0;i<c.bulbs;i++)parts.push({t:'bulb'});c.sw.forEach((o,i)=>parts.push({t:'sw',o,i}));if(c.mat)parts.push({t:'mat'});if(c.gap)parts.push({t:'gap'});
+  const on=!plain&&lit(c),br=Math.min(1,brightness(c)/2);
+  /* place along a loop path: top edge (x 60..340, y 40), right edge, bottom edge (y 190), left edge */
+  const slots=[[80,40],[160,40],[240,40],[320,40],[320,190],[240,190],[160,190],[80,190]];
+  const P=parts.map((p,i)=>Object.assign(p,{x:slots[i][0],y:slots[i][1]}));
+  let g='';const W=34;
+  /* wires with gaps around parts */
+  const top=P.filter(p=>p.y===40).sort((a,b)=>a.x-b.x),bot=P.filter(p=>p.y===190).sort((a,b)=>a.x-b.x);
+  const seg=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#10162f" stroke-width="4" stroke-linecap="round"/>`;
+  const edge=(list,y)=>{let x=40;let s='';for(const p of list){s+=seg(x,y,p.x-W,y);x=p.x+W}s+=seg(x,y,360,y);return s};
+  g+=edge(top,40)+edge(bot,190)+seg(40,40,40,190)+seg(360,40,360,190);
+  for(const p of P){const x=p.x,y=p.y;
+    if(p.t==='cell')g+=`<line x1="${x-W}" y1="${y}" x2="${x-6}" y2="${y}" stroke="#10162f" stroke-width="4"/><line x1="${x+6}" y1="${y}" x2="${x+W}" y2="${y}" stroke="#10162f" stroke-width="4"/><line x1="${x-6}" y1="${y-22}" x2="${x-6}" y2="${y+22}" stroke="#10162f" stroke-width="4"/><line x1="${x+6}" y1="${y-11}" x2="${x+6}" y2="${y+11}" stroke="#10162f" stroke-width="8"/><text x="${x}" y="${y+40}" font-size="13" text-anchor="middle" fill="#4a5fa8" font-family="Fredoka">cell</text>`;
+    if(p.t==='bulb'){const glow=on?`<circle cx="${x}" cy="${y}" r="${24+16*br}" fill="rgba(255,212,71,${.25+.45*br})"/>`:'';g+=`${glow}<line x1="${x-W}" y1="${y}" x2="${x-18}" y2="${y}" stroke="#10162f" stroke-width="4"/><line x1="${x+18}" y1="${y}" x2="${x+W}" y2="${y}" stroke="#10162f" stroke-width="4"/><circle cx="${x}" cy="${y}" r="18" fill="${on?'#fff3a0':'#fff'}" stroke="#10162f" stroke-width="4"/><path d="M${x-12} ${y-12}L${x+12} ${y+12}M${x+12} ${y-12}L${x-12} ${y+12}" stroke="#10162f" stroke-width="3"/><text x="${x}" y="${y+40}" font-size="13" text-anchor="middle" fill="#4a5fa8" font-family="Fredoka">bulb</text>`}
+    if(p.t==='sw'){g+=`<g class="sw" data-c="${id}" data-i="${p.i}"><rect x="${x-W}" y="${y-30}" width="${2*W}" height="50" fill="transparent"/><line x1="${x-W}" y1="${y}" x2="${x-16}" y2="${y}" stroke="#10162f" stroke-width="4"/><line x1="${x+16}" y1="${y}" x2="${x+W}" y2="${y}" stroke="#10162f" stroke-width="4"/><circle cx="${x-16}" cy="${y}" r="4" fill="#10162f"/><circle cx="${x+16}" cy="${y}" r="4" fill="#10162f"/>${p.o?`<line x1="${x-16}" y1="${y}" x2="${x+12}" y2="${y-20}" stroke="#d33" stroke-width="4" stroke-linecap="round"/>`:`<line x1="${x-16}" y1="${y}" x2="${x+16}" y2="${y}" stroke="#1aa34a" stroke-width="4"/>`}<text x="${x}" y="${y+40}" font-size="13" text-anchor="middle" fill="#4a5fa8" font-family="Fredoka">${p.o?'open switch':'closed switch'}</text></g>`}
+    if(p.t==='mat')g+=`<g class="${id==='fx'?'sw':''}" data-c="${id}" data-m="1"><rect x="${x-W}" y="${y-22}" width="${2*W}" height="62" fill="transparent"/><line x1="${x-W}" y1="${y}" x2="${x-W+6}" y2="${y}" stroke="#10162f" stroke-width="4"/><line x1="${x+W-6}" y1="${y}" x2="${x+W}" y2="${y}" stroke="#10162f" stroke-width="4"/><rect x="${x-W+6}" y="${y-9}" width="${2*W-12}" height="18" rx="5" fill="${c.mat.conducts?'#b8c2cc':'#ffb36b'}" stroke="#10162f" stroke-width="2"/><text x="${x}" y="${y+34}" font-size="12" text-anchor="middle" fill="#4a5fa8" font-family="Fredoka">${c.mat.name}</text></g>`;
+    if(p.t==='gap')g+=`<text x="${x}" y="${y+5}" font-size="22" text-anchor="middle">✂️</text><text x="${x}" y="${y+34}" font-size="12" text-anchor="middle" fill="#d33" font-family="Fredoka">broken wire</text>`}
+  return `<svg viewBox="0 0 400 240" role="img" aria-label="circuit">${g}</svg>`}
+function explain(c){if(c.cells<1)return 'There is no cell to push the electricity.';if(c.gap)return 'The wire is broken, so the circuit is not complete.';
+  const op=c.sw.filter(s=>s).length;if(op)return `An open switch makes a gap, so the circuit is not complete.`;
+  if(c.mat&&!c.mat.conducts)return `The ${c.mat.name} is an insulator, so electricity cannot flow.`;
+  return c.mat?`The circuit is complete and the ${c.mat.name} conducts electricity.`:'The circuit is a complete loop with a cell.'}
+let mode='light',k=0,score=0,first=true,cur=null,N=10;
+$('mode').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;mode=b.dataset.v;$('mode').querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b));bestTxt()};
+function bestTxt(){const b=store.get('mm-circuit-'+mode);$('bestTxt').textContent=b?`Best: ${b}`:''}bestTxt();
+function setFb(h,c){$('fb').className='fb'+(c?' '+c:'');$('fb').innerHTML=h}
+function q(){first=true;$('next').classList.add('hide');setFb('');$('hudR').textContent=`${k+1} / ${N} · score ${score}`;
+  if(mode==='light'){cur=randC(Math.random()<.45);$('ask').textContent='Will the bulb light?';$('circ').innerHTML=`<div class="cbox">${svg(cur,'a')}</div>`;
+    $('ans').innerHTML='<button data-v="1">💡 Yes, it lights</button><button data-v="0">⚫ No</button>'}
+  else if(mode==='bright'){let a,b;do{a={cells:rnd(1,3),bulbs:rnd(1,3),sw:[],gap:false,mat:null};b={cells:rnd(1,3),bulbs:rnd(1,3),sw:[],gap:false,mat:null}}while(a.cells===b.cells&&a.bulbs===b.bulbs);
+    cur={a,b};$('ask').textContent='In which circuit are the bulbs brighter?';
+    $('circ').innerHTML=`<div class="cbox"><h3>Circuit A</h3>${svg(a,'a',1)}</div><div class="cbox"><h3>Circuit B</h3>${svg(b,'b',1)}</div>`;
+    $('ans').innerHTML='<button data-v="a">Circuit A</button><button data-v="b">Circuit B</button><button data-v="s">The same</button>'}
+  else{cur=randC(false);if(cur.cells<1)cur.cells=1;cur.gap=false;$('ask').textContent='Make the bulb light! Click switches to close them. Click a material to swap it.';$('ans').innerHTML='';drawFix()}}
+function drawFix(){$('circ').innerHTML=`<div class="cbox">${svg(cur,'fx')}</div>`;if(lit(cur)){sfx.ok();if(first)score++;setFb('💡 It lights up! The circuit is complete.','ok');$('next').classList.remove('hide')}}
+$('circ').onclick=e=>{if(mode!=='fix'||lit(cur))return;const g=e.target.closest('.sw');if(!g)return;
+  if(g.dataset.m){cur.mat=cur.mat.conducts?{name:pick(INS),conducts:false}:{name:pick(CON),conducts:true};sfx.click&&sfx.click()}
+  else{cur.sw[+g.dataset.i]=!cur.sw[+g.dataset.i];sfx.click&&sfx.click()}
+  drawFix()};
+$('ans').onclick=e=>{const b=e.target.closest('button');if(!b||!$('next').classList.contains('hide'))return;let ok,why;
+  if(mode==='light'){ok=(+b.dataset.v===1)===lit(cur);why=explain(cur);if(ok)$('circ').innerHTML=`<div class="cbox">${svg(cur,'a')}</div>`}
+  else{const A=cur.a.cells/cur.a.bulbs,B=cur.b.cells/cur.b.bulbs;const right=Math.abs(A-B)<1e-9?'s':A>B?'a':'b';ok=b.dataset.v===right;
+    why=`A has ${cur.a.cells} cell${cur.a.cells>1?'s':''} and ${cur.a.bulbs} bulb${cur.a.bulbs>1?'s':''}; B has ${cur.b.cells} cell${cur.b.cells>1?'s':''} and ${cur.b.bulbs} bulb${cur.b.bulbs>1?'s':''}. More cells make bulbs brighter; more bulbs share the energy and are dimmer.`;
+    if(ok)$('circ').innerHTML=`<div class="cbox"><h3>Circuit A</h3>${svg(cur.a,'a')}</div><div class="cbox"><h3>Circuit B</h3>${svg(cur.b,'b')}</div>`}
+  if(ok){if(first)score++;sfx.ok();setFb(`✔ Correct!<small>${why}</small>`,'ok');$('next').classList.remove('hide');$('hudR').textContent=`${k+1} / ${N} · score ${score}`}
+  else{first=false;sfx.no();setFb('Not quite. Look again!<small>Check for gaps, open switches and insulators.</small>','no')}};
+$('next').onclick=()=>{k++;if(k>=N){sfx.win();setFb(`⚡ Finished: ${score} / ${N} right first time!`,'ok');$('next').classList.add('hide');$('ans').innerHTML='';
+  const b0=store.get('mm-circuit-'+mode);if(!b0||score>parseInt(b0))store.set('mm-circuit-'+mode,`${score}/${N}`);store.set('mm-circuit-label',`${score}/${N}`);return}q()};
+$('go').onclick=()=>{GM.show(['setup','play'],'play');k=0;score=0;N=mode==='fix'?6:10;$('hudL').textContent={light:'Will it light?',bright:'Brighter or dimmer?',fix:'Fix the circuit'}[mode];q()};
+$('menu').onclick=()=>{GM.show(['setup','play'],'setup');bestTxt()};
+</script>
+</main>
+</body>
+</html>

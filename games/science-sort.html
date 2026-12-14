@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Science Sort: classify living things, materials and more</title>
+<meta name="claude:search" content="Science sorting games: living things, animal groups, materials, energy, changes, acids and alkalis">
+<meta name="description" content="Sort things into groups: living and non-living, animal groups, solids, liquids and gases, magnets, conductors, energy, chemical changes and pH.">
+<link rel="canonical" href="https://mathswithmsmilica.com/games/science-sort.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Maths with Ms. Milica">
+<meta property="og:title" content="Science Sort: classify living things, materials and more">
+<meta property="og:description" content="Sort things into groups: living and non-living, animal groups, solids, liquids and gases, magnets, conductors, energy, chemical changes and pH.">
+<meta name="theme-color" content="#0a0e2c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%230a0e2c%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22700%22 fill=%22%23c6ff3d%22%3E%C3%97%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/a11y.js"></script>
+<script src="../assets/game.js"></script>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="../"><span class="dot"></span>Maths with Ms. Milica</a><a class="back" href="../">← All games</a></nav>
+<main class="wrap">
+<style>
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.set{border:3px solid var(--line);background:var(--bg2);border-radius:18px;padding:14px;text-align:left}
+.set[aria-pressed=true]{border-color:var(--cyan);box-shadow:0 0 16px rgba(62,230,255,.35)}
+.set b{display:block;font:700 18px Fredoka,sans-serif}.set span{color:var(--soft);font-size:14px}.set .st{color:var(--gold)}
+.item{background:#fdfdf7;color:#10162f;border-radius:22px;padding:18px;text-align:center;max-width:420px;margin:0 auto 18px;box-shadow:0 8px 0 #a9b3e6}
+.item .em{font-size:clamp(70px,12vw,110px);line-height:1.1}
+.item .nm{font:700 clamp(24px,3.4vw,32px) Fredoka,sans-serif}
+.bins{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.bin{min-height:96px;border-radius:18px;border:3px dashed var(--line);background:var(--bg2);font:700 clamp(17px,2vw,21px) Fredoka,sans-serif;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.bin:hover{border-color:var(--cyan)}
+.bin .got{font-size:22px;letter-spacing:2px;line-height:1.2;min-height:24px}
+.bin.ok{border-style:solid;border-color:var(--ok)}.bin.bad{border-style:solid;border-color:var(--bad);animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{min-height:56px;text-align:center;font:600 19px Fredoka,sans-serif;margin-top:12px}.fb small{display:block;font:16px Nunito,sans-serif;color:var(--soft)}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+</style>
+<section class="panel" id="setup">
+  <h1 class="t">Science Sort</h1>
+  <p class="sub">Sort each thing into the right group. Twelve topics from living things to acids and alkalis.</p>
+  <div class="sets" id="sets"></div>
+  <div class="row"><button class="btn" id="go">Start sorting</button></div>
+</section>
+<section class="panel hide" id="play">
+  <div class="hud"><span id="hudL"></span><span id="hudR"></span></div>
+  <div class="item" id="item"></div>
+  <div class="bins" id="bins"></div>
+  <div class="fb" id="fb" aria-live="polite"></div>
+  <div class="row" style="justify-content:center"><button class="ghost" id="menu">← Topics</button></div>
+</section>
+<section class="panel hide" id="end">
+  <h2 id="endT">Sorted!</h2><p class="sub" id="endS"></p><div id="endBins" class="bins"></div>
+  <div class="row"><button class="btn" id="again">Play again</button><button class="ghost" id="menu2">← Topics</button></div>
+</section>
+<script>
+const {$,esc,sfx,store,shuffle}=GM;
+const SETS=[{"id": "living", "t": "Living or non-living?", "y": "Years 1 to 2", "bins": ["Living", "Non-living"], "items": [["🌳", "Tree", 0], ["🐶", "Dog", 0], ["🍄", "Mushroom", 0, "Fungi are living things: they grow, feed and reproduce."], ["🐟", "Fish", 0], ["🌸", "Flower", 0], ["🐦", "Bird", 0], ["🐛", "Caterpillar", 0], ["🪨", "Rock", 1], ["🚗", "Car", 1, "A car moves, but it does not grow, feed or reproduce."], ["☁️", "Cloud", 1], ["📱", "Phone", 1], ["🧸", "Teddy", 1], ["💧", "Water", 1]]}, {"id": "diet", "t": "Herbivore, carnivore or omnivore?", "y": "Years 2 to 4", "bins": ["Herbivore (plants)", "Carnivore (meat)", "Omnivore (both)"], "items": [["🐄", "Cow", 0], ["🐇", "Rabbit", 0], ["🦒", "Giraffe", 0], ["🐘", "Elephant", 0], ["🦁", "Lion", 1], ["🦈", "Shark", 1], ["🦅", "Eagle", 1], ["🐍", "Snake", 1], ["🐖", "Pig", 2], ["🐻", "Bear", 2, "Most bears eat berries, roots, insects and fish."], ["🐔", "Chicken", 2], ["🧑", "Human", 2]]}, {"id": "groups", "t": "Animal groups", "y": "Years 2 to 4", "bins": ["Mammal", "Bird", "Fish", "Reptile", "Amphibian"], "items": [["🐋", "Whale", 0, "Whales breathe air and feed their babies milk."], ["🦇", "Bat", 0, "Bats are the only mammals that can truly fly."], ["🐬", "Dolphin", 0], ["🐕", "Dog", 0], ["🐧", "Penguin", 1, "Penguins cannot fly, but they have feathers and lay eggs."], ["🦅", "Eagle", 1], ["🐔", "Chicken", 1], ["🦈", "Shark", 2], ["🐠", "Tropical fish", 2], ["🐡", "Pufferfish", 2], ["🐍", "Snake", 3], ["🐊", "Crocodile", 3], ["🐢", "Turtle", 3], ["🦎", "Lizard", 3], ["🐸", "Frog", 4], ["🐸", "Toad", 4, "Toads are amphibians: they start life as tadpoles in water."]]}, {"id": "vert", "t": "Vertebrate or invertebrate?", "y": "Years 3 to 5", "bins": ["Vertebrate (has a backbone)", "Invertebrate (no backbone)"], "items": [["🐟", "Fish", 0], ["🐸", "Frog", 0], ["🐦", "Bird", 0], ["🐍", "Snake", 0], ["🐱", "Cat", 0], ["🐢", "Tortoise", 0], ["🕷️", "Spider", 1], ["🐌", "Snail", 1], ["🪱", "Worm", 1], ["🐙", "Octopus", 1, "An octopus has no bones at all."], ["🦋", "Butterfly", 1], ["🦀", "Crab", 1, "A crab has a hard outer shell (exoskeleton), not a backbone."]]}, {"id": "states", "t": "Solid, liquid or gas?", "y": "Years 2 to 5", "bins": ["Solid", "Liquid", "Gas"], "items": [["🧊", "Ice", 0], ["🪨", "Rock", 0], ["🪵", "Wood", 0], ["🥄", "Spoon", 0], ["⏳", "Sand", 0, "Each grain of sand is a solid. Sand pours only because the grains are tiny."], ["🥛", "Milk", 1], ["🧃", "Juice", 1], ["🍯", "Honey", 1, "Honey flows slowly, but it still takes the shape of its container: it is a liquid."], ["💧", "Water", 1], ["♨️", "Steam", 2], ["🫧", "Air", 2], ["🎈", "Helium (in a balloon)", 2]]}, {"id": "light", "t": "Transparent, translucent or opaque?", "y": "Years 3 to 5", "bins": ["Transparent (see through)", "Translucent (some light)", "Opaque (no light)"], "items": [["🪟", "Clear window glass", 0], ["🫙", "Clear glass jar", 0], ["💧", "Clean water", 0], ["🧻", "Tissue paper", 1], ["🕯️", "Wax paper", 1], ["❄️", "Frosted glass", 1], ["🪵", "Wood", 2], ["🧱", "Brick", 2], ["📕", "Book", 2], ["📦", "Cardboard", 2], ["🥫", "Metal can", 2]]}, {"id": "magnet", "t": "Magnetic or not magnetic?", "y": "Years 3 to 4", "bins": ["Magnetic", "Not magnetic"], "items": [["🔩", "Iron bolt", 0], ["📎", "Steel paperclip", 0], ["🪛", "Steel screwdriver", 0], ["🧲", "Fridge magnet", 0], ["⚙️", "Nickel", 0, "Iron, nickel and cobalt are the magnetic metals."], ["🥫", "Aluminium can", 1, "Aluminium is a metal, but it is not magnetic."], ["💍", "Gold ring", 1], ["📏", "Plastic ruler", 1], ["✏️", "Wooden pencil", 1], ["🧽", "Sponge", 1], ["🪙", "Copper", 1, "Copper is not magnetic."]]}, {"id": "conduct", "t": "Electrical conductor or insulator?", "y": "Years 4 to 6", "bins": ["Conductor (lets electricity through)", "Insulator (blocks electricity)"], "items": [["🪙", "Copper wire", 0], ["🥄", "Steel spoon", 0], ["💍", "Gold ring", 0], ["🥫", "Aluminium foil", 0], ["✏️", "Pencil graphite", 0, "Graphite is not a metal, but it conducts electricity."], ["📏", "Plastic ruler", 1], ["🧼", "Rubber", 1], ["🪵", "Dry wood", 1], ["🧶", "Wool", 1], ["📄", "Paper", 1], ["🫙", "Glass", 1]]}, {"id": "energy", "t": "Renewable or non-renewable energy?", "y": "Years 5 to 8", "bins": ["Renewable", "Non-renewable"], "items": [["☀️", "Solar", 0], ["🌬️", "Wind", 0], ["🌊", "Hydroelectric (water)", 0], ["🌋", "Geothermal", 0], ["🌱", "Biomass (plants)", 0, "Plants can be regrown, so biomass is renewable."], ["🌕", "Tidal", 0], ["⚫", "Coal", 1], ["🛢️", "Oil", 1], ["🔥", "Natural gas", 1], ["☢️", "Nuclear (uranium)", 1, "Uranium is mined and will run out, so nuclear power is non-renewable."]]}, {"id": "change", "t": "Physical or chemical change?", "y": "Years 6 to 8", "bins": ["Physical (no new substance)", "Chemical (new substance made)"], "items": [["🧊", "Ice melting", 0], ["♨️", "Water boiling", 0], ["🥤", "Sugar dissolving in water", 0, "The sugar is still there: evaporate the water and you get it back."], ["✂️", "Cutting paper", 0], ["🍦", "Freezing juice", 0], ["🏖️", "Mixing sand and water", 0], ["🔥", "Burning wood", 1], ["🎂", "Baking a cake", 1], ["🔩", "Iron rusting", 1], ["🍳", "Frying an egg", 1], ["🥛", "Milk going sour", 1], ["🎆", "Fireworks exploding", 1]]}, {"id": "ecm", "t": "Element, compound or mixture?", "y": "Years 7 to 9", "bins": ["Element", "Compound", "Mixture"], "items": [["🫧", "Oxygen (O₂)", 0, "O₂ is made of only one type of atom, so it is an element."], ["🔩", "Iron (Fe)", 0], ["🥇", "Gold (Au)", 0], ["🎈", "Helium (He)", 0], ["💧", "Pure water (H₂O)", 1], ["🫧", "Carbon dioxide (CO₂)", 1], ["🧂", "Sodium chloride (NaCl)", 1], ["🍬", "Glucose (C₆H₁₂O₆)", 1], ["🌬️", "Air", 2], ["🌊", "Sea water", 2], ["🪴", "Soil", 2], ["🔧", "Steel (iron + carbon)", 2, "Steel is an alloy: a mixture of iron with a little carbon."]]}, {"id": "ph", "t": "Acid, alkali or neutral?", "y": "Years 7 to 9", "bins": ["Acid (pH below 7)", "Neutral (pH 7)", "Alkali (pH above 7)"], "items": [["🍋", "Lemon juice", 0], ["🫗", "Vinegar", 0], ["🥤", "Cola", 0], ["🍊", "Orange juice", 0], ["💧", "Pure water", 1], ["🧂", "Salt solution", 1], ["🍬", "Sugar solution", 1], ["🧼", "Soap", 2], ["🧁", "Baking soda solution", 2], ["🧴", "Bleach", 2], ["🧪", "Sodium hydroxide", 2]]}];
+let si=0,list=[],i=0,first=true,score=0,placed=[],lock=false;
+let best={};try{best=JSON.parse(store.get('mm-scisort')||'{}')}catch(e){}
+const qs=new URLSearchParams(location.search).get('set');if(qs){const k=SETS.findIndex(s=>s.id===qs);if(k>=0)si=k}
+function drawSets(){$('sets').innerHTML=SETS.map((s,k)=>`<button class="set" data-k="${k}" aria-pressed="${k===si}"><b>${esc(s.t)}</b><span>${s.y}${best[s.id]!=null?` · <span class="st">best ${best[s.id]}/${s.items.length}</span>`:''}</span></button>`).join('')}
+$('sets').onclick=e=>{const b=e.target.closest('.set');if(!b)return;si=+b.dataset.k;drawSets()};drawSets();
+function start(){const S=SETS[si];list=shuffle(S.items.slice());i=0;score=0;placed=S.bins.map(()=>[]);GM.show(['setup','play','end'],'play');$('hudL').textContent=S.t;
+  $('bins').innerHTML=S.bins.map((b,k)=>`<button class="bin" data-k="${k}">${esc(b)}<span class="got"></span></button>`).join('');show()}
+function show(){first=true;lock=false;const it=list[i];$('item').innerHTML=`<div class="em">${it[0]}</div><div class="nm">${esc(it[1])}</div>`;$('hudR').textContent=`${i+1} / ${list.length} · score ${score}`;$('fb').innerHTML='<small>Click the group it belongs to.</small>';$('fb').className='fb'}
+$('bins').onclick=e=>{const b=e.target.closest('.bin');if(!b||lock)return;const k=+b.dataset.k,it=list[i];
+  if(k===it[2]){lock=true;if(first)score++;placed[k].push(it[0]);b.querySelector('.got').textContent=placed[k].join('');b.classList.add('ok');sfx.ok();
+    $('fb').className='fb ok';$('fb').innerHTML=`✔ ${first?'Correct!':'That is right.'}${it[3]?`<small>${esc(it[3])}</small>`:''}`;
+    setTimeout(()=>{b.classList.remove('ok');i++;if(i>=list.length)finish();else show()},it[3]?2400:900)}
+  else{first=false;b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),400);sfx.no();$('fb').className='fb no';$('fb').innerHTML=`Not ${esc(SETS[si].bins[k].split(' (')[0].toLowerCase())}. Try again!`}};
+function finish(){const S=SETS[si];if(best[S.id]==null||score>best[S.id]){best[S.id]=score;store.set('mm-scisort',JSON.stringify(best))}
+  store.set('mm-scisort-label',`${Object.keys(best).length}/${SETS.length} topics`);sfx.win();
+  GM.show(['setup','play','end'],'end');$('endT').textContent=score===S.items.length?'Perfect sorting! ⭐':'Sorted!';$('endS').textContent=`${score} of ${S.items.length} right first time.`;
+  $('endBins').innerHTML=S.bins.map((b,k)=>`<div class="bin" style="cursor:default">${esc(b)}<span class="got">${placed[k].join('')}</span></div>`).join('')}
+$('go').onclick=start;$('again').onclick=start;
+const menu=()=>{GM.show(['setup','play','end'],'setup');drawSets()};$('menu').onclick=menu;$('menu2').onclick=menu;
+</script>
+</main>
+</body>
+</html>

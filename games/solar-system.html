@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solar System Explorer: planet order and quiz</title>
+<meta name="claude:search" content="Solar System game: put the planets in order and answer planet questions">
+<meta name="description" content="Put the eight planets in order from the Sun, then click the right planet in a quiz: largest, hottest, ringed and more.">
+<link rel="canonical" href="https://mathswithmsmilica.com/games/solar-system.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Maths with Ms. Milica">
+<meta property="og:title" content="Solar System Explorer: planet order and quiz">
+<meta property="og:description" content="Put the eight planets in order from the Sun, then click the right planet in a quiz: largest, hottest, ringed and more.">
+<meta name="theme-color" content="#0a0e2c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%230a0e2c%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22700%22 fill=%22%23c6ff3d%22%3E%C3%97%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/a11y.js"></script>
+<script src="../assets/game.js"></script>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="../"><span class="dot"></span>Maths with Ms. Milica</a><a class="back" href="../">← All games</a></nav>
+<main class="wrap">
+<style>
+.sky{position:relative;background:radial-gradient(ellipse at left,#3a2a00 0,#0b0f2a 30%,#05071a 100%);border-radius:22px;overflow:hidden;min-height:340px;padding:12px}
+.track{display:flex;align-items:center;gap:clamp(4px,1vw,14px);min-height:220px;padding-left:clamp(70px,12vw,140px);position:relative;flex-wrap:nowrap}
+.sun{position:absolute;left:-8%;top:50%;transform:translateY(-50%);width:clamp(110px,18vw,220px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff7a8,#ffcf3d 45%,#ff8a00 75%);box-shadow:0 0 60px #ffb300}
+.slot{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0}
+.pl{border-radius:50%;border:0;padding:0;cursor:pointer;flex:none;transition:transform .2s;box-shadow:inset -6px -4px 10px #0006}
+.pl:hover{transform:scale(1.12)}
+.slot .lbl{font:600 clamp(11px,1.4vw,15px) Fredoka,sans-serif;color:var(--soft);white-space:nowrap}
+.slot .num{width:30px;height:30px;border-radius:50%;border:2px dashed #fff4;display:grid;place-items:center;font:700 14px Fredoka,sans-serif;color:#fff6}
+.pool{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:center;margin-top:16px;min-height:100px}
+.pool .w{display:flex;flex-direction:column;align-items:center;gap:4px;font:600 15px Fredoka,sans-serif}
+.ring{position:relative}.ring::after{content:"";position:absolute;left:-30%;right:-30%;top:45%;height:14%;border-radius:50%;border:3px solid #e8d7a3;transform:rotate(-15deg)}
+.fb{min-height:56px;text-align:center;font:600 20px Fredoka,sans-serif;margin-top:12px}.fb small{display:block;font:16px Nunito,sans-serif;color:var(--soft)}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.ask{font:700 clamp(22px,3vw,30px) Fredoka,sans-serif;text-align:center;margin:10px 0}
+.pl.good{outline:4px solid var(--ok);outline-offset:4px}.pl.bad{outline:4px solid var(--bad);outline-offset:4px}
+@media(max-width:640px){.track{flex-direction:column;padding:96px 0 6px;gap:8px}.sun{left:50%;top:-70px;transform:translateX(-50%);width:150px}.slot{flex-direction:row;width:100%;justify-content:flex-start;padding-left:30%}.slot .lbl{font-size:16px}}
+</style>
+<section class="panel" id="setup">
+  <h1 class="t">Solar System Explorer</h1>
+  <p class="sub">Put the planets in order from the Sun, then answer questions by clicking the right planet. Planet sizes are not to scale.</p>
+  <span class="lab">Choose</span>
+  <div class="opts" id="mode">
+    <button class="opt" data-v="order" aria-pressed="true"><b>Planet order</b><span>Years 2 to 6</span></button>
+    <button class="opt" data-v="quiz" aria-pressed="false"><b>Planet quiz</b><span>Click the planet that…</span></button>
+  </div>
+  <div class="row"><button class="btn" id="go">Launch 🚀</button><span class="best" id="bestTxt"></span></div>
+</section>
+<section class="panel hide" id="play">
+  <div class="hud"><span id="hudL"></span><span id="hudR"></span></div>
+  <div class="ask" id="ask"></div>
+  <div class="sky"><div class="sun" aria-label="The Sun"></div><div class="track" id="track"></div></div>
+  <div class="pool" id="pool"></div>
+  <div class="fb" id="fb" aria-live="polite"></div>
+  <div class="row" style="justify-content:center"><button class="btn hide" id="next">Next ›</button><button class="ghost" id="menu">← Menu</button></div>
+</section>
+<script>
+const {$,esc,sfx,store,shuffle}=GM;
+const P=[
+ {n:'Mercury',s:22,c:'radial-gradient(circle at 35% 35%,#d6d0c8,#8b8378)',f:'Mercury is the smallest planet and the closest to the Sun.'},
+ {n:'Venus',s:34,c:'radial-gradient(circle at 35% 35%,#fff0c2,#d9a441)',f:'Venus is the hottest planet because its thick clouds trap heat.'},
+ {n:'Earth',s:36,c:'radial-gradient(circle at 35% 35%,#7fd0ff,#1f6fd1 55%,#2f9a3f)',f:'Earth is the only planet we know of with life.'},
+ {n:'Mars',s:28,c:'radial-gradient(circle at 35% 35%,#ff9a6b,#b5401b)',f:'Mars looks red because of rusty iron in its dust.'},
+ {n:'Jupiter',s:78,c:'repeating-linear-gradient(170deg,#e8c9a0 0 9px,#b9844f 9px 15px,#f0dcc0 15px 22px)',f:'Jupiter is the largest planet. It is a gas giant.'},
+ {n:'Saturn',s:66,c:'radial-gradient(circle at 35% 35%,#fff1c9,#d9b26a)',f:'Saturn has the most famous rings, made of ice and rock.',ring:1},
+ {n:'Uranus',s:48,c:'radial-gradient(circle at 35% 35%,#d9fbff,#6fd3e0)',f:'Uranus is tipped on its side, so it rolls around the Sun.'},
+ {n:'Neptune',s:46,c:'radial-gradient(circle at 35% 35%,#8fb4ff,#2a49c9)',f:'Neptune is the farthest planet from the Sun and very windy.'}];
+const QUIZ=[
+ ['Click the planet closest to the Sun.','Mercury'],['Click the largest planet.','Jupiter'],['Click the smallest planet.','Mercury'],
+ ['Click the hottest planet.','Venus'],['Click the planet we live on.','Earth'],['Click the Red Planet.','Mars'],
+ ['Click the planet famous for its bright rings.','Saturn'],['Click the planet farthest from the Sun.','Neptune'],
+ ['Click the planet that spins on its side.','Uranus'],['Click the planet between Earth and Jupiter.','Mars'],
+ ['Click the third planet from the Sun.','Earth'],['Click the second planet from the Sun.','Venus'],
+ ['Click the planet next to Saturn, farther from the Sun.','Uranus'],['Click the largest rocky planet.','Earth']];
+let mode='order',k=0,mist=0,score=0,qs=[],locked=false;
+$('mode').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;mode=b.dataset.v;$('mode').querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b));bestTxt()};
+function bestTxt(){const b=store.get('mm-solar-'+mode);$('bestTxt').textContent=b?`Best: ${b}`:''}bestTxt();
+const sz=s=>`width:clamp(${Math.round(s*.45)}px,${(s/11).toFixed(1)}vw,${s}px);aspect-ratio:1`;
+const planet=(p,extra='')=>`<button class="pl ${p.ring?'ring':''}" data-n="${p.n}" aria-label="${p.n}" style="${sz(p.s)};background:${p.c}" ${extra}></button>`;
+function setFb(h,c){$('fb').className='fb'+(c?' '+c:'');$('fb').innerHTML=h}
+function startOrder(){k=0;mist=0;$('hudL').textContent='Planet order';$('ask').textContent='Click the planet that comes next from the Sun.';
+  $('track').innerHTML=P.map((p,i)=>`<div class="slot" id="s${i}"><span class="num">${i+1}</span></div>`).join('');
+  $('pool').innerHTML=shuffle(P.slice()).map(p=>`<div class="w">${planet(p)}<span>${p.n}</span></div>`).join('');setFb('');$('hudR').textContent=`0 / 8`}
+$('pool').onclick=e=>{const b=e.target.closest('.pl');if(!b||mode!=='order'||locked)return;const p=P[k];
+  if(b.dataset.n===p.n){b.parentElement.remove();$('s'+k).innerHTML=planet(p,'tabindex="-1"')+`<span class="lbl">${p.n}</span>`;sfx.ok();setFb(`✔ ${p.n}<small>${p.f}</small>`,'ok');k++;$('hudR').textContent=`${k} / 8`;
+    if(k===8){const st=mist===0?3:mist<=3?2:1;sfx.win();setFb(`🌟 You put all 8 planets in order! ${'⭐'.repeat(st)}${'☆'.repeat(3-st)}<small>Tip: “My Very Easy Method Just Speeds Up Naming” helps you remember.</small>`,'ok');
+      const b0=store.get('mm-solar-order');if(!b0||st>parseInt(b0))store.set('mm-solar-order',`${st} stars`);store.set('mm-solar-label',`${st} ⭐ order`)}}
+  else{mist++;sfx.no();setFb(`Not ${b.dataset.n} yet. Which planet is number ${k+1}?`,'no')}};
+function startQuiz(){qs=shuffle(QUIZ.slice()).slice(0,10);k=0;score=0;$('hudL').textContent='Planet quiz';$('pool').innerHTML='';
+  $('track').innerHTML=P.map(p=>`<div class="slot">${planet(p)}<span class="lbl">${p.n}</span></div>`).join('');askQ()}
+function askQ(){locked=false;first=true;$('ask').textContent=qs[k][0];$('hudR').textContent=`${k+1} / ${qs.length} · score ${score}`;setFb('');$('next').classList.add('hide');$('track').querySelectorAll('.pl').forEach(b=>b.classList.remove('good','bad'))}
+let first=true;
+$('track').onclick=e=>{const b=e.target.closest('.pl');if(!b||mode!=='quiz'||locked)return;const ans=qs[k][1];
+  if(b.dataset.n===ans){locked=true;if(first)score++;b.classList.add('good');sfx.ok();setFb(`✔ ${ans}!<small>${P.find(p=>p.n===ans).f}</small>`,'ok');$('next').classList.remove('hide')}
+  else{first=false;b.classList.add('bad');sfx.no();setFb(`That is ${b.dataset.n}. Try again!`,'no')}};
+$('next').onclick=()=>{k++;if(k>=qs.length){sfx.win();setFb(`🚀 Quiz complete: ${score} / ${qs.length} first time!`,'ok');$('next').classList.add('hide');locked=true;
+  const b0=store.get('mm-solar-quiz');if(!b0||score>parseInt(b0))store.set('mm-solar-quiz',`${score}/${qs.length}`);return}askQ()};
+$('go').onclick=()=>{GM.show(['setup','play'],'play');mode==='order'?startOrder():startQuiz()};
+$('menu').onclick=()=>{GM.show(['setup','play'],'setup');bestTxt()};
+</script>
+</main>
+</body>
+</html>

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Times Tables Showdown: classroom times tables duel game</title>
+<title>Class Showdown: team quiz duels for times tables, maths, science and ICT</title>
 <meta name="claude:search" content="A classroom times tables duel game for the projector: rounds of 1v1 duels between two teams on multiplication up to 12 by 12, judged by the teacher, with undo, manual point changes, a ready check before each duel, a countdown timer and a scoreboard with points per round and a duel history. Chalkboard look, like a quiz show buzzer round.">
 <meta name="description" content="A 1v1 times tables duel game for the whole class on the projector. Two teams, rounds, a scoreboard, undo and manual points. Free, no sign-up.">
 <link rel="canonical" href="https://mathswithmsmilica.com/games/showdown.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Maths with Ms. Milica">
-<meta property="og:title" content="Times Tables Showdown: classroom times tables duel game">
+<meta property="og:title" content="Class Showdown: team quiz duels for times tables, maths, science and ICT">
 <meta property="og:description" content="A 1v1 times tables duel game for the whole class on the projector. Two teams, rounds, a scoreboard, undo and manual points. Free, no sign-up.">
 <meta property="og:url" content="https://mathswithmsmilica.com/games/showdown.html">
 <meta name="theme-color" content="#0a0e2c">
@@ -55,7 +55,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-of
 </style>
 <nav class="nav"><a class="brand" href="../"><span class="dot"></span>Maths with Ms. Milica</a><a class="back" href="../">← All games</a></nav>
 <header class="top">
-  <h1>Times Tables <span>Showdown</span></h1>
+  <h1>Class <span>Showdown</span></h1>
   <div class="score" id="score"></div>
   <div class="tools"><button class="ghost hide" id="undo" title="Undo last action (key Z)">↶ Undo</button><button class="ghost" id="sbBtn">Scoreboard</button></div>
 </header>
@@ -99,10 +99,14 @@ input[type=text],input[type=number]{width:100%;font:500 20px/1 Fredoka,sans-seri
       <input type="number" id="sec" value="15" min="5" max="60">
     </div>
     <div>
+      <label class="f" for="topic">Topic</label>
+      <select id="topic" style="font:600 18px Fredoka,sans-serif;padding:10px 12px;border-radius:12px;width:100%;margin-bottom:12px"></select>
+      <div id="tabBox">
       <label class="f">Tables to practise</label>
       <div class="tables" id="tables"></div>
       <div class="row" style="margin-top:10px"><button class="ghost" id="allT">All</button><button class="ghost" id="hardT">Tricky (6, 7, 8, 9, 12)</button></div>
       <div class="tog"><input type="checkbox" id="miss" checked><label for="miss">Missing-number questions (6 × ? = 42)</label></div>
+      </div>
       <div class="tog"><input type="checkbox" id="snd" checked><label for="snd">Sounds</label></div>
     </div>
   </div>
@@ -134,6 +138,8 @@ input[type=text],input[type=number]{width:100%;font:500 20px/1 Fredoka,sans-seri
 .stage{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center}
 .q{font:700 clamp(64px,11vw,140px)/1 Fredoka,sans-serif;text-align:center;white-space:nowrap}
 .q .gap{color:var(--yel)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.7em;line-height:1}.fr sup{border-bottom:.08em solid currentColor;padding:0 .1em}.fr sup,.fr sub{vertical-align:baseline;font-size:1em}
+.hide{display:none!important}
 .prog{color:var(--soft);text-align:center;margin-top:8px}
 .ring{width:clamp(110px,14vw,160px);aspect-ratio:1;position:relative}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
@@ -218,6 +224,7 @@ td.w{white-space:nowrap}
 </div>
 <canvas id="fx"></canvas>
 
+<script src="../assets/qbank.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -233,6 +240,8 @@ $('tables').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b
 $('allT').onclick=()=>{picked=new Set([1,2,3,4,5,6,7,8,9,10,11,12]);drawTables()};
 $('hardT').onclick=()=>{picked=new Set([6,7,8,9,12]);drawTables()};
 drawTables();
+$('topic').innerHTML='<option value="tables">Times tables (choose tables)</option>'+Object.entries(QBank.topics).filter(([k])=>k!=='times').map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+$('topic').onchange=()=>$('tabBox').classList.toggle('hide',$('topic').value!=='tables');
 
 /* sound */
 function tone(f,d,type='sine',when=0,vol=.18){
@@ -269,6 +278,9 @@ function loop(){
 /* questions */
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function makeQ(){
+  if(S.topic&&S.topic!=='tables'){const Q=QBank.topics[S.topic].f();const isFact=/[a-z]{3}/i.test(Q.a)||/\?$/.test(Q.q)||Q.q.replace(/<[^>]+>/g,'').length>40;
+    if(isFact){const L='ABC';return{html:`<div style="white-space:normal;font-size:.42em;line-height:1.15">${Q.q}</div><div style="white-space:normal;font-size:.32em;margin-top:.5em;display:flex;gap:.4em 1.2em;justify-content:center;flex-wrap:wrap">${Q.opts.map((o,i)=>`<span>${L[i]}: ${o}</span>`).join('')}</div>`,full:`<div style="white-space:normal;font-size:.42em;line-height:1.15">${Q.q}</div><div style="white-space:normal;font-size:.45em;margin-top:.4em;color:var(--lime)">✔ ${Q.a}</div>`,txt:`${Q.q} → ${Q.a}`}}
+    return{html:`${Q.q} = <span class="gap">?</span>`,full:`${Q.q} = ${Q.a}`}}
   const t=[...picked],a=t[rnd(0,t.length-1)],b=rnd(2,12),p=a*b;
   const [x,y]=Math.random()<.5?[a,b]:[b,a];
   if(S.miss&&Math.random()<.35)return{html:`${x} × <span class="gap">?</span> = ${p}`,full:`${x} × ${y} = ${p}`};
@@ -378,7 +390,7 @@ function start(){
   const R=Math.max(1,Math.min(20,+$('rn').value||10)),per=Math.max(1,Math.min(20,+$('qn').value||6));
   const r0=Math.max(0,Math.min(R-1,(+$('sr').value||1)-1)),carry=[Math.max(0,+$('sA').value||0),Math.max(0,+$('sB').value||0)];
   S={view:'ready',names:[$('nA').value.trim()||'Team 1',$('nB').value.trim()||'Team 2'],R,per,
-     sec:Math.max(5,Math.min(60,+$('sec').value||15)),miss:$('miss').checked,snd:$('snd').checked,
+     sec:Math.max(5,Math.min(60,+$('sec').value||15)),miss:$('miss').checked,topic:$('topic').value,snd:$('snd').checked,
      pts:carry.slice(),carry,r0,rp:Array.from({length:R},()=>[0,0]),hist:[],n:r0*per,r:r0};
   undoStack=[];tone(1,.01);paint();
 }
@@ -406,7 +418,7 @@ function tie(){
   endDuel('tie',`Tie! ${tn(0)} and ${tn(1)} both get a point!`);
 }
 function endDuel(w,text){
-  S.phase='done';S.hist.push({r:S.r,d:S.d,q:S.q.full,w});
+  S.phase='done';S.hist.push({r:S.r,d:S.d,q:S.q.txt||S.q.full,w});
   S.msg=text+(w===null?' No point this time.':'');S.n++;paint();
 }
 function next(){
