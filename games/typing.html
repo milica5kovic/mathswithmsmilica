@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="../assets/site.css">
 <script src="../assets/a11y.js"></script>
 <script src="../assets/deco.js"></script>
+<script src="../assets/learn.js" defer></script>
 <style>
 h1.t{font:800 clamp(26px,4vw,40px)/1.1 Orbitron,sans-serif;margin:0 0 6px}
 .sub{color:var(--soft);margin:0 0 18px}
@@ -99,7 +100,7 @@ h1.t{font:800 clamp(26px,4vw,40px)/1.1 Orbitron,sans-serif;margin:0 0 6px}
 const $=id=>document.getElementById(id);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 let ac=null;
-function tone(f,d,when=0,type='triangle',vol=.12){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+window.tone=function(f,d,when=0,type='triangle',vol=.12){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
 /* which finger presses each key */
 const F={lp:['left little finger','#ff5fc8'],lr:['left ring finger','#ffb35c'],lm:['left middle finger','#ffd447'],li:['left pointer finger','#c6ff3d'],ri:['right pointer finger','#3ee6ff'],rm:['right middle finger','#7c9bff'],rr:['right ring finger','#a47bff'],rp:['right little finger','#ff5fc8'],th:['thumb','#a9b3e6']};
 const MAP={q:'lp',a:'lp',z:'lp',w:'lr',s:'lr',x:'lr',e:'lm',d:'lm',c:'lm',r:'li',f:'li',v:'li',t:'li',g:'li',b:'li',y:'ri',h:'ri',n:'ri',u:'ri',j:'ri',m:'ri',i:'rm',k:'rm',',':'rm',o:'rr',l:'rr','.':'rr',p:'rp',';':'rp',' ':'th'};

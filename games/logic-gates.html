@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="../assets/site.css">
 <script src="../assets/a11y.js"></script>
 <script src="../assets/deco.js"></script>
+<script src="../assets/learn.js" defer></script>
 <script src="../assets/game.js"></script>
 <script data-goatcounter="https://mathswithmsmilica.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Logic Gates","description":"AND, OR, NOT, NAND, NOR and XOR: find the output and fill in truth tables.","url":"https://mathswithmsmilica.com/games/logic-gates.html","learningResourceType":"Educational game","educationalLevel":"Years 7 to 9","typicalAgeRange":"11-14","about":"ICT and computing","isAccessibleForFree":true,"inLanguage":"en","audience":[{"@type":"EducationalAudience","educationalRole":"student"},{"@type":"EducationalAudience","educationalRole":"teacher"}],"isPartOf":{"@id":"https://mathswithmsmilica.com/#site"}}</script>
@@ -137,7 +138,7 @@ $('area').addEventListener('click',e=>{
     if(G.q.vals.some(v=>v===null)){$('fb').innerHTML='Fill in every output box first.';return}
     G.done=true;let wrong=0;
     G.q.rows.forEach((r,k)=>{const want=G.q.e[1](...r),btn=$('area').querySelector(`[data-k="${k}"]`);btn.disabled=true;if(want===G.q.vals[k])btn.classList.add('ok');else{wrong++;btn.classList.add('no');btn.textContent=want}});
-    const right=!wrong;G.res[G.i]=right;if(right)G.score++;right?sfx.ok():sfx.no();
+    const right=!wrong;G.res[G.i]=right;if(right)G.score++;right?sfx.ok():sfx.no();if(!right)MM.miss(`Truth table for ${G.q.e[0]}`,`${wrong} wrong row${wrong>1?'s':''}`,G.q.rows.map(r=>r.join(' ')+' → '+G.q.e[1](...r)).join(', '),'Work it out one row at a time: brackets first, then the rest.');
     $('fb').innerHTML=right?'Perfect table!':`${wrong} row${wrong>1?'s were':' was'} wrong. The correct values are shown in red.<small>Work it out one row at a time: do the brackets first, then the rest.</small>`;finishQ();
   }
 });

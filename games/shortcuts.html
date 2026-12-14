@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="../assets/site.css">
 <script src="../assets/a11y.js"></script>
 <script src="../assets/deco.js"></script>
+<script src="../assets/learn.js" defer></script>
 <style>
 h1.t{font:800 clamp(26px,4vw,40px)/1.1 Orbitron,sans-serif;margin:0 0 6px}
 .sub{color:var(--soft);margin:0 0 14px}
@@ -110,7 +111,7 @@ const SEC=10,ROUNDS=10;
 let lv=0,G={},timer=null,ac=null;
 const key=()=>`mm-shortcut-${lv}`;
 const getBest=()=>{try{return localStorage.getItem(key())}catch(e){return null}};
-function tone(f,d,when=0,type='triangle',vol=.15){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+window.tone=function(f,d,when=0,type='triangle',vol=.15){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const kb=s=>s.split('+').map(k=>`<kbd>${k}</kbd>`).join('<span class="plus">+</span>');
 function drawSetup(){

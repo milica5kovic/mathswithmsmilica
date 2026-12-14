@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="../assets/site.css">
 <script src="../assets/a11y.js"></script>
 <script src="../assets/deco.js"></script>
+<script src="../assets/learn.js" defer></script>
 <style>
 h1.t{font:800 clamp(26px,4vw,40px)/1.1 Orbitron,sans-serif;margin:0 0 6px}
 .sub{color:var(--soft);margin:0 0 18px}
@@ -109,7 +110,7 @@ h1.t{font:800 clamp(26px,4vw,40px)/1.1 Orbitron,sans-serif;margin:0 0 6px}
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 let ac=null;
-function tone(f,d,when=0,type='triangle',vol=.15){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+window.tone=function(f,d,when=0,type='triangle',vol=.15){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
 const MODES=[{k:'make',t:'Make the number',d:'Flip switches to show a number in binary'},{k:'read',t:'Read the binary',d:'Work out the number the switches show'}];
 const LEVELS=[{n:4,t:'4 bits',d:'Numbers 1 to 15'},{n:8,t:'8 bits (1 byte)',d:'Numbers 1 to 255'}];
 let mode='make',lv=0,G={};
@@ -160,7 +161,7 @@ function finishQ(right){
   G.done=true;G.res[G.i]=right;if(right)G.score++;$('sc').textContent=G.score;
   $('dots').children[G.i].className=right?'ok':'no';
   if(right){$('fb').innerHTML=['Brilliant!','Byte-sized genius!','Spot on!','Correct!'][rnd(0,3)];tone(880,.1);tone(1175,.12,.06)}
-  else{$('fb').innerHTML=`Not quite.<small>${explain()}</small>`;tone(180,.25,0,'sawtooth',.1)}
+  else{$('fb').innerHTML=`Not quite.<small>${explain()}</small>`;MM.miss(mode==='make'?`Make ${G.v} in binary`:`What is ${G.v.toString(2).padStart(N(),'0')} in denary?`,'',mode==='make'?G.v.toString(2).padStart(N(),'0'):String(G.v),explain());tone(180,.25,0,'sawtooth',.1)}
   if(mode==='make'){G.on=vals().map(p=>(G.v&p)>0);drawBits()}
   $('check').classList.add('hide');$('pad').classList.add('hide');$('next').classList.remove('hide');$('next').focus();
 }

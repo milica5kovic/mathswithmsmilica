@@ -18,8 +18,9 @@
 <link rel="stylesheet" href="../assets/site.css">
 <script src="../assets/a11y.js"></script>
 <script src="../assets/deco.js"></script>
-<script src="../assets/game.js"></script>
+<script src="../assets/learn.js" defer></script>
 <script data-goatcounter="https://mathswithmsmilica.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="../assets/game.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Science Sort","description":"Sort living things, animals, materials, energy, changes and acids into the right groups.","url":"https://mathswithmsmilica.com/games/science-sort.html","learningResourceType":"Educational game","educationalLevel":"Years 1 to 9","typicalAgeRange":"5-14","about":"Science","isAccessibleForFree":true,"inLanguage":"en","audience":[{"@type":"EducationalAudience","educationalRole":"student"},{"@type":"EducationalAudience","educationalRole":"teacher"}],"isPartOf":{"@id":"https://mathswithmsmilica.com/#site"}}</script>
 </head>
 <body>
@@ -75,7 +76,7 @@ $('bins').onclick=e=>{const b=e.target.closest('.bin');if(!b||lock)return;const 
   if(k===it[2]){lock=true;if(first)score++;placed[k].push(it[0]);b.querySelector('.got').textContent=placed[k].join('');b.classList.add('ok');sfx.ok();
     $('fb').className='fb ok';$('fb').innerHTML=`✔ ${first?'Correct!':'That is right.'}${it[3]?`<small>${esc(it[3])}</small>`:''}`;
     setTimeout(()=>{b.classList.remove('ok');i++;if(i>=list.length)finish();else show()},it[3]?2400:900)}
-  else{first=false;b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),400);sfx.no();$('fb').className='fb no';$('fb').innerHTML=`Not ${esc(SETS[si].bins[k].split(' (')[0].toLowerCase())}. Try again!`}};
+  else{first=false;MM.miss(`${it[0]} ${it[1]}`,SETS[si].bins[k],SETS[si].bins[it[2]],it[3]||'');b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),400);sfx.no();$('fb').className='fb no';$('fb').innerHTML=`Not ${esc(SETS[si].bins[k].split(' (')[0].toLowerCase())}. Try again!`}};
 function finish(){const S=SETS[si];if(best[S.id]==null||score>best[S.id]){best[S.id]=score;store.set('mm-scisort',JSON.stringify(best))}
   store.set('mm-scisort-label',`${Object.keys(best).length}/${SETS.length} topics`);sfx.win();
   GM.show(['setup','play','end'],'end');$('endT').textContent=score===S.items.length?'Perfect sorting! ⭐':'Sorted!';$('endS').textContent=`${score} of ${S.items.length} right first time.`;

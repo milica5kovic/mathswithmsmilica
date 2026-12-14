@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="../assets/site.css">
 <script src="../assets/a11y.js"></script>
 <script src="../assets/deco.js"></script>
+<script src="../assets/learn.js" defer></script>
 <style>
 h1.t{font:800 clamp(26px,4vw,40px)/1.1 Orbitron,sans-serif;margin:0 0 6px}
 .sub{color:var(--soft);margin:0 0 18px}
@@ -103,7 +104,7 @@ let G={},timer=null,ac=null;
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const getBest=()=>{try{return +localStorage.getItem(KEY)||0}catch(e){return 0}};
 const setBest=v=>{try{localStorage.setItem(KEY,v)}catch(e){}};
-function tone(f,d,when=0,type='triangle',vol=.15){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+window.tone=function(f,d,when=0,type='triangle',vol=.15){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
 
 function drawSetup(){
   $('tables').innerHTML=Array.from({length:12},(_,i)=>i+1).map(n=>`<button class="chip" data-n="${n}" aria-pressed="${picked.has(n)}">${n}</button>`).join('');

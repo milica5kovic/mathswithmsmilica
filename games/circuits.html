@@ -18,8 +18,9 @@
 <link rel="stylesheet" href="../assets/site.css">
 <script src="../assets/a11y.js"></script>
 <script src="../assets/deco.js"></script>
-<script src="../assets/game.js"></script>
+<script src="../assets/learn.js" defer></script>
 <script data-goatcounter="https://mathswithmsmilica.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="../assets/game.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Circuit Lab","description":"Will the bulb light? Which circuit is brighter? Close switches and choose conductors to fix circuits.","url":"https://mathswithmsmilica.com/games/circuits.html","learningResourceType":"Educational game","educationalLevel":"Years 4 to 8","typicalAgeRange":"8-13","about":"Science","isAccessibleForFree":true,"inLanguage":"en","audience":[{"@type":"EducationalAudience","educationalRole":"student"},{"@type":"EducationalAudience","educationalRole":"teacher"}],"isPartOf":{"@id":"https://mathswithmsmilica.com/#site"}}</script>
 </head>
 <body>
@@ -114,7 +115,7 @@ $('ans').onclick=e=>{const b=e.target.closest('button');if(!b||!$('next').classL
     why=`A has ${cur.a.cells} cell${cur.a.cells>1?'s':''} and ${cur.a.bulbs} bulb${cur.a.bulbs>1?'s':''}; B has ${cur.b.cells} cell${cur.b.cells>1?'s':''} and ${cur.b.bulbs} bulb${cur.b.bulbs>1?'s':''}. More cells make bulbs brighter; more bulbs share the energy and are dimmer.`;
     if(ok)$('circ').innerHTML=`<div class="cbox"><h3>Circuit A</h3>${svg(cur.a,'a')}</div><div class="cbox"><h3>Circuit B</h3>${svg(cur.b,'b')}</div>`}
   if(ok){if(first)score++;sfx.ok();setFb(`✔ Correct!<small>${why}</small>`,'ok');$('next').classList.remove('hide');$('hudR').textContent=`${k+1} / ${N} · score ${score}`}
-  else{first=false;sfx.no();setFb('Not quite. Look again!<small>Check for gaps, open switches and insulators.</small>','no')}};
+  else{first=false;{const why2=mode==='light'?explain(cur):`A: ${cur.a.cells} cell(s), ${cur.a.bulbs} bulb(s). B: ${cur.b.cells} cell(s), ${cur.b.bulbs} bulb(s). More cells = brighter, more bulbs = dimmer.`;const right2=mode==='light'?(lit(cur)?'Yes, it lights':'No'):(()=>{const A=cur.a.cells/cur.a.bulbs,B=cur.b.cells/cur.b.bulbs;return Math.abs(A-B)<1e-9?'The same':A>B?'Circuit A':'Circuit B'})();MM.miss($('ask').textContent+' (question '+(k+1)+')',b.innerText,right2,why2)}sfx.no();setFb('Not quite. Look again!<small>Check for gaps, open switches and insulators.</small>','no')}};
 $('next').onclick=()=>{k++;if(k>=N){sfx.win();setFb(`⚡ Finished: ${score} / ${N} right first time!`,'ok');$('next').classList.add('hide');$('ans').innerHTML='';
   const b0=store.get('mm-circuit-'+mode);if(!b0||score>parseInt(b0))store.set('mm-circuit-'+mode,`${score}/${N}`);store.set('mm-circuit-label',`${score}/${N}`);return}q()};
 $('go').onclick=()=>{GM.show(['setup','play'],'play');k=0;score=0;N=mode==='fix'?6:10;$('hudL').textContent={light:'Will it light?',bright:'Brighter or dimmer?',fix:'Fix the circuit'}[mode];q()};

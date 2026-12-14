@@ -18,8 +18,9 @@
 <link rel="stylesheet" href="../assets/site.css">
 <script src="../assets/a11y.js"></script>
 <script src="../assets/deco.js"></script>
-<script src="../assets/game.js"></script>
+<script src="../assets/learn.js" defer></script>
 <script data-goatcounter="https://mathswithmsmilica.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="../assets/game.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Maze Quest","description":"Race a maze, unlock maths doors, or program a robot to escape. Three sizes.","url":"https://mathswithmsmilica.com/games/maze.html","learningResourceType":"Educational game","educationalLevel":"Years 1 to 9","typicalAgeRange":"5-14","about":"ICT and computing","isAccessibleForFree":true,"inLanguage":"en","audience":[{"@type":"EducationalAudience","educationalRole":"student"},{"@type":"EducationalAudience","educationalRole":"teacher"}],"isPartOf":{"@id":"https://mathswithmsmilica.com/#site"}}</script>
 </head>
 <body>
@@ -188,7 +189,7 @@ function ask(np){const Q=question();qOpen={np,Q};
   $('qbox').innerHTML=`<div class="q"><div class="qq">${Q.q} = ?</div><div class="ch">${Q.opts.map(o=>`<button data-v="${o}">${o<0?'−'+(-o):o}</button>`).join('')}</div></div>`;
   $('qbox').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(+b.dataset.v===Q.a){sfx.ok();doors.get(np.join()).open=true;qOpen=null;$('qbox').innerHTML='';
       setStat(`🔓 Door open! <span class="lives">${'❤️'.repeat(lives)}</span>`,'ok');pos=np;moves++;trail.push(np);chips();draw();if(pos[0]===goal[0]&&pos[1]===goal[1])win()}
-    else{sfx.no();wrong++;b.classList.add('bad');b.disabled=true;lives--;chips();
+    else{MM.miss(`${Q.q} = ?`,b.textContent,Q.a<0?'−'+(-Q.a):Q.a,'');sfx.no();wrong++;b.classList.add('bad');b.disabled=true;lives--;chips();
       if(lives<=0){done=true;qOpen=null;setStat(`Out of hearts!<small>The answer was ${Q.a}. Try a new maze.</small>`,'no');$('next').classList.remove('hide');return}
       setStat(`Not quite. <span class="lives">${'❤️'.repeat(lives)}</span><small>Try again.</small>`,'no')}})}
 function win(){done=true;burst();const t=Math.round((Date.now()-start)/1000);sfx.win();

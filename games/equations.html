@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="../assets/site.css">
 <script src="../assets/a11y.js"></script>
 <script src="../assets/deco.js"></script>
+<script src="../assets/learn.js" defer></script>
 <script src="../assets/game.js"></script>
 <script data-goatcounter="https://mathswithmsmilica.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Balance Equations","description":"Keep the scale balanced: missing numbers, then one-step and two-step equations with x.","url":"https://mathswithmsmilica.com/games/equations.html","learningResourceType":"Educational game","educationalLevel":"Years 3 to 9","typicalAgeRange":"7-14","about":"Maths","isAccessibleForFree":true,"inLanguage":"en","audience":[{"@type":"EducationalAudience","educationalRole":"student"},{"@type":"EducationalAudience","educationalRole":"teacher"}],"isPartOf":{"@id":"https://mathswithmsmilica.com/#site"}}</script>
@@ -125,7 +126,7 @@ function check(){
   const tilt=right?0:Math.max(-14,Math.min(14,(r-l)*1.5||6));drawScale(0,v);requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=$('scale').querySelector('.beam');if(b)b.style.transform=`rotate(${tilt}deg)`}));
   if(right){G.done=true;G.res[G.i]=G.tries===1;if(G.tries===1)G.score++;sfx.ok();$('fb').innerHTML=`Balanced! ${lv?'x':'□'} = ${G.q.ans}`;finishQ()}
   else{sfx.no();$('fb').innerHTML=`With ${v}, the left side is ${fmtN(l)} and the right side is ${fmtN(r)}. Not balanced!<small>${G.tries>=2?'Look at the steps below.':'Try again.'}</small>`;G.typed='';$('ans').textContent='';
-    if(G.tries>=2)showSteps();if(G.tries>=3){G.done=true;G.res[G.i]=false;$('fb').innerHTML+=`<small>The answer is ${G.q.ans}.</small>`;finishQ()}}
+    if(G.tries>=2)showSteps();if(G.tries>=3){G.done=true;G.res[G.i]=false;MM.miss($('eqn').innerHTML,'',`${lv?'x':'□'} = ${G.q.ans}`,'Do the same thing to both sides until the unknown is on its own.');$('fb').innerHTML+=`<small>The answer is ${G.q.ans}.</small>`;finishQ()}}
 }
 const fmtN=n=>Number.isInteger(n)?String(n).replace('-','−'):n.toFixed(2);
 function showSteps(){$('steps').innerHTML='<b>How to solve it:</b>'+G.q.steps.map(s=>`<div>${s}</div>`).join('');$('steps').classList.remove('hide')}

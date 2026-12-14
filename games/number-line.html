@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="../assets/site.css">
 <script src="../assets/a11y.js"></script>
 <script src="../assets/deco.js"></script>
+<script src="../assets/learn.js" defer></script>
 <script src="../assets/game.js"></script>
 <script data-goatcounter="https://mathswithmsmilica.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Number Line Ninja","description":"Slice the number line in the right place: whole numbers, decimals, negatives and fractions.","url":"https://mathswithmsmilica.com/games/number-line.html","learningResourceType":"Educational game","educationalLevel":"Years 2 to 8","typicalAgeRange":"6-13","about":"Maths","isAccessibleForFree":true,"inLanguage":"en","audience":[{"@type":"EducationalAudience","educationalRole":"student"},{"@type":"EducationalAudience","educationalRole":"teacher"}],"isPartOf":{"@id":"https://mathswithmsmilica.com/#site"}}</script>
@@ -102,7 +103,7 @@ $('line').addEventListener('pointerup',()=>dragging=false);
 $('chk').onclick=()=>{
   if(G.done)return;if(G.pos==null){$('fb').innerHTML='Tap the line to place your marker first.';return}
   G.done=true;const err=Math.abs(G.pos-G.q.v)/(G.q.hi-G.q.lo);const s=err<=.02?3:err<=.05?2:err<=.1?1:0;G.stars+=s;G.res[G.i]=s>=2;
-  s?sfx.ok():sfx.no();draw();
+  s?sfx.ok():sfx.no();draw();if(s<2)MM.miss(`Where does ${G.q.frac?'<span class="frac"><span>'+G.q.frac[0]+'</span><span>'+G.q.frac[1]+'</span></span>':fmt(G.q.v)} go on the line from ${fmt(G.q.lo)} to ${fmt(G.q.hi)}?`,`about ${fmt(+G.pos.toFixed(lv===0?0:2))}`,`${fmt(G.q.v)}`,G.q.frac?`Split each whole into ${G.q.frac[1]} equal parts and count ${G.q.frac[0]}.`:'Find the halfway point first, then count the steps.');
   $('fb').innerHTML=`<span class="stars">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span><br>${s===3?'Ninja precision!':s===2?'Very close!':s===1?'Close!':'Not quite.'}<small>You chose about ${fmt(+G.pos.toFixed(lv===0?0:2))}. The yellow line shows where ${G.q.frac?G.q.frac[0]+'/'+G.q.frac[1]:fmt(G.q.v)} really is.${G.q.frac?` Split each whole into ${G.q.frac[1]} equal parts and count ${G.q.frac[0]}.`:''}</small>`;
   $('sc').textContent=G.stars;$('dots').innerHTML=dots(10,G.i,G.res);$('chk').classList.add('hide');$('next').textContent=G.i+1>=10?'See my stars':'Next';$('next').classList.remove('hide');$('next').focus();
 };

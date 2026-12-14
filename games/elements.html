@@ -18,8 +18,9 @@
 <link rel="stylesheet" href="../assets/site.css">
 <script src="../assets/a11y.js"></script>
 <script src="../assets/deco.js"></script>
-<script src="../assets/game.js"></script>
+<script src="../assets/learn.js" defer></script>
 <script data-goatcounter="https://mathswithmsmilica.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="../assets/game.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Element Hunter","description":"Symbols, names and families of the first 36 elements. Find them on the periodic table.","url":"https://mathswithmsmilica.com/games/elements.html","learningResourceType":"Educational game","educationalLevel":"Years 7 to 9","typicalAgeRange":"11-14","about":"Science","isAccessibleForFree":true,"inLanguage":"en","audience":[{"@type":"EducationalAudience","educationalRole":"student"},{"@type":"EducationalAudience","educationalRole":"teacher"}],"isPartOf":{"@id":"https://mathswithmsmilica.com/#site"}}</script>
 </head>
 <body>
@@ -88,11 +89,11 @@ function q(){first=true;$('next').classList.add('hide');setFb('');$('hudR').text
     else Q={kind:'click',ok:e=>e.c===t,txt:{alkali:'Click any alkali metal (group 1).',halogen:'Click any halogen (group 7).',noble:'Click any noble gas (group 0).',trans:'Click any transition metal.'}[t]};
     $('ask').textContent=Q.txt}}
 $('ans').onclick=e=>{const b=e.target.closest('button');if(!b||!$('next').classList.contains('hide'))return;
-  if(b.dataset.v===Q.a){ok(`${Q.e.s} is ${Q.e.nm}, atomic number ${Q.e.n}.`)}else{first=false;sfx.no();setFb('Not that one. Try again!','no')}};
+  if(b.dataset.v===Q.a){ok(`${Q.e.s} is ${Q.e.nm}, atomic number ${Q.e.n}.`)}else{first=false;MM.miss($('ask').textContent,b.dataset.v,Q.a,`${Q.e.s} is ${Q.e.nm}, atomic number ${Q.e.n}.`);sfx.no();setFb('Not that one. Try again!','no')}};
 $('pt').onclick=e=>{const b=e.target.closest('.el');if(!b||mode==='sym'||!$('next').classList.contains('hide'))return;const el=E.find(x=>x.n===+b.dataset.n);
   const right=mode==='find'?String(el.n)===Q.a:Q.ok(el);
   if(right){b.classList.add('good');if(mode==='find')b.classList.remove('hidden-sym');ok(`${el.nm} (${el.s}): ${CAT[el.c]}, group ${el.g===18?'0 (18)':el.g<=2?el.g:el.g>=13?el.g-10+' ('+el.g+')':el.g}, period ${el.p}.`)}
-  else{first=false;b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),500);sfx.no();setFb(mode==='find'?`That is ${el.nm} (${el.s}). Try again!`:`${el.nm} is a ${CAT[el.c].toLowerCase()}. Try again!`,'no')}};
+  else{first=false;MM.miss($('ask').textContent,`${el.nm} (${el.s})`,mode==='find'?`${Q.e.nm} (${Q.e.s}), group ${Q.e.g}, period ${Q.e.p}`:'See the coloured key: '+$('ask').textContent.replace('Click ','').replace('.',''),`${el.nm} is a ${CAT[el.c].toLowerCase()}.`);b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),500);sfx.no();setFb(mode==='find'?`That is ${el.nm} (${el.s}). Try again!`:`${el.nm} is a ${CAT[el.c].toLowerCase()}. Try again!`,'no')}};
 function ok(why){if(mode==='sym'&&Q.e){const b=document.querySelector(`.el[data-n="${Q.e.n}"]`);if(b){b.classList.add('good');b.classList.remove('hidden-sym')}}if(first)score++;sfx.ok();setFb(`✔ Correct!<small>${why}</small>`,'ok');$('next').classList.remove('hide');$('hudR').textContent=`${k+1} / ${N} · score ${score}`}
 $('next').onclick=()=>{k++;if(k>=N){sfx.win();setFb(`⚗️ Done: ${score} / ${N} first time!`,'ok');$('next').classList.add('hide');const b0=store.get('mm-elements-'+mode);if(!b0||score>parseInt(b0))store.set('mm-elements-'+mode,`${score}/${N}`);store.set('mm-elements-label',`${score}/${N}`);return}q()};
 $('go').onclick=()=>{GM.show(['setup','play'],'play');k=0;score=0;$('hudL').textContent={sym:'Symbols and names',find:'Find it',group:'Groups and families'}[mode];q()};

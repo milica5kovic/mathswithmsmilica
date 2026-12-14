@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="../assets/site.css">
 <script src="../assets/a11y.js"></script>
 <script src="../assets/deco.js"></script>
+<script src="../assets/learn.js" defer></script>
 <style>
 h1.t{font:800 clamp(26px,4vw,40px)/1.1 Orbitron,sans-serif;margin:0 0 6px}
 .sub{color:var(--soft);margin:0 0 18px}
@@ -103,7 +104,7 @@ h1.t{font:800 clamp(26px,4vw,40px)/1.1 Orbitron,sans-serif;margin:0 0 6px}
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
 let ac=null;
-function tone(f,d,when=0,type='triangle',vol=.15){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+window.tone=function(f,d,when=0,type='triangle',vol=.15){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
 const COLS=['#3ee6ff','#ff5fc8','#c6ff3d','#ffd447','#ffb35c'];
 const BUBBLE=c=>`<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="${c}" opacity=".35" stroke="${c}" stroke-width="3"/><ellipse cx="22" cy="20" rx="7" ry="4" fill="#fff" opacity=".7" transform="rotate(-30 22 20)"/></svg>`;
 const GIFT=c=>`<svg viewBox="0 0 60 60"><rect x="8" y="24" width="44" height="30" rx="4" fill="${c}"/><rect x="5" y="16" width="50" height="11" rx="3" fill="${c}" stroke="#10162f" stroke-opacity=".25"/><rect x="27" y="16" width="6" height="38" fill="#fff" opacity=".85"/><path d="M30 16c-6-10-16-8-12-2 3 3 12 2 12 2zm0 0c6-10 16-8 12-2-3 3-12 2-12 2z" fill="#fff" opacity=".9"/></svg>`;

@@ -18,8 +18,9 @@
 <link rel="stylesheet" href="../assets/site.css">
 <script src="../assets/a11y.js"></script>
 <script src="../assets/deco.js"></script>
-<script src="../assets/game.js"></script>
+<script src="../assets/learn.js" defer></script>
 <script data-goatcounter="https://mathswithmsmilica.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="../assets/game.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Mouse Fun","description":"Six mouse games: catch fish, colour in, shape puzzle, right-click gifts, scroll and hover.","url":"https://mathswithmsmilica.com/games/mouse-fun.html","learningResourceType":"Educational game","educationalLevel":"Years 1 to 2","typicalAgeRange":"5-7","about":"ICT and computing","isAccessibleForFree":true,"inLanguage":"en","audience":[{"@type":"EducationalAudience","educationalRole":"student"},{"@type":"EducationalAudience","educationalRole":"teacher"}],"isPartOf":{"@id":"https://mathswithmsmilica.com/#site"}}</script>
 </head>
 <body>
@@ -87,7 +88,7 @@
 </section>
 
 <script>
-const {$,rnd,pick,shuffle,store}=GM;const sfx={ok(){},no(){},win(){},click(){}};
+const {$,rnd,pick,shuffle,store}=GM;const sfx={ok(){window.MM&&MM.correct()},no(){window.MM&&MM.wrong()},win(){window.MM&&MM.finish()},click(){}};
 const KEY='mm-y1mouse';let done={};try{done=JSON.parse(store.get(KEY)||'{}')}catch(e){}
 function speakNow(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.9;const v=speechSynthesis.getVoices().find(v=>/en-GB/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 function speak(t){}

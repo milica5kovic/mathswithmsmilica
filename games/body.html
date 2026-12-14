@@ -18,8 +18,9 @@
 <link rel="stylesheet" href="../assets/site.css">
 <script src="../assets/a11y.js"></script>
 <script src="../assets/deco.js"></script>
-<script src="../assets/game.js"></script>
+<script src="../assets/learn.js" defer></script>
 <script data-goatcounter="https://mathswithmsmilica.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="../assets/game.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Body Explorer","description":"Find the heart, lungs, brain, stomach and kidneys, and learn what each organ does.","url":"https://mathswithmsmilica.com/games/body.html","learningResourceType":"Educational game","educationalLevel":"Years 2 to 7","typicalAgeRange":"6-12","about":"Science","isAccessibleForFree":true,"inLanguage":"en","audience":[{"@type":"EducationalAudience","educationalRole":"student"},{"@type":"EducationalAudience","educationalRole":"teacher"}],"isPartOf":{"@id":"https://mathswithmsmilica.com/#site"}}</script>
 </head>
 <body>
@@ -117,7 +118,7 @@ function q(){first=true;clearMarks();$('next').classList.add('hide');setFb('');c
     const opts=shuffle([list[k],...shuffle(keys.filter(x=>x!==list[k])).slice(0,2)]);$('ans').innerHTML=opts.map(x=>`<button data-o="${x}">The ${O[x].n}</button>`).join('')}}
 function judge(x,el){if(!$('next').classList.contains('hide'))return;const right=x===list[k];
   if(right){if(first)score++;sfx.ok();document.querySelectorAll(`.org[data-o="${x}"]`).forEach(o=>o.classList.add('good'));setFb(`✔ The ${O[x].n}!<small>${O[x].j}</small>`,'ok');$('next').classList.remove('hide');$('hudR').textContent=`${k+1} / ${list.length} · score ${score}`}
-  else{first=false;sfx.no();if(el)document.querySelectorAll(`.org[data-o="${x}"]`).forEach(o=>o.classList.add('bad'));setFb(`That is the ${O[x].n}. Try again!`,'no');setTimeout(clearMarks,700)}}
+  else{first=false;MM.miss(mode==='find'?`Find the ${O[list[k]].n}`:`Which organ: “${O[list[k]].j}”`,`the ${O[x].n}`,`the ${O[list[k]].n}`,O[list[k]].j);sfx.no();if(el)document.querySelectorAll(`.org[data-o="${x}"]`).forEach(o=>o.classList.add('bad'));setFb(`That is the ${O[x].n}. Try again!`,'no');setTimeout(clearMarks,700)}}
 $('orgs').addEventListener('click',e=>{const o=e.target.closest('.org');if(!o||mode!=='find')return;judge(o.dataset.o,o)});
 $('ans').onclick=e=>{const b=e.target.closest('button');if(b)judge(b.dataset.o)};
 $('next').onclick=()=>{k++;if(k>=list.length){sfx.win();setFb(`🫀 All done: ${score} / ${list.length} first time!`,'ok');$('next').classList.add('hide');const b0=store.get('mm-body-'+mode);if(!b0||score>parseInt(b0))store.set('mm-body-'+mode,`${score}/${list.length}`);store.set('mm-body-label',`${score}/${list.length}`);return}q()};

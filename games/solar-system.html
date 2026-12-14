@@ -18,8 +18,9 @@
 <link rel="stylesheet" href="../assets/site.css">
 <script src="../assets/a11y.js"></script>
 <script src="../assets/deco.js"></script>
-<script src="../assets/game.js"></script>
+<script src="../assets/learn.js" defer></script>
 <script data-goatcounter="https://mathswithmsmilica.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="../assets/game.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Solar System Explorer","description":"Put the planets in order from the Sun, then find the largest, hottest and ringed planets.","url":"https://mathswithmsmilica.com/games/solar-system.html","learningResourceType":"Educational game","educationalLevel":"Years 2 to 6","typicalAgeRange":"6-11","about":"Science","isAccessibleForFree":true,"inLanguage":"en","audience":[{"@type":"EducationalAudience","educationalRole":"student"},{"@type":"EducationalAudience","educationalRole":"teacher"}],"isPartOf":{"@id":"https://mathswithmsmilica.com/#site"}}</script>
 </head>
 <body>
@@ -92,14 +93,14 @@ $('pool').onclick=e=>{const b=e.target.closest('.pl');if(!b||mode!=='order'||loc
   if(b.dataset.n===p.n){b.parentElement.remove();$('s'+k).innerHTML=planet(p,'tabindex="-1"')+`<span class="lbl">${p.n}</span>`;sfx.ok();setFb(`✔ ${p.n}<small>${p.f}</small>`,'ok');k++;$('hudR').textContent=`${k} / 8`;
     if(k===8){const st=mist===0?3:mist<=3?2:1;sfx.win();setFb(`🌟 You put all 8 planets in order! ${'⭐'.repeat(st)}${'☆'.repeat(3-st)}<small>Tip: “My Very Easy Method Just Speeds Up Naming” helps you remember.</small>`,'ok');
       const b0=store.get('mm-solar-order');if(!b0||st>parseInt(b0))store.set('mm-solar-order',`${st} stars`);store.set('mm-solar-label',`${st} ⭐ order`)}}
-  else{mist++;sfx.no();setFb(`Not ${b.dataset.n} yet. Which planet is number ${k+1}?`,'no')}};
+  else{mist++;MM.miss(`Planet number ${k+1} from the Sun`,b.dataset.n,p.n,p.f);sfx.no();setFb(`Not ${b.dataset.n} yet. Which planet is number ${k+1}?`,'no')}};
 function startQuiz(){qs=shuffle(QUIZ.slice()).slice(0,10);k=0;score=0;$('hudL').textContent='Planet quiz';$('pool').innerHTML='';
   $('track').innerHTML=P.map(p=>`<div class="slot">${planet(p)}<span class="lbl">${p.n}</span></div>`).join('');askQ()}
 function askQ(){locked=false;first=true;$('ask').textContent=qs[k][0];$('hudR').textContent=`${k+1} / ${qs.length} · score ${score}`;setFb('');$('next').classList.add('hide');$('track').querySelectorAll('.pl').forEach(b=>b.classList.remove('good','bad'))}
 let first=true;
 $('track').onclick=e=>{const b=e.target.closest('.pl');if(!b||mode!=='quiz'||locked)return;const ans=qs[k][1];
   if(b.dataset.n===ans){locked=true;if(first)score++;b.classList.add('good');sfx.ok();setFb(`✔ ${ans}!<small>${P.find(p=>p.n===ans).f}</small>`,'ok');$('next').classList.remove('hide')}
-  else{first=false;b.classList.add('bad');sfx.no();setFb(`That is ${b.dataset.n}. Try again!`,'no')}};
+  else{first=false;MM.miss(qs[k][0],b.dataset.n,ans,P.find(p=>p.n===ans).f);b.classList.add('bad');sfx.no();setFb(`That is ${b.dataset.n}. Try again!`,'no')}};
 $('next').onclick=()=>{k++;if(k>=qs.length){sfx.win();setFb(`🚀 Quiz complete: ${score} / ${qs.length} first time!`,'ok');$('next').classList.add('hide');locked=true;
   const b0=store.get('mm-solar-quiz');if(!b0||score>parseInt(b0))store.set('mm-solar-quiz',`${score}/${qs.length}`);return}askQ()};
 $('go').onclick=()=>{GM.show(['setup','play'],'play');mode==='order'?startOrder():startQuiz()};
