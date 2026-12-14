@@ -1,0 +1,55 @@
+# Maths with Ms. Milica
+
+> Free browser games for Maths, Science and ICT/Computing, Years 1 to 9 (ages 5 to 14), made by a Cambridge-curriculum ICT and Maths teacher in Belgrade. No login, no ads, no personal data. Works on computers, tablets and interactive whiteboards, in class or at home.
+
+Teachers can use the year filter on the home page to find games for one year group. Many games have class modes for the projector (team showdowns, two-player duels).
+
+## Maths
+
+- [Duel Arena](https://mathswithmsmilica.com/games/duel.html): Years 1 to 9. Two players, one keyboard: A S D against J K L. Maths, science or ICT questions.
+- [Clock Master](https://mathswithmsmilica.com/games/clock.html): Years 1 to 6. Read and set the clock, quarter past and to, the 24-hour clock and how long things take.
+- [Money Market](https://mathswithmsmilica.com/games/money.html): Years 1 to 6. Count euro coins, pay the exact price, work out change and find the best deal.
+- [Chess Academy](https://mathswithmsmilica.com/games/chess.html): Years 2 to 9. Learn how each piece moves, solve checkmate puzzles, play the computer or a friend.
+- [Class Showdown](https://mathswithmsmilica.com/games/showdown.html): Years 2 to 6. Two teams, one question, who is fastest? Times tables, maths, science or ICT on the projector.
+- [Times Tables Sprint](https://mathswithmsmilica.com/games/sprint.html): Years 2 to 9. How many can you answer in 60 seconds? Beat your best score and grow your streak.
+- [Fraction Pizza](https://mathswithmsmilica.com/games/fractions.html): Years 2 to 7. Name, compare, simplify and add fractions with pizzas. Shade slices to make equal fractions.
+- [Number Line Ninja](https://mathswithmsmilica.com/games/number-line.html): Years 2 to 8. Slice the number line in the right place: whole numbers, decimals, negatives and fractions.
+- [Division Dash](https://mathswithmsmilica.com/games/division.html): Years 3 to 9. From table facts to remainders and big numbers. Four levels, new questions every time.
+- [Shape Explorer](https://mathswithmsmilica.com/games/shapes.html): Years 3 to 8. Angle types, missing angles, area and perimeter from grids to trapeziums.
+- [Balance Equations](https://mathswithmsmilica.com/games/equations.html): Years 3 to 9. Keep the scale balanced: missing numbers, then one-step and two-step equations with x.
+- [Mental Maths Mix](https://mathswithmsmilica.com/games/mental.html): Years 4 to 9. Quick sums, fractions of amounts and percentages. Choose your topic and level.
+- [Coordinate Battleships](https://mathswithmsmilica.com/games/coordinates.html): Years 4 to 8. Choose (x, y) to find the hidden ships. One quadrant or four, with negative numbers.
+- [STEM Olympiad](https://mathswithmsmilica.com/games/olympiad.html): Years 5 to 9. Competition-style problems in logic, numbers, geometry and science. Different every time you play.
+
+## Science
+
+- [Science Sort](https://mathswithmsmilica.com/games/science-sort.html): Years 1 to 9. Sort living things, animals, materials, energy, changes and acids into the right groups.
+- [Solar System Explorer](https://mathswithmsmilica.com/games/solar-system.html): Years 2 to 6. Put the planets in order from the Sun, then find the largest, hottest and ringed planets.
+- [Body Explorer](https://mathswithmsmilica.com/games/body.html): Years 2 to 7. Find the heart, lungs, brain, stomach and kidneys, and learn what each organ does.
+- [Food Chain Builder](https://mathswithmsmilica.com/games/food-chains.html): Years 3 to 7. Build food chains from producer to top predator, then answer prey and predator questions.
+- [Circuit Lab](https://mathswithmsmilica.com/games/circuits.html): Years 4 to 8. Will the bulb light? Which circuit is brighter? Close switches and choose conductors to fix circuits.
+- [Element Hunter](https://mathswithmsmilica.com/games/elements.html): Years 7 to 9. Symbols, names and families of the first 36 elements. Find them on the periodic table.
+
+## ICT and computing
+
+- [Maze Quest](https://mathswithmsmilica.com/games/maze.html): Years 1 to 9. Race a maze, unlock maths doors, or program a robot to escape. Three sizes.
+- [Mouse Fun](https://mathswithmsmilica.com/games/mouse-fun.html): Years 1 to 2. Six mouse games: catch fish, colour in, shape puzzle, right-click gifts, scroll and hover.
+- [Keyboard Explorer](https://mathswithmsmilica.com/games/keyboard-explorer.html): Years 1 to 3. Five keyboard games: find letters, Space, Enter, Backspace, arrow keys, picture words and your name.
+- [Robot Path](https://mathswithmsmilica.com/games/robot-path.html): Years 1 to 9. Plan the arrows to guide the robot past the rocks to the star. Your first algorithms!
+- [Mouse Master](https://mathswithmsmilica.com/games/mouse-master.html): Years 1 to 4. Pop bubbles, open presents with a double-click and drag fruit into the basket.
+- [Typing Trainer](https://mathswithmsmilica.com/games/typing.html): Years 1 to 9. Learn which finger presses each key: home row, top row, words and sentences.
+- [Loop It](https://mathswithmsmilica.com/games/loop-it.html): Years 3 to 7. Fill in the repeat and turn blocks so the robot draws squares, hexagons, stars and staircases.
+- [Bug Hunter](https://mathswithmsmilica.com/games/bug-hunter.html): Years 3 to 7. Each Scratch program has one bug. Run it, find the broken block and fix it!
+- [Phishing Spotter](https://mathswithmsmilica.com/games/phishing.html): Years 3 to 9. Emails, texts and game chats: is it safe or a scam? Learn the warning signs.
+- [Password Power](https://mathswithmsmilica.com/games/passwords.html): Years 3 to 9. Which password is strongest? Then test made-up passwords in the password lab.
+- [Pixel Art Binary](https://mathswithmsmilica.com/games/pixel-binary.html): Years 3 to 7. Colour the pixels from rows of 1s and 0s to reveal a hidden picture, or draw your own.
+- [Computer Parts Sort](https://mathswithmsmilica.com/games/computer-parts.html): Years 3 to 7. Is it input, output or storage? Sort 12 devices into the right bin.
+- [Shortcut Sprint](https://mathswithmsmilica.com/games/shortcuts.html): Years 3 to 9. Copy, paste, undo, new tab... pick the right keyboard shortcut before time runs out!
+- [Turtle Coder](https://mathswithmsmilica.com/games/turtle.html): Years 4 to 9. Type fd 50 and rt 90 to steer the turtle. Missions with loops and colours, plus a free drawing playground.
+- [Binary Blaster](https://mathswithmsmilica.com/games/binary.html): Years 5 to 9. Flip the switches to turn numbers into binary, or crack the code back into numbers.
+- [Caesar Cipher](https://mathswithmsmilica.com/games/caesar.html): Years 5 to 9. Decode, encode and crack secret messages with a cipher wheel.
+- [Sort It!](https://mathswithmsmilica.com/games/sort-it.html): Years 6 to 9. Be the computer: sort numbers step by step with bubble sort or selection sort.
+- [Logic Gates](https://mathswithmsmilica.com/games/logic-gates.html): Years 7 to 9. AND, OR, NOT, NAND, NOR and XOR: find the output and fill in truth tables.
+- [Predict the Output](https://mathswithmsmilica.com/games/python-output.html): Years 7 to 9. Read the Python code like a computer. What will it print? New code every round.
+- [Hex Colours](https://mathswithmsmilica.com/games/hex-colours.html): Years 7 to 9. Mix red, green and blue to match colours, and convert hex to decimal.
+- [Data Units](https://mathswithmsmilica.com/games/data-units.html): Years 7 to 9. Bits, bytes, KB, MB, GB: convert units, size images and fill a USB stick.
