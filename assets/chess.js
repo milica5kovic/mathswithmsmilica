@@ -104,6 +104,24 @@ Game.prototype.best=function(level){const ms=order(this.moves());if(!ms.length)r
     if(Math.random()<.35)return ms[Math.floor(Math.random()*ms.length)];
     const ok=scored.filter(s=>s[0]>=scored[0][0]-150);return ok[Math.floor(Math.random()*ok.length)][1]}
   const top=scored.filter(s=>s[0]>=scored[0][0]-(level===2?25:5));return top[Math.floor(Math.random()*top.length)][1]};
+/* squares a piece on i attacks (pawns: diagonals only) */
+Game.prototype.attacksFrom=function(i){const b=this.b,p=b[i];if(!p)return[];const t=p.toLowerCase(),r=i>>3,c=i&7,out=[];
+  const on=(rr,cc)=>rr>=0&&rr<8&&cc>=0&&cc<8;
+  if(t==='p'){const dr=isW(p)?-1:1;for(const dc of[-1,1])if(on(r+dr,c+dc))out.push((r+dr)*8+c+dc)}
+  else if(t==='n'){for(const[dr,dc]of[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]])if(on(r+dr,c+dc))out.push((r+dr)*8+c+dc)}
+  else if(t==='k'){for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if((dr||dc)&&on(r+dr,c+dc))out.push((r+dr)*8+c+dc)}
+  else{const dirs=t==='r'?RD:t==='b'?BD:RD.concat(BD);for(const[dr,dc]of dirs){let rr=r+dr,cc=c+dc;while(on(rr,cc)){out.push(rr*8+cc);if(b[rr*8+cc])break;rr+=dr;cc+=dc}}}
+  return out};
+Game.prototype.attackers=function(sq,by){const out=[];for(let i=0;i<64;i++){const p=this.b[i];if(p&&colorOf(p)===by&&this.attacksFrom(i).includes(sq))out.push(i)}return out};
+const PV={p:1,n:3,b:3,r:5,q:9,k:100};
+/* pieces of colour col that can be won: attacked and undefended, or attacked by a cheaper piece */
+Game.prototype.hanging=function(col){const opp=col==='w'?'b':'w',out=[];
+  for(let i=0;i<64;i++){const p=this.b[i];if(!p||colorOf(p)!==col||p.toLowerCase()==='k')continue;
+    const att=this.attackers(i,opp);if(!att.length)continue;const def=this.attackers(i,col);
+    const cheapest=att.reduce((m,a)=>PV[this.b[a].toLowerCase()]<PV[this.b[m].toLowerCase()]?a:m,att[0]);
+    if(!def.length||PV[this.b[cheapest].toLowerCase()]<PV[p.toLowerCase()])out.push({sq:i,piece:p,by:cheapest})}
+  return out};
+Game.prototype.score=function(depth){/* score for side to move, in centipawns */this.nodes=0;return this.search(depth,-1e9,1e9,0)};
 /* mate search for puzzles: returns list of first moves that force mate in n */
 Game.prototype.mateIn=function(n){const res=[];const me=this.turn;
   const forced=(k)=>{/* side to move = attacker; can mate within k */
@@ -114,6 +132,6 @@ Game.prototype.mateIn=function(n){const res=[];const me=this.turn;
     if(!rep.length)ok=this.inCheck();else if(n===1)ok=false;else{ok=true;for(const r of rep){this.make(r);const f=forced(n-1);this.undo();if(!f){ok=false;break}}}
     this.undo();if(ok)res.push(m)}
   return res};
-root.Chess={Game,sqName,sqIdx,colorOf,isW};
+root.Chess={Game,sqName,sqIdx,colorOf,isW,PV};
 if(typeof module!=='undefined')module.exports=root.Chess;
 })(typeof window!=='undefined'?window:globalThis);

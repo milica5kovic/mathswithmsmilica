@@ -18,6 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/site.css">
 <script src="../assets/a11y.js"></script>
+<script src="../assets/deco.js"></script>
 <style>
 h1.t{font:800 clamp(26px,4vw,40px)/1.1 Orbitron,sans-serif;margin:0 0 6px}
 .sub{color:var(--soft);margin:0 0 18px}
@@ -60,6 +61,8 @@ h1.t{font:800 clamp(26px,4vw,40px)/1.1 Orbitron,sans-serif;margin:0 0 6px}
 .bit button{width:100%;aspect-ratio:3/4;max-width:80px;border-radius:14px;border:3px solid var(--line);background:#0d1240;font:700 clamp(28px,5vw,44px) Fredoka,sans-serif;color:var(--soft);transition:background .15s,box-shadow .15s,color .15s}
 .bit button[aria-pressed=true]{background:var(--lime);color:#10162f;border-color:var(--lime);box-shadow:0 0 22px rgba(198,255,61,.55)}
 .bit button:disabled{cursor:default}
+.bulb{width:clamp(30px,5vw,46px);height:auto}.bulb circle{fill:#2a3170;stroke:#4a57b0;stroke-width:2;transition:fill .2s}.bulb .base{fill:#8d96c8}.bulb .base2{stroke:#8d96c8;stroke-width:3;stroke-linecap:round}.bulb .fil{fill:none;stroke:#6a74b8;stroke-width:2}
+.bulb.on circle{fill:#fff27a;stroke:#ffd447;filter:drop-shadow(0 0 10px #ffd447)}.bulb.on .fil{stroke:#ff9d00}
 .total{font:600 20px Fredoka,sans-serif;color:var(--soft)}
 .total b{color:var(--ink)}
 .ans{font:700 clamp(40px,7vw,64px)/1 Fredoka,sans-serif;min-height:1.3em;border-bottom:4px solid var(--cyan);width:min(280px,70%);margin:0 auto;padding-bottom:6px}
@@ -144,7 +147,7 @@ function ask(){
 }
 function drawBits(){
   const v=vals();
-  $('bits').innerHTML=v.map((p,i)=>`<div class="bit"><small>${p}</small><button data-i="${i}" aria-pressed="${G.on[i]}" aria-label="Bit worth ${p}" ${mode==='read'||G.done?'disabled':''}>${G.on[i]?1:0}</button></div>`).join('');
+  $('bits').innerHTML=v.map((p,i)=>`<div class="bit"><svg class="bulb ${G.on[i]?'on':''}" viewBox="0 0 40 52" aria-hidden="true"><circle cx="20" cy="18" r="15"/><path d="M13 30h14v8H13z" class="base"/><path d="M14 40h12M15 44h10" class="base2"/><path d="M15 18q5-6 10 0" class="fil"/></svg><small>${p}</small><button data-i="${i}" aria-pressed="${G.on[i]}" aria-label="Bit worth ${p}" ${mode==='read'||G.done?'disabled':''}>${G.on[i]?1:0}</button></div>`).join('');
   const sum=v.reduce((s,p,i)=>s+(G.on[i]?p:0),0);
   const bin=G.on.map(b=>b?1:0).join('');
   $('total').innerHTML=mode==='make'?(G.done?`Correct answer: <b>${bin}</b> = ${G.v}`:`Your switches add up to <b>${sum}</b>`):`Binary: <b>${bin}</b>`;

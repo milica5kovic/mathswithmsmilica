@@ -17,6 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/site.css">
 <script src="../assets/a11y.js"></script>
+<script src="../assets/deco.js"></script>
 <script src="../assets/game.js"></script>
 </head>
 <body>
@@ -32,10 +33,10 @@
 .legend{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--soft)}.legend span{display:flex;align-items:center;gap:4px}.legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
 .ask{font:700 clamp(22px,3vw,30px) Fredoka,sans-serif;text-align:center;margin:10px 0}
 .big{display:flex;justify-content:center;margin:8px 0}
-.tile{width:130px;height:130px;border-radius:16px;background:#fdfdf7;color:#10162f;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 6px 0 #a9b3e6}
-.tile b{font:800 52px Fredoka,sans-serif;line-height:1}.tile span{font:600 15px Fredoka,sans-serif}.tile small{font:600 13px Fredoka,sans-serif;opacity:.7}
+.tile{width:170px;height:170px;border-radius:16px;background:#fdfdf7;color:#10162f;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 6px 0 #a9b3e6}
+.tile b{font:800 70px Fredoka,sans-serif;line-height:1}.tile span{font:600 15px Fredoka,sans-serif}.tile small{font:600 13px Fredoka,sans-serif;opacity:.7}
 .ans{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
-.ans button{font:700 21px Fredoka,sans-serif;padding:12px 18px;border-radius:14px;border:3px solid var(--line);background:var(--bg2);min-width:130px}
+.ans button{font:700 22px Fredoka,sans-serif;padding:16px 22px;border-radius:16px;border:3px solid var(--line);background:linear-gradient(180deg,#1b2678,#0e1446);box-shadow:0 4px 0 #080b26;min-width:160px}
 .fb{min-height:56px;text-align:center;font:600 19px Fredoka,sans-serif;margin-top:10px}.fb small{display:block;font:16px Nunito,sans-serif;color:var(--soft)}
 .fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
 </style>
@@ -73,7 +74,7 @@ function setFb(h,c){$('fb').className='fb'+(c?' '+c:'');$('fb').innerHTML=h}
 const ALL=()=>E.concat(X);
 function three(right,pool,key){const o=new Set([right[key]]);const p=shuffle(pool.slice());for(const e of p){if(o.size>=3)break;o.add(e[key])}return shuffle([...o])}
 function q(){first=true;$('next').classList.add('hide');setFb('');$('hudR').textContent=`${k+1} / ${N} · score ${score}`;$('big').innerHTML='';$('ans').innerHTML='';
-  if(mode==='sym'){table(false);$('pt').parentElement.style.display='none';$('legend').style.display='none';const pool=ALL();const e=pick(k<6?E.slice(0,20):pool);const dir=Math.random()<.5;
+  if(mode==='sym'){table(true);$('pt').parentElement.style.display='';$('legend').style.display='';const pool=ALL();const e=pick(k<6?E.slice(0,20):pool);const dir=Math.random()<.5;
     Q={a:dir?e.s:e.nm,e};$('ask').textContent=dir?`What is the symbol for ${e.nm}?`:`Which element has the symbol ${e.s}?`;
     $('big').innerHTML=`<div class="tile">${dir?`<span>${e.nm}</span><b>?</b>`:`<b>${e.s}</b><span>?</span>`}<small>${e.n}</small></div>`;
     $('ans').innerHTML=three(e,pool.filter(x=>x.s[0]===e.s[0]||Math.random()<.3),dir?'s':'nm').map(o=>`<button data-v="${o}">${o}</button>`).join('')}
@@ -90,7 +91,7 @@ $('pt').onclick=e=>{const b=e.target.closest('.el');if(!b||mode==='sym'||!$('nex
   const right=mode==='find'?String(el.n)===Q.a:Q.ok(el);
   if(right){b.classList.add('good');if(mode==='find')b.classList.remove('hidden-sym');ok(`${el.nm} (${el.s}): ${CAT[el.c]}, group ${el.g===18?'0 (18)':el.g<=2?el.g:el.g>=13?el.g-10+' ('+el.g+')':el.g}, period ${el.p}.`)}
   else{first=false;b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),500);sfx.no();setFb(mode==='find'?`That is ${el.nm} (${el.s}). Try again!`:`${el.nm} is a ${CAT[el.c].toLowerCase()}. Try again!`,'no')}};
-function ok(why){if(first)score++;sfx.ok();setFb(`✔ Correct!<small>${why}</small>`,'ok');$('next').classList.remove('hide');$('hudR').textContent=`${k+1} / ${N} · score ${score}`}
+function ok(why){if(mode==='sym'&&Q.e){const b=document.querySelector(`.el[data-n="${Q.e.n}"]`);if(b){b.classList.add('good');b.classList.remove('hidden-sym')}}if(first)score++;sfx.ok();setFb(`✔ Correct!<small>${why}</small>`,'ok');$('next').classList.remove('hide');$('hudR').textContent=`${k+1} / ${N} · score ${score}`}
 $('next').onclick=()=>{k++;if(k>=N){sfx.win();setFb(`⚗️ Done: ${score} / ${N} first time!`,'ok');$('next').classList.add('hide');const b0=store.get('mm-elements-'+mode);if(!b0||score>parseInt(b0))store.set('mm-elements-'+mode,`${score}/${N}`);store.set('mm-elements-label',`${score}/${N}`);return}q()};
 $('go').onclick=()=>{GM.show(['setup','play'],'play');k=0;score=0;$('hudL').textContent={sym:'Symbols and names',find:'Find it',group:'Groups and families'}[mode];q()};
 $('menu').onclick=()=>{GM.show(['setup','play'],'setup');bestTxt()};

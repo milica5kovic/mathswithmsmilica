@@ -17,6 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/site.css">
 <script src="../assets/a11y.js"></script>
+<script src="../assets/deco.js"></script>
 <script src="../assets/game.js"></script>
 </head>
 <body>
@@ -27,11 +28,12 @@
 .set{border:3px solid var(--line);background:var(--bg2);border-radius:18px;padding:14px;text-align:left}
 .set[aria-pressed=true]{border-color:var(--cyan);box-shadow:0 0 16px rgba(62,230,255,.35)}
 .set b{display:block;font:700 18px Fredoka,sans-serif}.set span{color:var(--soft);font-size:14px}.set .st{color:var(--gold)}
-.item{background:#fdfdf7;color:#10162f;border-radius:22px;padding:18px;text-align:center;max-width:420px;margin:0 auto 18px;box-shadow:0 8px 0 #a9b3e6}
+.item{background:radial-gradient(circle at 50% 35%,#fff 0,#eef3ff 70%);color:#10162f;border-radius:26px;padding:18px;text-align:center;max-width:420px;margin:0 auto 18px;box-shadow:0 8px 0 #a9b3e6,0 0 40px rgba(62,230,255,.25);animation:pop .35s}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
 .item .em{font-size:clamp(70px,12vw,110px);line-height:1.1}
 .item .nm{font:700 clamp(24px,3.4vw,32px) Fredoka,sans-serif}
 .bins{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
-.bin{min-height:96px;border-radius:18px;border:3px dashed var(--line);background:var(--bg2);font:700 clamp(17px,2vw,21px) Fredoka,sans-serif;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.bin{min-height:110px;border-radius:18px;border:3px dashed color-mix(in srgb,var(--bc) 70%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--bc) 22%,#121848),#0e1446);font:700 clamp(17px,2vw,21px) Fredoka,sans-serif;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .bin:hover{border-color:var(--cyan)}
 .bin .got{font-size:22px;letter-spacing:2px;line-height:1.2;min-height:24px}
 .bin.ok{border-style:solid;border-color:var(--ok)}.bin.bad{border-style:solid;border-color:var(--bad);animation:sh .3s}
@@ -65,7 +67,7 @@ const qs=new URLSearchParams(location.search).get('set');if(qs){const k=SETS.fin
 function drawSets(){$('sets').innerHTML=SETS.map((s,k)=>`<button class="set" data-k="${k}" aria-pressed="${k===si}"><b>${esc(s.t)}</b><span>${s.y}${best[s.id]!=null?` · <span class="st">best ${best[s.id]}/${s.items.length}</span>`:''}</span></button>`).join('')}
 $('sets').onclick=e=>{const b=e.target.closest('.set');if(!b)return;si=+b.dataset.k;drawSets()};drawSets();
 function start(){const S=SETS[si];list=shuffle(S.items.slice());i=0;score=0;placed=S.bins.map(()=>[]);GM.show(['setup','play','end'],'play');$('hudL').textContent=S.t;
-  $('bins').innerHTML=S.bins.map((b,k)=>`<button class="bin" data-k="${k}">${esc(b)}<span class="got"></span></button>`).join('');show()}
+  const BC=['#ff5fc8','#3ee6ff','#c6ff3d','#ffd447','#a47bff'];$('bins').innerHTML=S.bins.map((b,k)=>`<button class="bin" data-k="${k}" style="--bc:${BC[k]}">${esc(b)}<span class="got"></span></button>`).join('');show()}
 function show(){first=true;lock=false;const it=list[i];$('item').innerHTML=`<div class="em">${it[0]}</div><div class="nm">${esc(it[1])}</div>`;$('hudR').textContent=`${i+1} / ${list.length} · score ${score}`;$('fb').innerHTML='<small>Click the group it belongs to.</small>';$('fb').className='fb'}
 $('bins').onclick=e=>{const b=e.target.closest('.bin');if(!b||lock)return;const k=+b.dataset.k,it=list[i];
   if(k===it[2]){lock=true;if(first)score++;placed[k].push(it[0]);b.querySelector('.got').textContent=placed[k].join('');b.classList.add('ok');sfx.ok();

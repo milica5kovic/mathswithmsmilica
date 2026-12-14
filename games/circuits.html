@@ -17,6 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/site.css">
 <script src="../assets/a11y.js"></script>
+<script src="../assets/deco.js"></script>
 <script src="../assets/game.js"></script>
 </head>
 <body>
@@ -24,12 +25,12 @@
 <main class="wrap">
 <style>
 .cards2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
-.cbox{background:#fdfdf7;border-radius:20px;padding:10px;color:#10162f;text-align:center}
+.cbox{background:linear-gradient(#e9f1ff 1px,transparent 1px) 0 0/20px 20px,linear-gradient(90deg,#e9f1ff 1px,#fdfdf7 1px) 0 0/20px 20px;border-radius:20px;padding:10px;color:#10162f;text-align:center;box-shadow:0 8px 0 #a9b3e6}
 .cbox h3{margin:4px 0;font:700 20px Fredoka,sans-serif}
 .cbox svg{width:100%;max-width:460px;height:auto}
 .ask{font:700 clamp(22px,3vw,30px) Fredoka,sans-serif;text-align:center;margin:8px 0 14px}
 .ans{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px}
-.ans button{font:700 22px Fredoka,sans-serif;min-width:130px;padding:14px 18px;border-radius:16px;border:3px solid var(--line);background:var(--bg2)}
+.ans button{font:700 22px Fredoka,sans-serif;min-width:150px;padding:16px 20px;border-radius:16px;border:3px solid var(--line);background:linear-gradient(180deg,#1b2678,#0e1446);box-shadow:0 4px 0 #080b26}
 .ans button:hover{border-color:var(--cyan)}
 .fb{min-height:60px;text-align:center;font:600 20px Fredoka,sans-serif;margin-top:12px}.fb small{display:block;font:16px Nunito,sans-serif;color:var(--soft)}
 .fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
@@ -74,7 +75,7 @@ function svg(c,id,plain){const parts=[];for(let i=0;i<c.cells;i++)parts.push({t:
   let g='';const W=34;
   /* wires with gaps around parts */
   const top=P.filter(p=>p.y===40).sort((a,b)=>a.x-b.x),bot=P.filter(p=>p.y===190).sort((a,b)=>a.x-b.x);
-  const seg=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#10162f" stroke-width="4" stroke-linecap="round"/>`;
+  const seg=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#c8641e" stroke-width="5" stroke-linecap="round"/>`;
   const edge=(list,y)=>{let x=40;let s='';for(const p of list){s+=seg(x,y,p.x-W,y);x=p.x+W}s+=seg(x,y,360,y);return s};
   g+=edge(top,40)+edge(bot,190)+seg(40,40,40,190)+seg(360,40,360,190);
   for(const p of P){const x=p.x,y=p.y;
