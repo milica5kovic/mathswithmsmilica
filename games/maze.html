@@ -25,14 +25,23 @@
 <main class="wrap">
 <style>
 .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
-.mode{border:3px solid var(--line);background:var(--bg2);border-radius:20px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:6px}
-.mode[aria-pressed=true]{border-color:var(--cyan);box-shadow:0 0 18px rgba(62,230,255,.35)}
+.mode{border:3px solid var(--line);background:linear-gradient(160deg,#1f2a7a,#141b52);border-radius:22px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:6px;box-shadow:0 5px 0 #080b26;transition:transform .15s}
+.mode:hover{transform:translateY(-3px)}
+.mode .pic{width:100%;height:auto;border-radius:14px}
+.sizes .opt{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center}.sizes .opt b,.sizes .opt span{grid-column:2}
+.mini{grid-row:1/3;width:46px;height:46px;border-radius:10px;background:#0b1040;border:2px solid #3ee6ff;background-image:linear-gradient(#3ee6ff 2px,transparent 2px),linear-gradient(90deg,#3ee6ff 2px,transparent 2px);background-size:calc(100% / var(--n)) calc(100% / var(--n));opacity:.9}
+#topic .opt b.big{font:800 26px Fredoka,sans-serif;color:var(--gold)}
+.mode[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 22px rgba(255,212,71,.4),0 5px 0 #080b26}
 .mode .em{font-size:44px;line-height:1}.mode b{font:700 20px Fredoka,sans-serif}.mode span{color:var(--soft);font-size:15px}
 .play{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(16px,3vw,28px);align-items:start}
 .hud{grid-column:1/-1}
-#cv{display:block;width:100%;max-width:620px;aspect-ratio:1;margin:0 auto;border-radius:16px;background:#0b0f2a;touch-action:none}
+#cv{display:block;width:100%;aspect-ratio:1;border-radius:14px;background:#0b0f2a;touch-action:none}
+.cwrap{position:relative;max-width:620px;margin:0 auto;padding:10px;border-radius:24px;background:linear-gradient(145deg,#2c3a94,#121848);box-shadow:0 14px 34px #0009,0 0 30px rgba(62,230,255,.25)}
+.card{background:linear-gradient(160deg,#1f2a7a,#141b52);border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.burst{position:absolute;inset:0;pointer-events:none;overflow:hidden}.burst i{position:absolute;left:50%;top:50%;font-style:normal;font-size:30px;animation:fly 1.3s ease-out forwards}@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(200deg);opacity:0}}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.chips span{font:700 16px Fredoka,sans-serif;background:#0a0e2c;border:2px solid var(--line);border-radius:12px;padding:4px 12px}
 .pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,64px);gap:8px;justify-content:center;margin-top:14px}
-.pad button{font-size:28px;border-radius:14px;border:2px solid var(--line);background:var(--bg2)}
+.pad button{font-size:26px;border-radius:16px;border:2px solid var(--line);background:linear-gradient(180deg,#1b2678,#0e1446);box-shadow:0 4px 0 #080b26}.pad button:active{transform:translateY(3px);box-shadow:0 1px 0 #080b26}
 .pad .u{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
 .stat{font:700 22px Fredoka,sans-serif;min-height:58px}.stat small{display:block;font:16px Nunito,sans-serif;color:var(--soft)}
 .stat.ok{color:var(--ok)}.stat.no{color:var(--bad)}
@@ -55,23 +64,23 @@
   <h1 class="t">Maze Quest</h1>
   <p class="sub">Three kinds of maze: race through it, unlock maths doors, or write a program to guide the robot.</p>
   <div class="modes" id="modes">
-    <button class="mode" data-m="classic" aria-pressed="true"><span class="em">🏃</span><b>Classic maze</b><span>Arrow keys, buttons or swipe. Beat your time.</span></button>
-    <button class="mode" data-m="maths" aria-pressed="false"><span class="em">🔐</span><b>Maths maze</b><span>Answer the question to open each door.</span></button>
-    <button class="mode" data-m="code" aria-pressed="false"><span class="em">🤖</span><b>Coding maze</b><span>Plan the robot's moves, then press Run.</span></button>
+    <button class="mode" data-m="classic" aria-pressed="true"><svg class="pic" viewBox="0 0 120 80"><rect x="4" y="4" width="112" height="72" rx="12" fill="#0b1040"/><path d="M14 14H66M86 14h20v52M14 14v52h30M44 34H86v32M64 34V52" fill="none" stroke="#3ee6ff" stroke-width="5" stroke-linecap="round"/><path d="M24 24h28v20h22" fill="none" stroke="#c6ff3d" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/><circle cx="24" cy="24" r="7" fill="#c6ff3d"/><circle cx="22" cy="22" r="1.4" fill="#10162f"/><circle cx="27" cy="22" r="1.4" fill="#10162f"/><circle cx="96" cy="56" r="9" fill="#ffd447"/><text x="96" y="60" font-size="11" text-anchor="middle">🏁</text></svg><b>Classic maze</b><span>Race to the flag and grab the stars. Beat your time!</span></button>
+    <button class="mode" data-m="maths" aria-pressed="false"><svg class="pic" viewBox="0 0 120 80"><rect x="4" y="4" width="112" height="72" rx="12" fill="#0b1040"/><path d="M14 14H106V66H14ZM50 14V46M78 34V66" fill="none" stroke="#3ee6ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="56" y="38" width="18" height="22" rx="4" fill="#ff5fc8"/><rect x="61" y="45" width="8" height="7" rx="1.5" fill="#ffd447"/><path d="M62 45v-3a3 3 0 0 1 6 0v3" fill="none" stroke="#ffd447" stroke-width="1.8"/><rect x="20" y="22" width="26" height="14" rx="4" fill="#fdfdf7"/><text x="33" y="32.5" font-size="9" font-weight="700" font-family="Fredoka" text-anchor="middle" fill="#10162f">7×8</text></svg><b>Maths maze</b><span>Answer the question to open each locked door.</span></button>
+    <button class="mode" data-m="code" aria-pressed="false"><svg class="pic" viewBox="0 0 120 80"><rect x="4" y="4" width="112" height="72" rx="12" fill="#0b1040"/><rect x="18" y="22" width="34" height="30" rx="8" fill="#3ee6ff"/><path d="M35 22v-8" stroke="#3ee6ff" stroke-width="3"/><circle cx="35" cy="12" r="3.5" fill="#ff5fc8"/><circle cx="28" cy="35" r="4" fill="#10162f"/><circle cx="42" cy="35" r="4" fill="#10162f"/><rect x="28" y="43" width="14" height="3" rx="1.5" fill="#10162f"/><g font-family="Fredoka" font-weight="700" font-size="11" fill="#fff"><rect x="62" y="16" width="44" height="16" rx="5" fill="#4c97ff"/><text x="84" y="28" text-anchor="middle">→ 3</text><rect x="62" y="36" width="44" height="16" rx="5" fill="#4c97ff"/><text x="84" y="48" text-anchor="middle">↓ 2</text><rect x="62" y="56" width="44" height="16" rx="5" fill="#ffd447"/><text x="84" y="68" text-anchor="middle" fill="#10162f">▶ Run</text></g></svg><b>Coding maze</b><span>Plan the robot's moves with arrow blocks, then press Run.</span></button>
   </div>
   <span class="lab">Size</span>
-  <div class="opts" id="size">
-    <button class="opt" data-v="7" aria-pressed="true"><b>Small</b><span>Years 1 to 3</span></button>
-    <button class="opt" data-v="11" aria-pressed="false"><b>Medium</b><span>Years 4 to 6</span></button>
-    <button class="opt" data-v="15" aria-pressed="false"><b>Large</b><span>Years 7 to 9</span></button>
+  <div class="opts sizes" id="size">
+    <button class="opt" data-v="7" aria-pressed="true"><i class="mini" style="--n:3"></i><b>Small</b><span>Years 1 to 3</span></button>
+    <button class="opt" data-v="11" aria-pressed="false"><i class="mini" style="--n:5"></i><b>Medium</b><span>Years 4 to 6</span></button>
+    <button class="opt" data-v="15" aria-pressed="false"><i class="mini" style="--n:7"></i><b>Large</b><span>Years 7 to 9</span></button>
   </div>
   <div id="topicBox" class="hide">
     <span class="lab">Maths questions</span>
     <div class="opts" id="topic">
-      <button class="opt" data-v="add" aria-pressed="true"><b>+ and −</b><span>Within 20</span></button>
-      <button class="opt" data-v="add100" aria-pressed="false"><b>+ and −</b><span>Within 100</span></button>
-      <button class="opt" data-v="times" aria-pressed="false"><b>× and ÷</b><span>Tables to 12</span></button>
-      <button class="opt" data-v="mixed" aria-pressed="false"><b>Mixed</b><span>Order of operations, negatives</span></button>
+      <button class="opt" data-v="add" aria-pressed="true"><b class="big">+ −</b><b>Up to 20</b><span>Years 1 to 3</span></button>
+      <button class="opt" data-v="add100" aria-pressed="false"><b class="big">+ −</b><b>Up to 100</b><span>Years 2 to 4</span></button>
+      <button class="opt" data-v="times" aria-pressed="false"><b class="big">× ÷</b><b>Tables to 12</b><span>Years 3 to 6</span></button>
+      <button class="opt" data-v="mixed" aria-pressed="false"><b class="big">( ) −</b><b>Mixed</b><span>Order of operations, negatives</span></button>
     </div>
   </div>
   <div class="row"><button class="btn" id="go">Start</button><span class="best" id="bestTxt"></span></div>
@@ -79,10 +88,10 @@
 
 <section class="panel play hide" id="play">
   <div class="hud"><span id="hudL"></span><span id="hudR"></span></div>
-  <div><canvas id="cv" width="800" height="800" aria-label="Maze"></canvas>
+  <div><div class="cwrap" id="cwrap"><canvas id="cv" width="800" height="800" aria-label="Maze"></canvas></div>
     <div class="pad" id="pad"><button class="u" data-d="U" aria-label="Up">⬆️</button><button class="l" data-d="L" aria-label="Left">⬅️</button><button class="d" data-d="D" aria-label="Down">⬇️</button><button class="r" data-d="R" aria-label="Right">➡️</button></div></div>
   <div>
-    <div class="stat" id="stat" aria-live="polite"></div>
+    <div class="card"><div class="stat" id="stat" aria-live="polite"></div><div class="chips" id="chips"></div></div>
     <div id="qbox"></div>
     <div id="codeBox" class="hide">
       <div class="prog" id="prog"></div>
@@ -96,7 +105,7 @@
 
 <script>
 const {$,rnd,pick,shuffle,sfx,store}=GM;
-let mode='classic',SZ=7,N=7,topic='add',M=null,pos=null,goal=null,doors=new Map(),start=0,moves=0,busy=false,done=false,lives=3,prog=[],trail=[],qOpen=null,wrong=0;
+let gems=new Set(),N0gems=0,mode='classic',SZ=7,N=7,topic='add',M=null,pos=null,goal=null,doors=new Map(),start=0,moves=0,busy=false,done=false,lives=3,prog=[],trail=[],qOpen=null,wrong=0;
 const DIRS={U:[0,-1,0],R:[1,0,1],D:[0,1,2],L:[-1,0,3]};
 $('modes').onclick=e=>{const b=e.target.closest('.mode');if(!b)return;mode=b.dataset.m;$('modes').querySelectorAll('.mode').forEach(x=>x.setAttribute('aria-pressed',x===b));$('topicBox').classList.toggle('hide',mode!=='maths');bestTxt()};
 for(const id of ['size','topic'])$(id).onclick=e=>{const b=e.target.closest('.opt');if(!b)return;$(id).querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b));if(id==='size')SZ=+b.dataset.v;else topic=b.dataset.v;bestTxt()};
@@ -127,45 +136,59 @@ function question(){let q,a;
   return {q,a,opts:shuffle([...opts])}}
 /* ---- drawing ---- */
 const cv=$('cv'),ctx=cv.getContext('2d');
-function draw(robotAt){const n=N,S=800/n;ctx.fillStyle='#0b0f2a';ctx.fillRect(0,0,800,800);
-  ctx.fillStyle='rgba(62,230,255,.10)';for(const [x,y] of trail)ctx.fillRect(x*S+2,y*S+2,S-4,S-4);
-  ctx.font=`${S*.62}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillText('🏁',goal[0]*S+S/2,goal[1]*S+S/2+2);
-  for(const [k,d] of doors){if(d.open)continue;const [x,y]=k.split(',').map(Number);ctx.fillStyle='#ff5fc8';ctx.fillRect(x*S+S*.15,y*S+S*.15,S*.7,S*.7);ctx.fillText('🔒',x*S+S/2,y*S+S/2+2)}
-  ctx.strokeStyle='#3ee6ff';ctx.lineWidth=Math.max(3,S*.09);ctx.lineCap='round';ctx.beginPath();
-  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const w=M[y][x],X=x*S,Y=y*S;
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function avatar(cx,cy,S,robot){const r=S*.32;ctx.save();ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=8;ctx.shadowOffsetY=3;
+  if(robot){ctx.fillStyle='#3ee6ff';rr(cx-r,cy-r*.85,2*r,1.7*r,r*.35);ctx.fill();ctx.shadowColor='transparent';ctx.strokeStyle='#3ee6ff';ctx.lineWidth=Math.max(2,S*.04);ctx.beginPath();ctx.moveTo(cx,cy-r*.85);ctx.lineTo(cx,cy-r*1.25);ctx.stroke();ctx.fillStyle='#ff5fc8';ctx.beginPath();ctx.arc(cx,cy-r*1.3,r*.18,0,7);ctx.fill();
+    ctx.fillStyle='#10162f';ctx.beginPath();ctx.arc(cx-r*.38,cy-r*.1,r*.2,0,7);ctx.arc(cx+r*.38,cy-r*.1,r*.2,0,7);ctx.fill();ctx.fillRect(cx-r*.35,cy+r*.35,r*.7,r*.14)}
+  else{ctx.fillStyle='#c6ff3d';ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();ctx.shadowColor='transparent';ctx.fillStyle='#10162f';ctx.beginPath();ctx.arc(cx-r*.35,cy-r*.15,r*.13,0,7);ctx.arc(cx+r*.35,cy-r*.15,r*.13,0,7);ctx.fill();
+    ctx.strokeStyle='#10162f';ctx.lineWidth=Math.max(1.5,r*.12);ctx.lineCap='round';ctx.beginPath();ctx.arc(cx,cy+r*.05,r*.4,.2*Math.PI,.8*Math.PI);ctx.stroke();ctx.fillStyle='#ff8fc8';ctx.globalAlpha=.7;ctx.beginPath();ctx.arc(cx-r*.62,cy+r*.22,r*.14,0,7);ctx.arc(cx+r*.62,cy+r*.22,r*.14,0,7);ctx.fill()}
+  ctx.restore()}
+function draw(robotAt){const n=N,S=800/n;
+  const bg=ctx.createLinearGradient(0,0,800,800);bg.addColorStop(0,'#141c5c');bg.addColorStop(1,'#0a0e2c');ctx.fillStyle=bg;ctx.fillRect(0,0,800,800);
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if((x+y)%2){ctx.fillStyle='rgba(62,230,255,.04)';ctx.fillRect(x*S,y*S,S,S)}
+  ctx.fillStyle='rgba(198,255,61,.18)';rr(S*.12,S*.12,S*.76,S*.76,S*.18);ctx.fill();
+  if(trail.length>1){ctx.strokeStyle='rgba(198,255,61,.45)';ctx.lineWidth=Math.max(2,S*.07);ctx.setLineDash([S*.06,S*.16]);ctx.lineCap='round';ctx.beginPath();trail.forEach(([x,y],i)=>i?ctx.lineTo(x*S+S/2,y*S+S/2):ctx.moveTo(x*S+S/2,y*S+S/2));ctx.stroke();ctx.setLineDash([])}
+  const gx=goal[0]*S+S/2,gy=goal[1]*S+S/2,gr=ctx.createRadialGradient(gx,gy,2,gx,gy,S*.48);gr.addColorStop(0,'rgba(255,212,71,.95)');gr.addColorStop(1,'rgba(255,212,71,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(gx,gy,S*.48,0,7);ctx.fill();
+  ctx.font=`${S*.5}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🏁',gx,gy+2);
+  for(const k of gems){const [x,y]=k.split(',').map(Number);ctx.font=`${S*.46}px serif`;ctx.fillText('⭐',x*S+S/2,y*S+S/2+2)}
+  for(const [k,d] of doors){if(d.open)continue;const [x,y]=k.split(',').map(Number);const g2=ctx.createLinearGradient(0,y*S,0,y*S+S);g2.addColorStop(0,'#ff7ad3');g2.addColorStop(1,'#c2359a');ctx.fillStyle=g2;rr(x*S+S*.14,y*S+S*.14,S*.72,S*.72,S*.14);ctx.fill();ctx.font=`${S*.42}px serif`;ctx.fillText('🔒',x*S+S/2,y*S+S/2+2)}
+  const walls=()=>{ctx.beginPath();for(let y=0;y<n;y++)for(let x=0;x<n;x++){const w=M[y][x],X=x*S,Y=y*S;
     if(w[0]){ctx.moveTo(X,Y);ctx.lineTo(X+S,Y)}if(w[3]){ctx.moveTo(X,Y);ctx.lineTo(X,Y+S)}
-    if(y===n-1&&w[2]){ctx.moveTo(X,Y+S);ctx.lineTo(X+S,Y+S)}if(x===n-1&&w[1]){ctx.moveTo(X+S,Y);ctx.lineTo(X+S,Y+S)}}
-  ctx.stroke();
-  const p=robotAt||pos;ctx.fillText(mode==='code'?'🤖':'🧑‍🚀',p[0]*S+S/2,p[1]*S+S/2+2)}
+    if(y===n-1&&w[2]){ctx.moveTo(X,Y+S);ctx.lineTo(X+S,Y+S)}if(x===n-1&&w[1]){ctx.moveTo(X+S,Y);ctx.lineTo(X+S,Y+S)}}ctx.stroke()};
+  ctx.lineCap='round';ctx.save();ctx.shadowColor='#3ee6ff';ctx.shadowBlur=14;ctx.strokeStyle='#2aa8d8';ctx.lineWidth=Math.max(5,S*.16);walls();ctx.restore();
+  ctx.strokeStyle='#c9f7ff';ctx.lineWidth=Math.max(2,S*.06);walls();
+  const p=robotAt||pos;avatar(p[0]*S+S/2,p[1]*S+S/2,S,mode==='code')}
+function burst(){const b=document.createElement('div');b.className='burst';b.innerHTML=Array.from({length:18},()=>`<i style="--x:${Math.round(Math.random()*520-260)}px;--y:${Math.round(Math.random()*520-260)}px">${['⭐','✨','🎉','🏁'][Math.floor(Math.random()*4)]}</i>`).join('');$('cwrap').appendChild(b);setTimeout(()=>b.remove(),1400)}
+function chips(){const c=[];if(mode==='classic')c.push(`⭐ ${N0gems-gems.size} / ${N0gems}`);if(mode==='maths')c.push('❤️'.repeat(Math.max(0,lives))||'💔',`🔓 ${[...doors.values()].filter(d=>d.open).length} / ${doors.size}`);if(mode!=='code')c.push(`👣 ${moves}`);$('chips').innerHTML=c.map(x=>`<span>${x}</span>`).join('')}
 function setStat(h,c){const s=$('stat');s.className='stat'+(c?' '+c:'');s.innerHTML=h}
 /* ---- game ---- */
-function newMaze(){N=mode==='code'?{7:5,11:7,15:9}[SZ]:SZ;M=gen(N);pos=[0,0];goal=[N-1,N-1];doors=new Map();trail=[[0,0]];moves=0;done=false;busy=false;lives=3;wrong=0;prog=[];qOpen=null;$('qbox').innerHTML='';$('next').classList.add('hide');
+function newMaze(){N=mode==='code'?{7:5,11:7,15:9}[SZ]:SZ;M=gen(N);pos=[0,0];goal=[N-1,N-1];doors=new Map();trail=[[0,0]];moves=0;done=false;busy=false;lives=3;wrong=0;prog=[];qOpen=null;$('qbox').innerHTML='';$('next').classList.add('hide');gems=new Set();
+  if(mode==='classic'){const k=N===7?3:N===11?5:7;let t=0;while(gems.size<k&&t<500){t++;const x=rnd(0,N-1),y=rnd(0,N-1);if((x||y)&&!(x===N-1&&y===N-1))gems.add(x+','+y)}}N0gems=gems.size;
   if(mode==='maths'){const p=path(pos,goal);const k=N===7?3:N===11?5:7;for(let i=1;i<=k;i++){const c=p[Math.round(i*(p.length-1)/(k+1))];doors.set(c.join(),{open:false})}}
   start=Date.now();
   $('codeBox').classList.toggle('hide',mode!=='code');$('pad').classList.toggle('hide',mode==='code');
   $('hudL').textContent={classic:'Classic maze',maths:'Maths maze',code:'Coding maze'}[mode]+` · ${N} × ${N}`;
-  if(mode==='classic')setStat('Reach the 🏁 flag!<small>Use the arrow keys, the buttons, or swipe on the maze.</small>');
-  if(mode==='maths')setStat(`Reach the 🏁 flag! <span class="lives">${'❤️'.repeat(lives)}</span><small>Walk into a 🔒 door and answer the question to open it.</small>`);
+  if(mode==='classic')setStat('Reach the 🏁 flag and grab the ⭐ stars!<small>Use the arrow keys, the buttons, or swipe on the maze.</small>');
+  if(mode==='maths')setStat(`Reach the 🏁 flag!<small>Walk into a 🔒 door and answer the question to open it.</small>`);
   if(mode==='code'){setStat('Build a program to take the robot to 🏁.<small>The robot stops if it bumps into a wall.</small>');drawProg()}
-  draw();tick()}
+  chips();draw();tick()}
 let tmr=null;function tick(){clearInterval(tmr);if(mode==='code'){$('hudR').textContent='';return}tmr=setInterval(()=>{if(done)return;$('hudR').textContent=`⏱ ${((Date.now()-start)/1000).toFixed(0)} s`},500)}
 function can(p,d){const [dx,dy,k]=DIRS[d];return !M[p[1]][p[0]][k]}
 function step(d){if(done||busy||qOpen||mode==='code')return;if(!can(pos,d)){sfx.no&&sfx.no();return}
   const np=[pos[0]+DIRS[d][0],pos[1]+DIRS[d][1]];const dk=doors.get(np.join());
   if(dk&&!dk.open){ask(np);return}
-  pos=np;moves++;if(!trail.some(t=>t[0]===np[0]&&t[1]===np[1]))trail.push(np);sfx.click&&sfx.click();draw();if(pos[0]===goal[0]&&pos[1]===goal[1])win()}
+  pos=np;moves++;trail.push(np);if(gems.delete(np.join())){sfx.ok&&sfx.ok()}else sfx.click&&sfx.click();chips();draw();if(pos[0]===goal[0]&&pos[1]===goal[1])win()}
 function ask(np){const Q=question();qOpen={np,Q};
   $('qbox').innerHTML=`<div class="q"><div class="qq">${Q.q} = ?</div><div class="ch">${Q.opts.map(o=>`<button data-v="${o}">${o<0?'−'+(-o):o}</button>`).join('')}</div></div>`;
   $('qbox').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(+b.dataset.v===Q.a){sfx.ok();doors.get(np.join()).open=true;qOpen=null;$('qbox').innerHTML='';
-      setStat(`🔓 Door open! <span class="lives">${'❤️'.repeat(lives)}</span>`,'ok');pos=np;moves++;trail.push(np);draw();if(pos[0]===goal[0]&&pos[1]===goal[1])win()}
-    else{sfx.no();wrong++;b.classList.add('bad');b.disabled=true;lives--;
+      setStat(`🔓 Door open! <span class="lives">${'❤️'.repeat(lives)}</span>`,'ok');pos=np;moves++;trail.push(np);chips();draw();if(pos[0]===goal[0]&&pos[1]===goal[1])win()}
+    else{sfx.no();wrong++;b.classList.add('bad');b.disabled=true;lives--;chips();
       if(lives<=0){done=true;qOpen=null;setStat(`Out of hearts!<small>The answer was ${Q.a}. Try a new maze.</small>`,'no');$('next').classList.remove('hide');return}
       setStat(`Not quite. <span class="lives">${'❤️'.repeat(lives)}</span><small>Try again.</small>`,'no')}})}
-function win(){done=true;const t=Math.round((Date.now()-start)/1000);sfx.win();
+function win(){done=true;burst();const t=Math.round((Date.now()-start)/1000);sfx.win();
   if(mode==='code'){const opt=optimal();const st=prog.length<=opt?3:prog.length<=opt+2?2:1;setStat(`🏁 You made it! ${'⭐'.repeat(st)}${'☆'.repeat(3-st)}<small>Your program used ${prog.length} blocks. The shortest uses ${opt}.</small>`,'ok');
     const b=store.get(KEY());const cur=b?+b.split(' ')[0]:0;if(st>cur)store.set(KEY(),`${st} stars`)}
-  else{setStat(`🏁 You made it in ${t} seconds!<small>${moves} steps${mode==='maths'?`, ${wrong} wrong answer${wrong===1?'':'s'}`:''}</small>`,'ok');
+  else{setStat(`🏁 You made it in ${t} seconds!<small>${mode==='classic'?`${N0gems-gems.size} of ${N0gems} stars, `:''}${moves} steps${mode==='maths'?`, ${wrong} wrong answer${wrong===1?'':'s'}`:''}</small>`,'ok');
     const b=store.get(KEY());if(!b||t<parseInt(b))store.set(KEY(),`${t} s`)}
   $('next').classList.remove('hide');bestTxt()}
 document.addEventListener('keydown',e=>{if($('play').classList.contains('hide'))return;const d={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R',w:'U',s:'D',a:'L',d:'R'}[e.key];if(!d)return;if(e.target.tagName==='INPUT')return;e.preventDefault();if(mode==='code')addBlock(d);else step(d)});
