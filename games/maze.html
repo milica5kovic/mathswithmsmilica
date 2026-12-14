@@ -143,15 +143,19 @@ function avatar(cx,cy,S,robot){const r=S*.32;ctx.save();ctx.shadowColor='rgba(0,
   else{ctx.fillStyle='#c6ff3d';ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();ctx.shadowColor='transparent';ctx.fillStyle='#10162f';ctx.beginPath();ctx.arc(cx-r*.35,cy-r*.15,r*.13,0,7);ctx.arc(cx+r*.35,cy-r*.15,r*.13,0,7);ctx.fill();
     ctx.strokeStyle='#10162f';ctx.lineWidth=Math.max(1.5,r*.12);ctx.lineCap='round';ctx.beginPath();ctx.arc(cx,cy+r*.05,r*.4,.2*Math.PI,.8*Math.PI);ctx.stroke();ctx.fillStyle='#ff8fc8';ctx.globalAlpha=.7;ctx.beginPath();ctx.arc(cx-r*.62,cy+r*.22,r*.14,0,7);ctx.arc(cx+r*.62,cy+r*.22,r*.14,0,7);ctx.fill()}
   ctx.restore()}
-function draw(robotAt){const n=N,S=800/n;
+function starShape(cx,cy,r,col){ctx.save();ctx.fillStyle=col;ctx.strokeStyle='#b8860b';ctx.lineWidth=Math.max(1,r*.12);ctx.lineJoin='round';ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rad=i%2?r*.45:r;ctx.lineTo(cx+Math.cos(a)*rad,cy+Math.sin(a)*rad)}ctx.closePath();ctx.shadowColor='#ffd447';ctx.shadowBlur=10;ctx.fill();ctx.shadowBlur=0;ctx.stroke();ctx.restore()}
+function flagShape(cx,cy,S){ctx.save();const h=S*.62,x=cx-S*.2,y=cy-h/2;ctx.strokeStyle='#eef2ff';ctx.lineWidth=Math.max(2,S*.06);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+h);ctx.stroke();
+  const fw=S*.42,fh=S*.3,c=4,cw=fw/c,ch=fh/3;for(let i=0;i<c;i++)for(let j=0;j<3;j++){ctx.fillStyle=(i+j)%2?'#10162f':'#ffffff';ctx.fillRect(x+i*cw,y+j*ch,cw+.5,ch+.5)}ctx.strokeStyle='#10162f';ctx.lineWidth=1;ctx.strokeRect(x,y,fw,fh);ctx.restore()}
+function lockShape(cx,cy,S){ctx.save();const w=S*.3,h=S*.24;ctx.strokeStyle='#ffd447';ctx.lineWidth=Math.max(2,S*.06);ctx.beginPath();ctx.arc(cx,cy-h*.25,w*.32,Math.PI,0);ctx.stroke();ctx.fillStyle='#ffd447';rr(cx-w/2,cy-h*.25,w,h,S*.04);ctx.fill();ctx.fillStyle='#7a1d5c';ctx.beginPath();ctx.arc(cx,cy-h*.25+h*.45,S*.035,0,7);ctx.fill();ctx.restore()}
+function draw(robotAt){const n=N,S=800/n;ctx.globalAlpha=1;
   const bg=ctx.createLinearGradient(0,0,800,800);bg.addColorStop(0,'#141c5c');bg.addColorStop(1,'#0a0e2c');ctx.fillStyle=bg;ctx.fillRect(0,0,800,800);
   for(let y=0;y<n;y++)for(let x=0;x<n;x++)if((x+y)%2){ctx.fillStyle='rgba(62,230,255,.04)';ctx.fillRect(x*S,y*S,S,S)}
   ctx.fillStyle='rgba(198,255,61,.18)';rr(S*.12,S*.12,S*.76,S*.76,S*.18);ctx.fill();
   if(trail.length>1){ctx.strokeStyle='rgba(198,255,61,.45)';ctx.lineWidth=Math.max(2,S*.07);ctx.setLineDash([S*.06,S*.16]);ctx.lineCap='round';ctx.beginPath();trail.forEach(([x,y],i)=>i?ctx.lineTo(x*S+S/2,y*S+S/2):ctx.moveTo(x*S+S/2,y*S+S/2));ctx.stroke();ctx.setLineDash([])}
   const gx=goal[0]*S+S/2,gy=goal[1]*S+S/2,gr=ctx.createRadialGradient(gx,gy,2,gx,gy,S*.48);gr.addColorStop(0,'rgba(255,212,71,.95)');gr.addColorStop(1,'rgba(255,212,71,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(gx,gy,S*.48,0,7);ctx.fill();
-  ctx.font=`${S*.5}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🏁',gx,gy+2);
-  for(const k of gems){const [x,y]=k.split(',').map(Number);ctx.font=`${S*.46}px serif`;ctx.fillText('⭐',x*S+S/2,y*S+S/2+2)}
-  for(const [k,d] of doors){if(d.open)continue;const [x,y]=k.split(',').map(Number);const g2=ctx.createLinearGradient(0,y*S,0,y*S+S);g2.addColorStop(0,'#ff7ad3');g2.addColorStop(1,'#c2359a');ctx.fillStyle=g2;rr(x*S+S*.14,y*S+S*.14,S*.72,S*.72,S*.14);ctx.fill();ctx.font=`${S*.42}px serif`;ctx.fillText('🔒',x*S+S/2,y*S+S/2+2)}
+  flagShape(gx,gy,S);
+  for(const k of gems){const [x,y]=k.split(',').map(Number);starShape(x*S+S/2,y*S+S/2,S*.26,'#ffd447')}
+  for(const [k,d] of doors){if(d.open)continue;const [x,y]=k.split(',').map(Number);const g2=ctx.createLinearGradient(0,y*S,0,y*S+S);g2.addColorStop(0,'#ff7ad3');g2.addColorStop(1,'#c2359a');ctx.fillStyle=g2;rr(x*S+S*.14,y*S+S*.14,S*.72,S*.72,S*.14);ctx.fill();lockShape(x*S+S/2,y*S+S/2,S)}
   const walls=()=>{ctx.beginPath();for(let y=0;y<n;y++)for(let x=0;x<n;x++){const w=M[y][x],X=x*S,Y=y*S;
     if(w[0]){ctx.moveTo(X,Y);ctx.lineTo(X+S,Y)}if(w[3]){ctx.moveTo(X,Y);ctx.lineTo(X,Y+S)}
     if(y===n-1&&w[2]){ctx.moveTo(X,Y+S);ctx.lineTo(X+S,Y+S)}if(x===n-1&&w[1]){ctx.moveTo(X+S,Y);ctx.lineTo(X+S,Y+S)}}ctx.stroke()};
