@@ -65,7 +65,7 @@
 
 <section class="panel" id="menu">
   <h1 class="t">Keyboard Explorer</h1>
-  <p class="sub">Five talking keyboard games for Year 1. Press 🔊 to hear what to do again.</p>
+  <p class="sub">Five talking keyboard games for Year 1. No sounds play by themselves. Press 🔊 if you want to hear the instructions.</p>
   <div class="acts" id="acts"></div>
   <p class="note tap">⌨️ These games need a real keyboard. On a tablet, connect a keyboard first.</p>
 </section>
@@ -83,11 +83,12 @@
 </section>
 
 <script>
-const {$,rnd,pick,shuffle,sfx,store,esc}=GM;
+const {$,rnd,pick,shuffle,store,esc}=GM;const sfx={ok(){},no(){},win(){},click(){}};
 const KEY='mm-y1keys';let done={};try{done=JSON.parse(store.get(KEY)||'{}')}catch(e){}
-function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.9;const v=speechSynthesis.getVoices().find(v=>/en-GB/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function speakNow(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.9;const v=speechSynthesis.getVoices().find(v=>/en-GB/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function speak(t){}
 let line='';function say(t,sp){line=sp||t;$('say').textContent=t;speak(line)}
-$('spk').onclick=()=>speak(line);
+$('spk').onclick=()=>speakNow(line);
 /* on-screen keyboard */
 const ROWS=[['1','2','3','4','5','6','7','8','9','0','Backspace'],['q','w','e','r','t','y','u','i','o','p'],['a','s','d','f','g','h','j','k','l','Enter'],['Shift','z','x','c','v','b','n','m','ArrowUp'],[' ','ArrowLeft','ArrowDown','ArrowRight']];
 const LAB={Backspace:'⌫ Back',Enter:'Enter ↵',Shift:'⇧ Shift',' ':'Space',ArrowUp:'↑',ArrowLeft:'←',ArrowDown:'↓',ArrowRight:'→'};

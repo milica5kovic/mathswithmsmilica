@@ -67,7 +67,7 @@
 
 <section class="panel" id="menu">
   <h1 class="t">Mouse Fun</h1>
-  <p class="sub">Six little games for Year 1. Every game talks: press 🔊 to hear what to do again.</p>
+  <p class="sub">Six little games for Year 1. No sounds play by themselves. Press 🔊 if you want to hear the instructions.</p>
   <div class="acts" id="acts"></div>
   <p class="note">Best with a real mouse. The right-click and hover games need a computer mouse.</p>
 </section>
@@ -84,11 +84,12 @@
 </section>
 
 <script>
-const {$,rnd,pick,shuffle,sfx,store}=GM;
+const {$,rnd,pick,shuffle,store}=GM;const sfx={ok(){},no(){},win(){},click(){}};
 const KEY='mm-y1mouse';let done={};try{done=JSON.parse(store.get(KEY)||'{}')}catch(e){}
-function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.9;const v=speechSynthesis.getVoices().find(v=>/en-GB/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function speakNow(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.9;const v=speechSynthesis.getVoices().find(v=>/en-GB/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function speak(t){}
 let line='';function say(t,sp){line=sp||t;$('say').textContent=t;speak(line)}
-$('spk').onclick=()=>speak(line);
+$('spk').onclick=()=>speakNow(line);
 const ACTS=[
  {id:'fish',em:'🐠',t:'Catch the fish',run:fish},
  {id:'colour',em:'🎨',t:'Colour it in',run:colour},
