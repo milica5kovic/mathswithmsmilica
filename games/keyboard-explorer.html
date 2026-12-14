@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keyboard Explorer: keyboard practice games for Year 1</title>
+<meta name="claude:search" content="Keyboard skills games for Year 1: letters, space, enter, backspace, arrow keys, typing words and names">
+<meta name="description" content="Five talking keyboard games for Year 1: letter hunt, Space Enter and Backspace, arrow bunny, picture words and type my name.">
+<link rel="canonical" href="https://mathswithmsmilica.com/games/keyboard-explorer.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Maths with Ms. Milica">
+<meta property="og:title" content="Keyboard Explorer: keyboard practice games for Year 1">
+<meta property="og:description" content="Five talking keyboard games for Year 1: letter hunt, Space Enter and Backspace, arrow bunny, picture words and type my name.">
+<meta name="theme-color" content="#0a0e2c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%230a0e2c%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22700%22 fill=%22%23c6ff3d%22%3E%C3%97%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/a11y.js"></script>
+<script src="../assets/game.js"></script>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="../"><span class="dot"></span>Maths with Ms. Milica</a><a class="back" href="../">← All games</a></nav>
+<main class="wrap">
+<style>
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px}
+.act{border:3px solid var(--line);background:var(--bg2);border-radius:22px;padding:14px 10px;text-align:center;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.act:hover{border-color:var(--cyan);transform:translateY(-3px)}
+.act .em{font-size:58px;line-height:1}
+.act b{font:700 20px Fredoka,sans-serif}
+.act .st{font-size:20px;letter-spacing:2px;min-height:26px;color:var(--gold)}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.say{font:700 clamp(22px,3vw,30px) Fredoka,sans-serif;flex:1}
+.spk{font-size:28px;width:60px;height:60px;border-radius:50%;border:3px solid var(--cyan);background:var(--bg2)}
+.prog{font:700 22px Fredoka,sans-serif;color:var(--gold)}
+.big{display:flex;align-items:center;justify-content:center;gap:24px;min-height:220px;background:#fdfdf7;color:#10162f;border-radius:22px;padding:16px;flex-wrap:wrap}
+.letter{font:700 150px/1 Fredoka,sans-serif}
+.pic{font-size:130px;line-height:1}
+.word{display:flex;gap:10px}
+.word span{width:84px;height:104px;border-bottom:6px solid #2c3a94;font:700 80px/104px Fredoka,sans-serif;text-align:center;color:#c9cce0}
+.word span.ok{color:#1aa34a}.word span.cur{border-color:#ff5fc8;color:#2c3a94}
+.kb{margin-top:16px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.kb .r{display:flex;gap:6px}
+.kb .k{min-width:clamp(30px,5.4vw,56px);height:clamp(36px,5.4vw,56px);border-radius:10px;background:#1c2670;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font:700 clamp(15px,2vw,22px) Fredoka,sans-serif;padding:0 6px;box-shadow:0 3px 0 #0a0e2c}
+.kb .k.w2{min-width:clamp(60px,10vw,110px)}.kb .k.sp{min-width:clamp(200px,36vw,380px)}
+.kb .k.t{background:var(--gold);color:#10162f;border-color:#fff;animation:glow .8s infinite alternate}
+.kb .k.hit{background:var(--ok);color:#10162f}
+.kb .k.bad{background:var(--bad)}
+@keyframes glow{to{box-shadow:0 0 22px var(--gold),0 3px 0 #0a0e2c}}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:520px;margin:0 auto;background:#7ed957;padding:10px;border-radius:20px}
+.grid div{aspect-ratio:1;background:#a8e88a;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:clamp(28px,6vw,52px)}
+.namebox{font:700 clamp(46px,8vw,86px) Fredoka,sans-serif;min-height:110px;color:#10162f;letter-spacing:4px}
+.namebox .cur{display:inline-block;width:5px;height:.9em;background:#ff5fc8;vertical-align:middle;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.rain span{display:inline-block;animation:jump .6s infinite alternate}
+@keyframes jump{to{transform:translateY(-14px)}}
+.scene{position:relative;height:260px;background:linear-gradient(#0b1240,#24307a);border-radius:22px;overflow:hidden}
+.rocket{position:absolute;left:50%;bottom:20px;font-size:90px;transform:translateX(-50%);transition:bottom .6s}
+.keypic{font:700 30px Fredoka,sans-serif;background:#fdfdf7;color:#10162f;border-radius:14px;padding:14px 26px;box-shadow:0 6px 0 #a9b3e6;border:3px solid #10162f}
+.endp .stars{font-size:70px;letter-spacing:8px}
+.note{color:var(--soft);font-size:15px;margin-top:10px}
+.tap{display:none}
+@media (hover:none) and (pointer:coarse){.tap{display:block}}
+</style>
+
+<section class="panel" id="menu">
+  <h1 class="t">Keyboard Explorer</h1>
+  <p class="sub">Five talking keyboard games for Year 1. Press 🔊 to hear what to do again.</p>
+  <div class="acts" id="acts"></div>
+  <p class="note tap">⌨️ These games need a real keyboard. On a tablet, connect a keyboard first.</p>
+</section>
+
+<section class="panel hide" id="game">
+  <div class="bar"><button class="ghost" id="back" aria-label="Back to games">←</button><span class="say" id="say"></span><button class="spk" id="spk" aria-label="Listen again">🔊</button><span class="prog" id="prog"></span></div>
+  <div id="stage"></div>
+  <div class="kb" id="kb"></div>
+</section>
+
+<section class="panel hide endp" id="end">
+  <h2 id="endT">Well done!</h2>
+  <div class="stars" id="stars">⭐⭐⭐</div>
+  <div class="row"><button class="btn" id="again">Play again</button><button class="ghost" id="more">More games</button></div>
+</section>
+
+<script>
+const {$,rnd,pick,shuffle,sfx,store,esc}=GM;
+const KEY='mm-y1keys';let done={};try{done=JSON.parse(store.get(KEY)||'{}')}catch(e){}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.9;const v=speechSynthesis.getVoices().find(v=>/en-GB/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+let line='';function say(t,sp){line=sp||t;$('say').textContent=t;speak(line)}
+$('spk').onclick=()=>speak(line);
+/* on-screen keyboard */
+const ROWS=[['1','2','3','4','5','6','7','8','9','0','Backspace'],['q','w','e','r','t','y','u','i','o','p'],['a','s','d','f','g','h','j','k','l','Enter'],['Shift','z','x','c','v','b','n','m','ArrowUp'],[' ','ArrowLeft','ArrowDown','ArrowRight']];
+const LAB={Backspace:'⌫ Back',Enter:'Enter ↵',Shift:'⇧ Shift',' ':'Space',ArrowUp:'↑',ArrowLeft:'←',ArrowDown:'↓',ArrowRight:'→'};
+function kb(show){$('kb').classList.toggle('hide',!show);$('kb').innerHTML=ROWS.map(r=>`<div class="r">${r.map(k=>`<div class="k ${k===' '?'sp':k.length>1&&!k.startsWith('Arrow')?'w2':''}" data-k="${esc(k)}">${LAB[k]||k.toUpperCase()}</div>`).join('')}</div>`).join('')}
+function target(k){$('kb').querySelectorAll('.k').forEach(e=>e.classList.toggle('t',e.dataset.k===k))}
+function flash(k,ok){const e=[...$('kb').querySelectorAll('.k')].find(e=>e.dataset.k===k);if(!e)return;const c=ok?'hit':'bad';e.classList.add(c);setTimeout(()=>e.classList.remove(c),250)}
+const ACTS=[
+ {id:'letters',em:'🔤',t:'Letter hunt',run:letters},
+ {id:'bigkeys',em:'🚀',t:'Space, Enter, Back',run:bigkeys},
+ {id:'arrows',em:'🐰',t:'Arrow bunny',run:arrows},
+ {id:'words',em:'🐱',t:'Picture words',run:words},
+ {id:'name',em:'✏️',t:'Type my name',run:myname}];
+let cur=null,onkey=null;
+function menu(){onkey=null;GM.show(['menu','game','end'],'menu');
+  $('acts').innerHTML=ACTS.map((a,i)=>`<button class="act" data-i="${i}"><span class="em">${a.em}</span><b>${a.t}</b><span class="st">${done[a.id]?'⭐'.repeat(done[a.id]):''}</span></button>`).join('')}
+$('acts').onclick=e=>{const b=e.target.closest('.act');if(b)start(+b.dataset.i)};
+function start(i){cur=i;onkey=null;GM.show(['menu','game','end'],'game');$('prog').textContent='';document.activeElement&&document.activeElement.blur();ACTS[i].run()}
+function finish(stars,title){onkey=null;const a=ACTS[cur];if(!done[a.id]||stars>done[a.id])done[a.id]=stars;store.set(KEY,JSON.stringify(done));
+  store.set(KEY+'-label',`${Object.keys(done).length}/${ACTS.length} games`);
+  sfx.win();$('endT').innerHTML=title||'Well done!';$('stars').textContent='⭐'.repeat(stars)+'☆'.repeat(3-stars);GM.show(['menu','game','end'],'end');speak('Well done! You are a keyboard star!')}
+$('back').onclick=menu;$('more').onclick=menu;$('again').onclick=()=>start(cur);
+document.addEventListener('keydown',e=>{if(!onkey)return;if(e.ctrlKey||e.altKey||e.metaKey)return;
+  if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Backspace','Enter','Tab'].includes(e.key))e.preventDefault();onkey(e)});
+const stars=m=>m<=2?3:m<=6?2:1;
+/* 1. letter hunt */
+function letters(){kb(true);const N=10;let i=0,miss=0;
+  const pool='asdfghjklqwertyuiopzxcvbnm'.split('');const list=shuffle(pool).slice(0,N);
+  function show(){const L=list[i];$('stage').innerHTML=`<div class="big"><div class="letter">${L.toUpperCase()}</div><div class="letter" style="color:#ff5fc8">${L}</div></div>`;target(L);say(`Find the letter ${L.toUpperCase()} and press it.`,`Find the letter ${L}. and press it.`);$('prog').textContent=i+' / '+N}
+  onkey=e=>{const k=e.key.toLowerCase();if(k===list[i]){flash(k,true);sfx.ok();i++;if(i>=N){$('prog').textContent=N+' / '+N;setTimeout(()=>finish(stars(miss)),300)}else show()}else if(k.length===1){flash(k,false);miss++;sfx.no()}};
+  show()}
+/* 2. big keys: space, enter, backspace */
+function bigkeys(){kb(true);const N=9;let i=0,miss=0;
+  const tasks=shuffle([' ',' ',' ','Enter','Enter','Enter','Backspace','Backspace','Backspace']);
+  const DO={' ':['Press SPACE to make the rocket fly!','Press the space bar to make the rocket fly.','🚀','The long key at the bottom'],
+    'Enter':['Press ENTER to open the door!','Press Enter to open the door.','🚪','The big key on the right'],
+    'Backspace':['Press BACKSPACE to pop the balloon!','Press Backspace to pop the balloon.','🎈','At the top on the right']};
+  function show(){const k=tasks[i];const d=DO[k];$('stage').innerHTML=`<div class="scene" id="sc"><div class="rocket" id="ob">${d[2]}</div></div><div class="row" style="justify-content:center"><span class="keypic">${LAB[k]}</span><span class="note">${d[3]}</span></div>`;target(k);say(d[0],d[1]);$('prog').textContent=i+' / '+N}
+  onkey=e=>{const k=tasks[i];if(!k)return;
+    if(e.key===k){flash(k,true);sfx.ok();const ob=$('ob');
+      if(k===' ')ob.style.bottom='300px';else if(k==='Enter')ob.textContent='🚪✨';else ob.textContent='💥';
+      i++;onkey=null;setTimeout(()=>{onkey=handler;if(i>=N)finish(stars(miss));else show()},700)}
+    else{flash(e.key,false);miss++;sfx.no()}};
+  const handler=onkey;show()}
+/* 3. arrow bunny */
+function arrows(){kb(true);const S=6,N=5;let got=0,miss=0,b={x:0,y:0},c;
+  function place(){do{c={x:rnd(0,S-1),y:rnd(0,S-1)}}while(Math.abs(c.x-b.x)+Math.abs(c.y-b.y)<3)}
+  function draw(){$('stage').innerHTML=`<div class="grid">${Array.from({length:S*S},(_,k)=>{const x=k%S,y=Math.floor(k/S);return `<div>${x===b.x&&y===b.y?'🐰':x===c.x&&y===c.y?'🥕':''}</div>`}).join('')}</div>`;$('prog').textContent=got+' / '+N}
+  target('');say('Use the arrow keys to take the bunny to the carrot!','Use the arrow keys to take the bunny to the carrot.');
+  $('kb').querySelectorAll('.k').forEach(e=>e.classList.toggle('t',e.dataset.k.startsWith('Arrow')));
+  place();draw();
+  onkey=e=>{const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+    if(!d){if(e.key.length===1||e.key==='Enter'){miss++;sfx.no();flash(e.key.toLowerCase(),false)}return}
+    flash(e.key,true);const nx=b.x+d[0],ny=b.y+d[1];if(nx<0||ny<0||nx>=S||ny>=S){sfx.no();return}
+    b={x:nx,y:ny};sfx.click();
+    if(b.x===c.x&&b.y===c.y){sfx.ok();got++;if(got>=N){draw();setTimeout(()=>finish(stars(miss)),300);return}place();say('Yum! Find the next carrot.')}
+    draw()}}
+/* 4. picture words */
+function words(){kb(true);const W=shuffle([['cat','🐱'],['dog','🐶'],['sun','☀️'],['bus','🚌'],['hat','🎩'],['pig','🐷'],['cup','🥤'],['bed','🛏️'],['fox','🦊'],['egg','🥚'],['ant','🐜'],['box','📦'],['bee','🐝'],['car','🚗'],['owl','🦉'],['jam','🍯']]).slice(0,8);
+  let i=0,j=0,miss=0;
+  function show(){const [w,p]=W[i];$('stage').innerHTML=`<div class="big"><div class="pic">${p}</div><div class="word">${w.split('').map((ch,k)=>`<span class="${k<j?'ok':k===j?'cur':''}">${ch}</span>`).join('')}</div></div>`;target(w[j]);$('prog').textContent=i+' / '+W.length}
+  function newWord(){j=0;show();const w=W[i][0];say(`Type the word: ${w}`,`${w}. Type the word ${w}: ${w.split('').join(', ')}.`)}
+  onkey=e=>{const [w]=W[i]||[];if(!w)return;const k=e.key.toLowerCase();if(k.length!==1)return;
+    if(k===w[j]){flash(k,true);sfx.click();j++;if(j>=w.length){sfx.ok();show();speak(w);i++;onkey=null;setTimeout(()=>{onkey=h;if(i>=W.length)finish(stars(miss));else newWord()},900)}else show()}
+    else{flash(k,false);miss++;sfx.no()}};
+  const h=onkey;newWord()}
+/* 5. my name */
+function myname(){kb(true);let txt='';
+  function show(){$('stage').innerHTML=`<div class="big" style="flex-direction:column"><div class="namebox">${esc(txt)}<span class="cur"></span></div><div class="note" style="color:#2c3a94">Hold ⇧ Shift for a capital letter. ⌫ Backspace fixes a mistake. Enter ↵ when you finish.</div></div>`;
+    target(txt.length===0?'Shift':txt.length>=2?'Enter':'')}
+  say('Type your name! Use Shift for the first big letter.','Type your name! Hold Shift for the first big letter. Press Enter when you finish.');show();
+  onkey=e=>{if(e.key==='Shift'){flash('Shift',true);return}
+    if(e.key==='Backspace'){flash('Backspace',true);txt=txt.slice(0,-1);show();return}
+    if(e.key==='Enter'){if(txt.trim().length<2){sfx.no();say('Type your name first.');return}
+      flash('Enter',true);const cap=/^[A-ZČĆŠĐŽ]/.test(txt.trim());const nm=txt.trim();
+      speak(`Hello ${nm}! Well done!`);setTimeout(()=>{const t=`<span class="rain">${[...nm].map((c,k)=>`<span style="color:hsl(${k*45},90%,65%);animation-delay:${k*.08}s">${esc(c)}</span>`).join('')}</span>`;finish(cap?3:2,t)},500);return}
+    if(e.key.length===1&&/[\p{L}\- ]/u.test(e.key)&&txt.length<16){flash(e.key.toLowerCase(),true);sfx.click();txt+=e.key;show()}}}
+speechSynthesis&&speechSynthesis.getVoices();
+menu();
+</script>
+</main>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mouse Fun: mouse practice games for Year 1</title>
+<meta name="claude:search" content="Mouse skills games for Year 1: click, drag, right-click, scroll and hover">
+<meta name="description" content="Six talking mouse games for Year 1: catch the fish, colour in, shape puzzle, right-click gifts, scroll and find, blow the clouds.">
+<link rel="canonical" href="https://mathswithmsmilica.com/games/mouse-fun.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Maths with Ms. Milica">
+<meta property="og:title" content="Mouse Fun: mouse practice games for Year 1">
+<meta property="og:description" content="Six talking mouse games for Year 1: catch the fish, colour in, shape puzzle, right-click gifts, scroll and find, blow the clouds.">
+<meta name="theme-color" content="#0a0e2c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%230a0e2c%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22700%22 fill=%22%23c6ff3d%22%3E%C3%97%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/a11y.js"></script>
+<script src="../assets/game.js"></script>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="../"><span class="dot"></span>Maths with Ms. Milica</a><a class="back" href="../">← All games</a></nav>
+<main class="wrap">
+<style>
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px}
+.act{border:3px solid var(--line);background:var(--bg2);border-radius:22px;padding:14px 10px;text-align:center;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.act:hover{border-color:var(--cyan);transform:translateY(-3px)}
+.act .em{font-size:58px;line-height:1}
+.act b{font:700 20px Fredoka,sans-serif}
+.act .st{font-size:20px;letter-spacing:2px;min-height:26px;color:var(--gold)}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.say{font:700 clamp(22px,3vw,30px) Fredoka,sans-serif;flex:1}
+.spk{font-size:28px;width:60px;height:60px;border-radius:50%;border:3px solid var(--cyan);background:var(--bg2)}
+.prog{font:700 22px Fredoka,sans-serif;color:var(--gold)}
+.board{position:relative;border-radius:22px;overflow:hidden;height:min(62vh,560px);user-select:none;-webkit-user-select:none;touch-action:none}
+.sea{background:linear-gradient(#5ec8ff,#1b6fd1)}
+.sky{background:linear-gradient(#8fd8ff,#d9f4ff)}
+.grass{background:linear-gradient(#bfe9ff 0 60%,#7ed957 60%)}
+.fish{position:absolute;font-size:72px;line-height:1;cursor:pointer;transition:transform .15s}
+.fish:hover{transform:scale(1.12)}
+.pop{position:absolute;font-size:64px;pointer-events:none;animation:up .7s forwards}
+@keyframes up{to{transform:translateY(-70px) scale(1.4);opacity:0}}
+.pal{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.pal button{width:64px;height:64px;border-radius:50%;border:5px solid #fff3}
+.pal button.on{border-color:#fff;box-shadow:0 0 0 4px var(--lime);transform:scale(1.1)}
+.paint{background:#fff;display:flex;align-items:center;justify-content:center}
+.paint svg{height:100%;width:auto;max-width:100%}
+.paint svg [data-r]{cursor:pointer;stroke:#222;stroke-width:3}
+.piece,.slot{position:absolute;width:110px;height:110px;display:flex;align-items:center;justify-content:center}
+.piece{cursor:grab;z-index:2;filter:drop-shadow(0 6px 4px #0004)}
+.piece.drag{cursor:grabbing;z-index:5;transform:scale(1.08)}
+.slot svg,.piece svg{width:100%;height:100%}
+.gift{position:absolute;font-size:84px;cursor:context-menu;line-height:1}
+.mousepic{position:absolute;right:16px;bottom:16px;width:90px}
+.scroller{height:100%;overflow-y:scroll;background:linear-gradient(#bfe9ff,#2b7a3d 30%,#5a3a1e 70%,#2a1a0e);border-radius:22px;touch-action:pan-y}
+.scroller .tall{height:2600px;position:relative}
+.hid{position:absolute;font-size:80px;cursor:pointer}
+.arrow{position:absolute;left:50%;top:40%;transform:translateX(-50%);font:700 26px Fredoka,sans-serif;color:#10162f;text-align:center;pointer-events:none;animation:bob 1s infinite alternate}
+@keyframes bob{to{transform:translate(-50%,16px)}}
+.cloud{position:absolute;font-size:110px;line-height:1;transition:opacity .4s,transform .4s}
+.cloud.gone{opacity:0;transform:translateX(160px) scale(.6)}
+.sun{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:170px}
+.endp .stars{font-size:70px;letter-spacing:8px}
+.note{color:var(--soft);font-size:15px;margin-top:10px}
+</style>
+
+<section class="panel" id="menu">
+  <h1 class="t">Mouse Fun</h1>
+  <p class="sub">Six little games for Year 1. Every game talks: press 🔊 to hear what to do again.</p>
+  <div class="acts" id="acts"></div>
+  <p class="note">Best with a real mouse. The right-click and hover games need a computer mouse.</p>
+</section>
+
+<section class="panel hide" id="game">
+  <div class="bar"><button class="ghost" id="back" aria-label="Back to games">←</button><span class="say" id="say"></span><button class="spk" id="spk" aria-label="Listen again">🔊</button><span class="prog" id="prog"></span></div>
+  <div id="stage"></div>
+</section>
+
+<section class="panel hide endp" id="end">
+  <h2>Well done!</h2>
+  <div class="stars" id="stars">⭐⭐⭐</div>
+  <div class="row"><button class="btn" id="again">Play again</button><button class="ghost" id="more">More games</button></div>
+</section>
+
+<script>
+const {$,rnd,pick,shuffle,sfx,store}=GM;
+const KEY='mm-y1mouse';let done={};try{done=JSON.parse(store.get(KEY)||'{}')}catch(e){}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.9;const v=speechSynthesis.getVoices().find(v=>/en-GB/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+let line='';function say(t,sp){line=sp||t;$('say').textContent=t;speak(line)}
+$('spk').onclick=()=>speak(line);
+const ACTS=[
+ {id:'fish',em:'🐠',t:'Catch the fish',run:fish},
+ {id:'colour',em:'🎨',t:'Colour it in',run:colour},
+ {id:'shapes',em:'🧩',t:'Shape puzzle',run:shapes},
+ {id:'right',em:'🎁',t:'Right-click gifts',run:right},
+ {id:'scroll',em:'🔍',t:'Scroll and find',run:scroll},
+ {id:'hover',em:'☁️',t:'Blow the clouds',run:hover}];
+let cur=null,timers=[];
+function clearT(){timers.forEach(t=>{clearInterval(t);clearTimeout(t)});timers=[];const s=$('stage');s.oncontextmenu=null}
+function menu(){clearT();GM.show(['menu','game','end'],'menu');
+  $('acts').innerHTML=ACTS.map((a,i)=>`<button class="act" data-i="${i}"><span class="em">${a.em}</span><b>${a.t}</b><span class="st">${done[a.id]?'⭐'.repeat(done[a.id]):''}</span></button>`).join('')}
+$('acts').onclick=e=>{const b=e.target.closest('.act');if(b)start(+b.dataset.i)};
+function start(i){cur=i;clearT();GM.show(['menu','game','end'],'game');$('prog').textContent='';ACTS[i].run()}
+function finish(stars){clearT();const a=ACTS[cur];if(!done[a.id]||stars>done[a.id])done[a.id]=stars;store.set(KEY,JSON.stringify(done));
+  store.set(KEY+'-label',`${Object.keys(done).length}/${ACTS.length} games`);
+  sfx.win();$('stars').textContent='⭐'.repeat(stars)+'☆'.repeat(3-stars);GM.show(['menu','game','end'],'end');speak('Well done! You are a mouse star!')}
+$('back').onclick=menu;$('more').onclick=menu;$('again').onclick=()=>start(cur);
+function popAt(board,x,y,ch){const p=document.createElement('div');p.className='pop';p.textContent=ch;p.style.left=x+'px';p.style.top=y+'px';board.appendChild(p);setTimeout(()=>p.remove(),700)}
+function boardEl(cls){$('stage').innerHTML=`<div class="board ${cls}" id="bd"></div>`;return $('bd')}
+const wrongs=()=>{let n=0;return{add(){n++},get stars(){return n<=2?3:n<=6?2:1}}};
+
+/* 1. catch the fish: single click on moving targets */
+function fish(){const bd=boardEl('sea');const W=()=>bd.clientWidth,H=()=>bd.clientHeight;let got=0,miss=wrongs();const N=10;
+  say('Click on the fish to catch them!');$('prog').textContent='0 / '+N;
+  const kinds=['🐠','🐟','🐡','🐙','🦀'];
+  function spawn(){if(got>=N)return;const f=document.createElement('div');f.className='fish';const dir=Math.random()<.5?1:-1;f.textContent=pick(kinds);
+    let x=dir>0?-90:W()+10;const y=rnd(20,Math.max(30,H()-110));f.style.top=y+'px';f.style.left=x+'px';if(dir>0)f.style.transform='scaleX(-1)';
+    const sp=(1.1+Math.random()*.9+got*.06)*dir;bd.appendChild(f);
+    f.onclick=e=>{e.stopPropagation();got++;sfx.ok();popAt(bd,x,y,'✨');f.remove();$('prog').textContent=got+' / '+N;if(got>=N)setTimeout(()=>finish(miss.stars),500)};
+    const t=setInterval(()=>{x+=sp;f.style.left=x+'px';if(x<-120||x>W()+120){clearInterval(t);f.remove()}},16);timers.push(t)}
+  bd.onclick=()=>miss.add();
+  spawn();timers.push(setInterval(()=>{if(bd.querySelectorAll('.fish').length<3)spawn()},1100))}
+
+/* 2. colour it in: choose a colour, then click a part */
+function colour(){const s=$('stage');
+  const cols=['#ff4d4d','#ffa31a','#ffe14d','#4cd964','#3d8bff','#b05cff','#8d5524','#ff7eb6'];
+  const pics=[
+   `<svg viewBox="0 0 400 300"><rect data-r width="400" height="200" fill="#fff"/><rect data-r y="200" width="400" height="100" fill="#fff"/><circle data-r cx="330" cy="60" r="35" fill="#fff"/><rect data-r x="90" y="120" width="140" height="110" fill="#fff"/><path data-r d="M80 125L160 60L240 125Z" fill="#fff"/><rect data-r x="140" y="170" width="40" height="60" fill="#fff"/><rect data-r x="100" y="140" width="30" height="25" fill="#fff"/><rect data-r x="280" y="150" width="22" height="80" fill="#fff"/><circle data-r cx="291" cy="130" r="38" fill="#fff"/></svg>`,
+   `<svg viewBox="0 0 400 300"><rect data-r width="400" height="300" fill="#fff"/><ellipse data-r cx="200" cy="190" rx="110" ry="70" fill="#fff"/><circle data-r cx="290" cy="130" r="45" fill="#fff"/><circle data-r cx="305" cy="120" r="8" fill="#fff"/><path data-r d="M120 170C100 120 160 100 200 125C240 100 270 140 250 170Z" fill="#fff"/><rect data-r x="130" y="245" width="22" height="40" fill="#fff"/><rect data-r x="240" y="245" width="22" height="40" fill="#fff"/><path data-r d="M90 180L40 150L45 200Z" fill="#fff"/></svg>`,
+   `<svg viewBox="0 0 400 300"><rect data-r width="400" height="300" fill="#fff"/><path data-r d="M60 230L120 120L180 230Z" fill="#fff"/><rect data-r x="180" y="150" width="160" height="80" fill="#fff"/><circle data-r cx="210" cy="240" r="28" fill="#fff"/><circle data-r cx="310" cy="240" r="28" fill="#fff"/><rect data-r x="200" y="165" width="40" height="30" fill="#fff"/><rect data-r x="260" y="165" width="40" height="30" fill="#fff"/><path data-r d="M120 120L120 60L160 80Z" fill="#fff"/></svg>`];
+  const pic=pick(pics);
+  s.innerHTML=`<div class="board paint" id="bd">${pic}</div><div class="pal" id="pal">${cols.map((c,i)=>`<button style="background:${c}" data-c="${c}" aria-label="colour ${i+1}" class="${i?'':'on'}"></button>`).join('')}</div><div class="row" style="justify-content:center"><button class="btn hide" id="fin">I'm finished!</button></div>`;
+  let col=cols[0];const parts=[...s.querySelectorAll('[data-r]')];let filled=new Set();
+  say('Click a colour. Then click part of the picture.');$('prog').textContent='0 / '+parts.length;
+  $('pal').onclick=e=>{const b=e.target.closest('button');if(!b)return;col=b.dataset.c;$('pal').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));sfx.click()};
+  parts.forEach(p=>p.addEventListener('click',()=>{p.setAttribute('fill',col);filled.add(p);sfx.ok();$('prog').textContent=filled.size+' / '+parts.length;
+    if(filled.size===parts.length){$('fin').classList.remove('hide');say('Beautiful! Click I am finished when you are happy.')}}));
+  $('fin').onclick=()=>finish(3)}
+
+/* 3. shape puzzle: drag and drop */
+function shapes(){const bd=boardEl('grass');
+  const SH={circle:'<circle cx="50" cy="50" r="44"/>',square:'<rect x="8" y="8" width="84" height="84" rx="6"/>',triangle:'<path d="M50 6L94 90H6Z"/>',star:'<path d="M50 4l13 30 32 3-24 21 7 32-28-17-28 17 7-32L5 37l32-3z"/>',heart:'<path d="M50 90C10 60 4 40 14 24c10-14 28-12 36 4 8-16 26-18 36-4 10 16 4 36-36 66z"/>'};
+  const cols={circle:'#ff4d4d',square:'#3d8bff',triangle:'#ffe14d',star:'#ffa31a',heart:'#ff7eb6'};
+  const names=Object.keys(SH);let placed=0,miss=wrongs();
+  say('Drag each shape into its matching shadow.');$('prog').textContent='0 / 5';
+  const W=bd.clientWidth,H=bd.clientHeight;const gap=W/5;const Z=Math.min(110,gap-8),hz=Z/2;
+  const slots=shuffle(names.slice());const pieces=shuffle(names.slice());
+  slots.forEach((n,i)=>{const d=document.createElement('div');d.className='slot';d.dataset.n=n;d.style.width=d.style.height=Z+'px';d.style.left=(gap*i+gap/2-hz)+'px';d.style.top='30px';
+    d.innerHTML=`<svg viewBox="0 0 100 100" fill="#0003" stroke="#0005" stroke-width="3" stroke-dasharray="6 5">${SH[n]}</svg>`;bd.appendChild(d)});
+  pieces.forEach((n,i)=>{const d=document.createElement('div');d.className='piece';d.dataset.n=n;d.style.width=d.style.height=Z+'px';const hx=gap*i+gap/2-hz,hy=H-Z-40;d.style.left=hx+'px';d.style.top=hy+'px';
+    d.innerHTML=`<svg viewBox="0 0 100 100" fill="${cols[n]}" stroke="#222" stroke-width="3">${SH[n]}</svg>`;bd.appendChild(d);
+    let ox,oy,drag=false;
+    d.addEventListener('pointerdown',e=>{if(d.dataset.ok)return;drag=true;d.setPointerCapture(e.pointerId);d.classList.add('drag');const r=d.getBoundingClientRect();ox=e.clientX-r.left;oy=e.clientY-r.top;sfx.click()});
+    d.addEventListener('pointermove',e=>{if(!drag)return;const b=bd.getBoundingClientRect();d.style.left=(e.clientX-b.left-ox)+'px';d.style.top=(e.clientY-b.top-oy)+'px'});
+    d.addEventListener('pointerup',()=>{if(!drag)return;drag=false;d.classList.remove('drag');
+      const r=d.getBoundingClientRect();const cx=r.left+r.width/2,cy=r.top+r.height/2;
+      const hit=[...bd.querySelectorAll('.slot')].find(s=>{const q=s.getBoundingClientRect();return Math.abs(q.left+q.width/2-cx)<hz+5&&Math.abs(q.top+q.height/2-cy)<hz+5});
+      if(hit&&hit.dataset.n===n&&!hit.dataset.ok){d.style.left=hit.style.left;d.style.top=hit.style.top;d.dataset.ok=1;hit.dataset.ok=1;d.style.cursor='default';sfx.ok();placed++;$('prog').textContent=placed+' / 5';
+        if(placed===5)setTimeout(()=>finish(miss.stars),500)}
+      else{if(hit){miss.add();sfx.no();say('Oops! That shadow is a different shape. Try again.')}d.style.left=hx+'px';d.style.top=hy+'px'}})})}
+
+/* 4. right click */
+function right(){const bd=boardEl('sky');let opened=0,miss=wrongs();const N=6;
+  say('Press the RIGHT mouse button on a present to open it!','Press the right mouse button on a present to open it.');$('prog').textContent='0 / '+N;
+  bd.insertAdjacentHTML('beforeend',`<svg class="mousepic" viewBox="0 0 60 90"><rect x="4" y="4" width="52" height="82" rx="26" fill="#fff" stroke="#222" stroke-width="3"/><path d="M30 4V40H4" fill="none" stroke="#222" stroke-width="3"/><path d="M30 6a24 24 0 0 1 24 24v10H30Z" fill="#ff4d4d"/><text x="42" y="30" font-size="14" text-anchor="middle" font-family="Fredoka" font-weight="700" fill="#fff">R</text></svg>`);
+  const W=bd.clientWidth,H=bd.clientHeight;const pos=[];for(let i=0;i<N;i++)pos.push([(i%3)*(W/3)+W/6-45,i<3?H*.15:H*.55]);
+  const prizes=shuffle(['🧸','🚗','🦄','⚽','🪀','🎈','🐶','🍭']);
+  pos.forEach(([x,y],i)=>{const g=document.createElement('div');g.className='gift';g.textContent='🎁';g.style.left=x+'px';g.style.top=y+'px';bd.appendChild(g);
+    g.addEventListener('contextmenu',e=>{e.preventDefault();if(g.dataset.o)return;g.dataset.o=1;g.textContent=prizes[i];sfx.ok();opened++;$('prog').textContent=opened+' / '+N;if(opened===N)setTimeout(()=>finish(miss.stars),700)});
+    g.addEventListener('click',()=>{if(g.dataset.o)return;miss.add();sfx.no();say('That was the left button. Use the RIGHT button!','That was the left button. Use the right button.')})});
+  bd.addEventListener('contextmenu',e=>e.preventDefault())}
+
+/* 5. scroll and find */
+function scroll(){let round=0,miss=wrongs();const R=3;
+  const animals=shuffle([['🐶','dog'],['🐱','cat'],['🐰','rabbit'],['🦊','fox'],['🐸','frog'],['🐻','bear'],['🐵','monkey'],['🐷','pig']]);
+  function next(){if(round>=R){finish(miss.stars);return}
+    const [em,name]=animals[round];const others=animals.slice(R).filter(a=>a[0]!==em);
+    $('stage').innerHTML=`<div class="board"><div class="scroller" id="sc"><div class="tall" id="tall"><div class="arrow">Scroll down<br>⬇️ 🖱️ ⬇️</div></div></div></div>`;
+    const tall=$('tall');const W=$('sc').clientWidth;const depth=[900,1500,2200][round];
+    const items=[[em,name,depth]];const ys=[depth];for(let k=0;k<3;k++){let y,t=0;do{y=rnd(450,2400);t++}while(ys.some(q=>Math.abs(q-y)<170)&&t<200);ys.push(y);items.push([others[k%others.length][0],'x',y])}
+    items.forEach(([e,n,y])=>{const d=document.createElement('div');d.className='hid';d.textContent=e;d.style.top=y+'px';d.style.left=rnd(20,Math.max(30,W-110))+'px';tall.appendChild(d);
+      d.onclick=()=>{if(n===name){sfx.ok();round++;$('prog').textContent=round+' / '+R;setTimeout(next,400)}else{miss.add();sfx.no();say(`That is not the ${name}. Keep looking!`)}}});
+    say(`Scroll down to find the ${name} ${em}. Then click it.`,`Scroll down to find the ${name}. Then click it.`)}
+  $('prog').textContent='0 / '+R;next()}
+
+/* 6. hover: move over clouds */
+function hover(){const bd=boardEl('sky');say('Move the mouse over the clouds to blow them away. No clicking!','Move the mouse over the clouds to blow them away. No clicking.');
+  bd.insertAdjacentHTML('beforeend','<div class="sun">☀️</div>');const W=bd.clientWidth,H=bd.clientHeight;let gone=0,N=0;
+  for(let r=0;r<3;r++)for(let c=0;c<4;c++){N++;const d=document.createElement('div');d.className='cloud';d.textContent='☁️';d.style.left=(c*(W/4)+W/8-60+rnd(-15,15))+'px';d.style.top=(r*(H/3)+H/6-60+rnd(-10,10))+'px';bd.appendChild(d);
+    d.addEventListener('pointerenter',()=>{if(d.classList.contains('gone'))return;d.classList.add('gone');sfx.click();gone++;$('prog').textContent=gone+' / '+N;
+      if(gone===N){say('Hooray, the sun is out!');setTimeout(()=>finish(3),1200)}})}
+  $('prog').textContent='0 / '+N}
+
+speechSynthesis&&speechSynthesis.getVoices();
+menu();
+</script>
+</main>
+</body>
+</html>
